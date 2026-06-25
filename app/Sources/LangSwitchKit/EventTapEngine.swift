@@ -6,13 +6,13 @@ import LangSwitchCore
 
 /// Production-движок перехвата на CGEventTap.
 ///
-/// Дизайн по ревью Codex:
-///  - tap живёт на ВЫДЕЛЕННОМ потоке/run loop, не на main;
-///  - callback делает ТОЛЬКО: классификацию события → переход автомата → решение suppress.
-///    Никаких TIS / UI / логов на горячем пути;
-///  - fire уходит наружу async (delegate.engineDidFire) на отдельной очереди;
-///  - таймера в hot path нет: удержание определяем сравнением elapsed на triggerUp;
-///  - на пересоздании tap (tapDisabled) автомат reset() — нет ложного fire.
+/// Дизайн (ревью Codex):
+///  - tap на ВЫДЕЛЕННОМ потоке/run loop, не на main;
+///  - callback делает ТОЛЬКО классификацию → переход автомата → решение suppress;
+///  - fire уходит наружу async (delegate.engineDidFire);
+///  - таймера в hot path нет: удержание = elapsed-on-up по МОНОТОННЫМ часам;
+///  - на tapDisabled — reset() автомата + health, чтобы не было ложного fire;
+///  - lifecycle (start/stop) синхронизирован, stop ждёт выхода потока и invalidate'ит порт.
 public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
 
     public enum Trigger: Sendable {
@@ -24,35 +24,51 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             case .rightCommand: return .maskCommand
             }
         }
+        /// keyCode конкретной физической клавиши — чтобы различать L/R модификаторы
+        /// и не путать с другими клавишами на flagsChanged.
+        var keyCode: Int64 {
+            switch self {
+            case .fn: return 63
+            case .capsLock: return 57
+            case .rightCommand: return 54   // left command = 55
+            }
+        }
     }
 
-    public enum Suppress: Sendable { case none, tap }   // tap — глотаем триггер на чистом tap
+    public enum Suppress: Sendable { case none, tap }
 
     private let trigger: Trigger
     private let suppress: Suppress
-    private let holdTimeout: CFTimeInterval
+    private let holdTimeoutNanos: UInt64
     private weak var delegate: InterceptionEngineDelegate?
 
-    // состояние горячего пути — мутируется ТОЛЬКО на потоке tap'а
+    // hot-path state — мутируется ТОЛЬКО на потоке tap'а
     private var sm = TriggerStateMachine()
     private var triggerHeld = false
-    private var pendingSince: CFTimeInterval = 0
+    private var pendingSinceNanos: UInt64 = 0
 
+    // lifecycle — под lifecycleLock
+    private let lifecycleLock = NSLock()
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var thread: Thread?
     private var tapRunLoop: CFRunLoop?
+    private var started = false
 
     private let fireQueue = DispatchQueue(label: "langswitch.fire")
-    private var _health: EngineHealth = .noInputMonitoring
-    private let healthLock = NSLock()
 
+    private let healthLock = NSLock()
+    private var _health: EngineHealth = .noInputMonitoring
     public var health: EngineHealth {
-        healthLock.lock(); defer { healthLock.unlock() }
-        return _health
+        healthLock.lock(); defer { healthLock.unlock() }; return _health
     }
+    /// Push-уведомление о смене health. Вызывается с произвольного потока —
+    /// получатель обязан сам сделать hop на main (см. AppController).
+    public var onHealthChange: (@Sendable (EngineHealth) -> Void)?
+
     private func setHealth(_ h: EngineHealth) {
-        healthLock.lock(); _health = h; healthLock.unlock()
+        healthLock.lock(); let changed = _health != h; _health = h; healthLock.unlock()
+        if changed { onHealthChange?(h) }
     }
 
     public init(trigger: Trigger,
@@ -61,20 +77,25 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
                 delegate: InterceptionEngineDelegate) {
         self.trigger = trigger
         self.suppress = suppress
-        self.holdTimeout = CFTimeInterval(holdTimeoutMs) / 1000.0
+        self.holdTimeoutNanos = UInt64(max(0, holdTimeoutMs)) * 1_000_000
         self.delegate = delegate
     }
 
-    public enum EngineError: Error { case tapCreationFailed }
+    public enum EngineError: Error { case alreadyStarted, noInputMonitoring, noAccessibility, tapCreationFailed }
 
     public func start() throws {
-        // проверка прав до создания потока
+        lifecycleLock.lock(); defer { lifecycleLock.unlock() }
+        guard !started else { throw EngineError.alreadyStarted }
+
         guard IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted else {
-            setHealth(.noInputMonitoring); throw EngineError.tapCreationFailed
+            setHealth(.noInputMonitoring); throw EngineError.noInputMonitoring
         }
         guard AXIsProcessTrusted() else {
-            setHealth(.noAccessibility); throw EngineError.tapCreationFailed
+            setHealth(.noAccessibility); throw EngineError.noAccessibility
         }
+
+        // свежее состояние автомата на каждый запуск
+        sm.reset(); triggerHeld = false; pendingSinceNanos = 0
 
         let mask: CGEventMask =
             (1 << CGEventType.flagsChanged.rawValue) |
@@ -94,12 +115,10 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             callback: callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
-            setHealth(.noAccessibility)
-            throw EngineError.tapCreationFailed
+            setHealth(.noAccessibility); throw EngineError.tapCreationFailed
         }
         self.tap = tap
 
-        // выделенный поток с собственным run loop
         let thread = Thread { [weak self] in
             guard let self, let tap = self.tap else { return }
             let rl = CFRunLoopGetCurrent()
@@ -109,57 +128,70 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             CFRunLoopAddSource(rl, src, .commonModes)
             CGEvent.tapEnable(tap: tap, enable: true)
             self.setHealth(.active)
-            CFRunLoopRun()
+            CFRunLoopRun()   // крутится, пока stop() не вызовет CFRunLoopStop
         }
         thread.name = "langswitch.eventtap"
         thread.qualityOfService = .userInteractive
         self.thread = thread
+        started = true
         thread.start()
     }
 
     public func stop() {
+        lifecycleLock.lock(); defer { lifecycleLock.unlock() }
+        guard started else { return }
         if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
-        if let rl = tapRunLoop { CFRunLoopStop(rl) }
+        if let rl = tapRunLoop {
+            if let src = runLoopSource { CFRunLoopRemoveSource(rl, src, .commonModes) }
+            CFRunLoopStop(rl)
+        }
+        if let tap { CFMachPortInvalidate(tap) }
+        // дождаться фактического выхода потока, чтобы Unmanaged(self) больше не использовался
+        while let t = thread, !t.isFinished { Thread.sleep(forTimeInterval: 0.005) }
         tap = nil; runLoopSource = nil; thread = nil; tapRunLoop = nil
+        started = false
+        setHealth(.noInputMonitoring)
     }
+
+    deinit { stop() }
 
     // MARK: - hot path (поток tap'а)
 
     private func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
-        // живучесть: tap отключён системой → reset автомата + re-enable
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            sm.reset()
-            triggerHeld = false
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            sm.reset(); triggerHeld = false
+            setHealth(.tapDisabled)
+            if let tap { CGEvent.tapEnable(tap: tap, enable: true); setHealth(.active) }
             return Unmanaged.passUnretained(event)
         }
 
-        let now = CFAbsoluteTimeGetCurrent()
+        let nowNanos = DispatchTime.now().uptimeNanoseconds   // монотонные часы
         var smEvent: TriggerEvent?
 
         if type == .flagsChanged {
-            let nowHeld = event.flags.contains(trigger.flag)
-            if nowHeld && !triggerHeld { smEvent = .triggerDown }
-            else if !nowHeld && triggerHeld { smEvent = .triggerUp }
-            triggerHeld = nowHeld
+            // gating по keyCode: различаем L/R модификаторы и не путаем с другими клавишами
+            if event.getIntegerValueField(.keyboardEventKeycode) == trigger.keyCode {
+                let nowHeld = event.flags.contains(trigger.flag)
+                if nowHeld && !triggerHeld { smEvent = .triggerDown }
+                else if !nowHeld && triggerHeld { smEvent = .triggerUp }
+                triggerHeld = nowHeld
+            }
         } else {
-            smEvent = .otherKey
+            smEvent = .otherKey   // keyDown/keyUp любой клавиши
         }
 
         var action: TriggerAction = .none
         if let e = smEvent {
-            if e == .triggerDown { pendingSince = now }
-            // elapsed-on-up: удержание дольше таймаута дисквалифицируем без таймера
-            if e == .triggerUp && (now - pendingSince) > holdTimeout {
-                _ = sm.handle(.timeout)
+            if e == .triggerDown { pendingSinceNanos = nowNanos }
+            if e == .triggerUp, nowNanos &- pendingSinceNanos > holdTimeoutNanos {
+                _ = sm.handle(.timeout)   // удержание дольше таймаута → не tap
             }
             action = sm.handle(e)
         }
 
         if action == .fire {
-            // наружу — вне горячего пути
             fireQueue.async { [weak self] in self?.delegate?.engineDidFire() }
-            if suppress == .tap { return nil }   // глотаем триггер только на чистом tap
+            if suppress == .tap { return nil }
         }
         return Unmanaged.passUnretained(event)
     }

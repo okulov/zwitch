@@ -14,7 +14,8 @@ import LangSwitchCore
 public struct GlobeKeyManager: Sendable {
     public static let domain = "com.apple.HIToolbox"
     static let key = "AppleFnUsageType"
-    static let backupKey = "LangSwitch.AppleFnUsageType.backup"
+    static let backupKey = "LangSwitch.AppleFnUsageType.backup"        // Int; -1 = ключ отсутствовал
+    static let hasBackupKey = "LangSwitch.AppleFnUsageType.hasBackup"  // защита от перезаписи бэкапа
 
     public init() {}
 
@@ -36,13 +37,15 @@ public struct GlobeKeyManager: Sendable {
     /// вызывающий должен сделать verify нажатием Globe.
     @discardableResult
     public func freeGlobe() -> Bool {
-        let old = (CFPreferencesCopyValue(
+        let old = CFPreferencesCopyValue(
             Self.key as CFString, Self.domain as CFString,
             kCFPreferencesCurrentUser, kCFPreferencesAnyHost
-        ) as? Int)
-        // бэкап старого значения в наш домен
-        UserDefaults.standard.set(old ?? -1, forKey: Self.backupKey)
-
+        ) as? Int
+        // бэкап ОДНОКРАТНО — повторный free не должен затереть исходное значение нулём
+        if !UserDefaults.standard.bool(forKey: Self.hasBackupKey) {
+            UserDefaults.standard.set(old ?? -1, forKey: Self.backupKey)  // -1 = ключа не было
+            UserDefaults.standard.set(true, forKey: Self.hasBackupKey)
+        }
         CFPreferencesSetValue(
             Self.key as CFString, 0 as CFNumber, Self.domain as CFString,
             kCFPreferencesCurrentUser, kCFPreferencesAnyHost
@@ -50,15 +53,18 @@ public struct GlobeKeyManager: Sendable {
         return CFPreferencesAppSynchronize(Self.domain as CFString)
     }
 
-    /// Вернуть прежнее значение Globe (если бэкап есть и был не дефолтным).
+    /// Вернуть прежнее значение Globe. Если ключа изначально не было — удалить наш.
     @discardableResult
     public func restore() -> Bool {
-        let backup = UserDefaults.standard.object(forKey: Self.backupKey) as? Int
-        guard let backup, backup >= 0 else { return false }
+        guard UserDefaults.standard.bool(forKey: Self.hasBackupKey),
+              let backup = UserDefaults.standard.object(forKey: Self.backupKey) as? Int else { return false }
+        let value: CFNumber? = backup >= 0 ? backup as CFNumber : nil   // nil → удалить ключ
         CFPreferencesSetValue(
-            Self.key as CFString, backup as CFNumber, Self.domain as CFString,
+            Self.key as CFString, value, Self.domain as CFString,
             kCFPreferencesCurrentUser, kCFPreferencesAnyHost
         )
+        UserDefaults.standard.removeObject(forKey: Self.hasBackupKey)
+        UserDefaults.standard.removeObject(forKey: Self.backupKey)
         return CFPreferencesAppSynchronize(Self.domain as CFString)
     }
 }
