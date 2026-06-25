@@ -8,10 +8,16 @@ let package = Package(
         // Чистое тестируемое ядро: автомат, выбор раскладки, маппинг Globe-ключа,
         // протокол движка перехвата. Без AppKit/CGEventTap.
         .target(name: "LangSwitchCore"),
-        // Меню-бар приложение: SwiftUI shell, онбординг прав, EventTapEngine, TIS, Globe.
+        // Системный glue (CGEventTap, TIS, CFPreferences). Не тестируется юнитами —
+        // production-ядро поверх LangSwitchCore.
+        .target(
+            name: "LangSwitchKit",
+            dependencies: ["LangSwitchCore"]
+        ),
+        // Исполняемый headless-kernel (позже — меню-бар SwiftUI shell).
         .executableTarget(
             name: "LangSwitch",
-            dependencies: ["LangSwitchCore"]
+            dependencies: ["LangSwitchKit"]
         ),
         .testTarget(
             name: "LangSwitchCoreTests",

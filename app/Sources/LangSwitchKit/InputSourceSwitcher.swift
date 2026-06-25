@@ -1,0 +1,70 @@
+import Foundation
+import Carbon.HIToolbox
+import LangSwitchCore
+
+/// Переключение раскладки через TISSelectInputSource с проверкой ФАКТИЧЕСКОГО
+/// результата (не доверяем status). Цель выбирается от реального current source
+/// через LayoutCycler (а не от внутреннего индекса — по ревью Codex).
+public final class InputSourceSwitcher: @unchecked Sendable {
+    public struct Result: Sendable, Equatable {
+        public let requested: String?
+        public let actual: String?
+        public var ok: Bool { requested != nil && requested == actual }
+    }
+
+    private let cycler: LayoutCycler
+
+    /// sourceIDs — упорядоченный список стабильных InputSourceID для цикла (≥2).
+    public init(sourceIDs: [String]) {
+        self.cycler = LayoutCycler(sources: sourceIDs)
+    }
+
+    /// Все enabled select-capable клавиатурные источники (layout-based).
+    public static func enabledSelectableSourceIDs() -> [String] {
+        sources().map(\.id)
+    }
+
+    /// Переключить на следующую раскладку в цикле. Чистая логика выбора — в LayoutCycler;
+    /// здесь только TIS-вызов и верификация.
+    @discardableResult
+    public func switchNext() -> Result {
+        let current = Self.currentSourceID()
+        guard let target = cycler.next(after: current) else {
+            return Result(requested: nil, actual: current)
+        }
+        if let ref = Self.sourceRef(forID: target) {
+            TISSelectInputSource(ref)
+        }
+        let actual = Self.currentSourceID()   // доверяем фактическому, не status
+        return Result(requested: target, actual: actual)
+    }
+
+    // MARK: - TIS helpers
+
+    private struct Source { let id: String; let ref: TISInputSource }
+
+    private static func sources() -> [Source] {
+        let props: [CFString: Any] = [
+            kTISPropertyInputSourceCategory: kTISCategoryKeyboardInputSource as Any,
+            kTISPropertyInputSourceIsSelectCapable: true,
+            kTISPropertyInputSourceIsEnabled: true,
+        ]
+        guard let list = TISCreateInputSourceList(props as CFDictionary, false)?
+            .takeRetainedValue() as? [TISInputSource] else { return [] }
+        return list.compactMap { src in
+            guard let ptr = TISGetInputSourceProperty(src, kTISPropertyInputSourceID) else { return nil }
+            let id = Unmanaged<CFString>.fromOpaque(ptr).takeUnretainedValue() as String
+            return Source(id: id, ref: src)
+        }
+    }
+
+    private static func sourceRef(forID id: String) -> TISInputSource? {
+        sources().first { $0.id == id }?.ref
+    }
+
+    static func currentSourceID() -> String? {
+        guard let cur = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+              let ptr = TISGetInputSourceProperty(cur, kTISPropertyInputSourceID) else { return nil }
+        return Unmanaged<CFString>.fromOpaque(ptr).takeUnretainedValue() as String
+    }
+}

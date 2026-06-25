@@ -50,4 +50,24 @@ struct TriggerStateMachineTests {
         #expect(sm.handle(.triggerDown) == .none)
         #expect(sm.handle(.triggerUp) == .fire)
     }
+
+    @Test("disqualified остаётся disqualified при повторном down (нет ложного fire)")
+    func disqualifiedStaysDisqualifiedOnRepeatDown() {
+        var sm = TriggerStateMachine()
+        _ = sm.handle(.triggerDown)
+        _ = sm.handle(.otherKey)            // → disqualified
+        #expect(sm.handle(.triggerDown) == .none)   // спурьезный repeat после recreate
+        #expect(sm.handle(.triggerUp) == .none)     // НЕ должно стрелять
+    }
+
+    @Test("reset сбрасывает pending — шальной up после reset не стреляет")
+    func resetClearsPending() {
+        var sm = TriggerStateMachine()
+        _ = sm.handle(.triggerDown)         // pending
+        sm.reset()                          // lifecycle boundary (recreate tap)
+        #expect(sm.handle(.triggerUp) == .none)     // нет stale fire
+        // и свежий цикл снова работает
+        #expect(sm.handle(.triggerDown) == .none)
+        #expect(sm.handle(.triggerUp) == .fire)
+    }
 }

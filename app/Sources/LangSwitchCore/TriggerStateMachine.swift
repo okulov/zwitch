@@ -24,6 +24,10 @@ public struct TriggerStateMachine: Sendable {
 
     public init() {}
 
+    /// Сброс на границе жизненного цикла (recreate tap, потеря triggerHeld и т.п.),
+    /// чтобы спурьезный triggerUp после восстановления не дал ложный fire.
+    public mutating func reset() { state = .idle }
+
     public mutating func handle(_ event: TriggerEvent) -> TriggerAction {
         switch (state, event) {
         case (.idle, .triggerDown):
@@ -40,9 +44,11 @@ public struct TriggerStateMachine: Sendable {
         case (.disqualified, .triggerUp):
             state = .idle
 
-        case (.disqualified, .triggerDown),
-             (.pending, .triggerDown):
-            state = .pending
+        case (.pending, .triggerDown):
+            state = .pending          // autorepeat в pending — остаёмся кандидатом
+
+        case (.disqualified, .triggerDown):
+            break                     // ужесточение: остаёмся disqualified до triggerUp
 
         default:
             break
