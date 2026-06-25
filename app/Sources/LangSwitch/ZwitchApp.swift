@@ -8,17 +8,10 @@ struct ZwitchApp: App {
     @StateObject private var controller = AppController()
 
     var body: some Scene {
-        MenuBarExtra("Zwitch", systemImage: menuIcon) {
+        MenuBarExtra("Zwitch", systemImage: MenuBarIcon.symbolName(for: controller.effectiveHealth)) {
             MenuContent(controller: controller)
         }
         .menuBarExtraStyle(.menu)
-    }
-
-    private var menuIcon: String {
-        switch controller.effectiveHealth {
-        case .active: return "keyboard.fill"
-        default: return "keyboard.badge.exclamationmark"
-        }
     }
 }
 

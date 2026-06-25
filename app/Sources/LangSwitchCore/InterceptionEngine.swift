@@ -9,7 +9,7 @@ public protocol InterceptionEngineDelegate: AnyObject, Sendable {
     func engineDidFire()
 }
 
-public enum EngineHealth: Equatable, Sendable {
+public enum EngineHealth: Equatable, Sendable, CaseIterable {
     case active
     case noInputMonitoring
     case noAccessibility
