@@ -7,6 +7,8 @@ public enum MenuBarIcon {
         switch health {
         case .active:
             return "keyboard.fill"
+        case .disabled:
+            return "keyboard"                        // нейтрально: выключено пользователем
         default:
             return "exclamationmark.triangle.fill"   // валидный символ-предупреждение
         }

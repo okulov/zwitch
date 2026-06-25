@@ -11,10 +11,12 @@ public protocol InterceptionEngineDelegate: AnyObject, Sendable {
 
 public enum EngineHealth: Equatable, Sendable, CaseIterable {
     case active
+    case disabled           // перехват выключен пользователем (не ошибка)
+    case needsLayouts       // включено < 2 раскладок
     case noInputMonitoring
     case noAccessibility
     case tapDisabled
-    case globeNotFree     // AppleFnUsageType != 0 при Fn-триггере
+    case globeNotFree       // AppleFnUsageType != 0 при Fn-триггере
     case secureInput
 }
 

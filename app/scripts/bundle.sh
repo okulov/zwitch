@@ -41,9 +41,20 @@ cat > "${OUT}/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-echo "▸ ad-hoc подпись (для notarization позже — Developer ID)"
-codesign --force --deep --sign - "$OUT"
+# Стабильная подпись важна для TCC: ad-hoc даёт designated requirement = cdhash,
+# который меняется на КАЖДОЙ пересборке → права Input Monitoring/Accessibility слетают.
+# Создай разово self-signed Code Signing cert в Keychain Access (Certificate Assistant →
+# Create a Certificate → "Zwitch Dev", type: Code Signing) и запускай:
+#   SIGN_IDENTITY="Zwitch Dev" ./scripts/bundle.sh
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+echo "▸ подпись identity='${SIGN_IDENTITY}'"
+codesign --force --deep --sign "$SIGN_IDENTITY" "$OUT"
 
+if [ "$SIGN_IDENTITY" = "-" ]; then
+  echo "⚠ ad-hoc подпись: TCC-гранты (Accessibility/Input Monitoring) СЛЕТЯТ при следующей"
+  echo "  пересборке. Для нормальной итерации задай стабильную identity:"
+  echo "    SIGN_IDENTITY=\"Zwitch Dev\" ./scripts/bundle.sh"
+fi
 echo "✔ готово: ${OUT}"
-echo "  Перенеси в /Applications, открой, выдай Accessibility + Input Monitoring,"
-echo "  затем тестируй перехват (TCC привязан к подписанному бандлу)."
+echo "  designated requirement:"; codesign -d -r- "$OUT" 2>&1 | sed 's/^/    /'
+echo "  Перенеси в /Applications, открой, выдай Accessibility + Input Monitoring."
