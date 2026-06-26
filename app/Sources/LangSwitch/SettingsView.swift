@@ -11,33 +11,39 @@ struct SettingsView: View {
     private var s: Strings { controller.strings }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(s.settingsTitle).font(.title2).bold()
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(s.settingsTitle).font(.title2).bold()
 
-                statusSection
-                Divider()
-                triggerSection
-                layoutsInfo
-                Divider()
-                preferencesSection
-                Divider()
-                keyTesterSection
-
-                HStack {
-                    Button(s.cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                    Spacer()
-                    Button(s.done) {
-                        controller.reconfigure(trigger: trigger)
-                        dismiss()
-                    }
-                    .keyboardShortcut(.defaultAction)
+                    statusSection
+                    Divider()
+                    triggerSection
+                    layoutsInfo
+                    Divider()
+                    preferencesSection
+                    Divider()
+                    keyTesterSection
                 }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(20)
-            .frame(width: 460)
+
+            Divider()
+            // футер с кнопками — всегда виден, не уезжает под скролл
+            HStack {
+                Button(s.cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button(s.done) {
+                    controller.reconfigure(trigger: trigger)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
         }
-        .frame(maxHeight: 640)
+        .frame(width: 500, height: 640)
         .focusEffectDisabled()                 // убрать focus ring
         .onAppear {
             NSApp.setActivationPolicy(.regular)  // показать в Dock/Cmd+Tab пока открыто
