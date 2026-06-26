@@ -161,8 +161,8 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             CFRunLoopStop(rl)
         }
         if let tap { CFMachPortInvalidate(tap) }
-        // дождаться фактического выхода потока, чтобы Unmanaged(self) больше не использовался
-        while let t = thread, !t.isFinished { Thread.sleep(forTimeInterval: 0.005) }
+        // НЕ busy-wait'им на главном потоке (это подвешивало UI/«Применить»). Tap уже
+        // выключен (tapEnable false) — callback не вызовется, поток выйдет сам по CFRunLoopStop.
         tap = nil; runLoopSource = nil; thread = nil; tapRunLoop = nil
         started = false
         setHealth(.noInputMonitoring)

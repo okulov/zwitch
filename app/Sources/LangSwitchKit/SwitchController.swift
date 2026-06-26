@@ -15,7 +15,12 @@ public final class SwitchController: InterceptionEngineDelegate, @unchecked Send
     }
 
     public func engineDidFire() {
-        let result = switcher.switchNext()
-        onSwitch(result)
+        // TIS (TISSelectInputSource/TISCopyCurrentKeyboardInputSource) ОБЯЗАН вызываться
+        // на главном потоке — внутри dispatch_assert_queue(main). Иначе краш (особенно
+        // когда открыто окно, TIS уходит в islGetInputSourceListWithAdditions).
+        DispatchQueue.main.async { [self] in
+            let result = switcher.switchNext()
+            onSwitch(result)
+        }
     }
 }
