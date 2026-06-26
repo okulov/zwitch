@@ -41,9 +41,11 @@ struct SettingsView: View {
         }
         .frame(maxHeight: 640)
         .onAppear {
+            controller.refresh()
             trigger = controller.config.trigger
             selected = controller.config.layoutIDs.filter { id in sources.contains { $0.id == id } }
         }
+        .onDisappear { controller.stopKeyTest() }   // не оставлять tap активным
     }
 
     // MARK: - блок действий (как в меню)
@@ -61,14 +63,28 @@ struct SettingsView: View {
             }
             if controller.actions.requestInputMonitoring {
                 Button(s.requestInputMonitoring) { controller.requestInputMonitoring() }
+                Button(s.openSettingsEllipsis.trimmingCharacters(in: .whitespaces)) { controller.openPrivacyInputMonitoring() }
             }
             if controller.actions.requestAccessibility {
                 Button(s.requestAccessibility) { controller.requestAccessibility() }
+                Button(s.openSettingsEllipsis.trimmingCharacters(in: .whitespaces)) { controller.openPrivacyAccessibility() }
+            }
+            if controller.actions.needsLayoutsHint {
+                Text(s.needLayoutsHint).font(.caption).foregroundColor(.secondary)
             }
             if controller.actions.freeGlobe {
-                Button(s.freeGlobe) { controller.freeGlobe() }
+                if controller.globeApplied {
+                    Text(s.globeApplied).font(.caption).foregroundColor(.secondary)
+                } else {
+                    Button(s.freeGlobe) { controller.freeGlobe() }
+                }
+            }
+            if controller.actions.checkAndEnable {
+                Button(s.checkAndEnable) { controller.checkAndEnable() }
             }
         }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
     }
 
     private var triggerSection: some View {

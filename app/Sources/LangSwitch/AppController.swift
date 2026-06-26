@@ -17,6 +17,7 @@ final class AppController: ObservableObject {
     @Published var config: ZwitchConfig
     @Published var isTesting = false
     @Published var lastTestedKey = ""
+    @Published var globeApplied = false   // freeGlobe записан, но live-подхват требует перезахода
 
     private var engine: EventTapEngine?
     private var switchController: SwitchController?
@@ -79,7 +80,10 @@ final class AppController: ObservableObject {
         health = .active
     }
 
-    func refreshGlobe() { globeFree = globe.isGlobeFree() }
+    func refreshGlobe() {
+        globeFree = globe.isGlobeFree()
+        if globeFree { globeApplied = false }   // реально свободен — сбрасываем «применено»
+    }
     func refresh() { applyLayouts(); refreshGlobe(); recomputeHealth() }
 
     // MARK: - lifecycle
@@ -122,7 +126,9 @@ final class AppController: ObservableObject {
 
     /// Применить новый конфиг: сохранить, пересчитать раскладки, перезапустить движок.
     func reconfigure(trigger: TriggerKind, layoutIDs: [String]) {
-        config = ZwitchConfig(trigger: trigger, layoutIDs: layoutIDs)
+        // меняем ТОЛЬКО триггер и раскладки — язык/launchAtLogin сохраняем
+        config.trigger = trigger
+        config.layoutIDs = layoutIDs
         store.save(config)
         applyLayouts()
         startEngine()   // stop+start с новым конфигом
@@ -138,7 +144,10 @@ final class AppController: ObservableObject {
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
 
-    func freeGlobe() { _ = globe.freeGlobe(); refresh() }
+    func freeGlobe() {
+        if globe.freeGlobe() { globeApplied = true }   // записано; live-эффект — после перезахода
+        refresh()
+    }
 
     // MARK: - язык / автозапуск / key-tester
 

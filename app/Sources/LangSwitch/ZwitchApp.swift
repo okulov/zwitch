@@ -45,7 +45,11 @@ struct MenuContent: View {
                 Button(s.openKeyboardSettings) { controller.openKeyboardSettings() }
             }
             if a.freeGlobe {
-                Button(s.freeGlobe) { controller.freeGlobe() }
+                if controller.globeApplied {
+                    Text(s.globeApplied)
+                } else {
+                    Button(s.freeGlobe) { controller.freeGlobe() }
+                }
             }
             if a.checkAndEnable {
                 Button(s.checkAndEnable) { controller.checkAndEnable() }
