@@ -45,11 +45,27 @@ final class AppController: ObservableObject {
         InputSourceSwitcher.enabledSelectableSources()
     }
 
+    private var wakeTask: Task<Void, Never>?
+
     init() {
         self.config = store.load()
         applyLayouts()
         refreshGlobe()
         startEngine()
+        observeWake()
+    }
+
+    deinit { wakeTask?.cancel() }
+
+    /// После сна/пробуждения event tap часто умирает — пересоздаём движок на wake.
+    private func observeWake() {
+        wakeTask = Task { @MainActor [weak self] in
+            let center = NSWorkspace.shared.notificationCenter
+            for await _ in center.notifications(named: NSWorkspace.didWakeNotification) {
+                guard let self, self.isRunning else { continue }
+                self.startEngine()   // stop+recreate tap
+            }
+        }
     }
 
     /// Список всех включённых в системе раскладок — для Settings.
