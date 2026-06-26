@@ -1,0 +1,72 @@
+import Foundation
+
+/// Локализация в приложении (EN по умолчанию, переключается в настройках).
+/// Ручная таблица вместо системной локали — чтобы поддержать in-app смену языка
+/// независимо от системного языка.
+public struct Strings: Sendable {
+    public let ru: Bool
+
+    public init(_ lang: AppLanguage) {
+        switch lang {
+        case .en: ru = false
+        case .ru: ru = true
+        case .system:
+            ru = (Locale.current.language.languageCode?.identifier == "ru")
+        }
+    }
+
+    private func s(_ en: String, _ ruText: String) -> String { ru ? ruText : en }
+
+    // статусы
+    public var statusActive: String           { s("● Active", "● Активно") }
+    public var statusDisabled: String          { s("○ Disabled", "○ Выключено") }
+    public var statusNeedsLayouts: String      { s("○ Need ≥2 layouts", "○ Нужно ≥2 раскладок") }
+    public var statusNoInputMonitoring: String { s("○ Needs Input Monitoring", "○ Нужен Input Monitoring") }
+    public var statusNoAccessibility: String   { s("○ Needs Accessibility", "○ Нужен Accessibility") }
+    public var statusTapDisabled: String       { s("○ Tap disabled by system", "○ Перехват отключён системой") }
+    public var statusGlobeNotFree: String      { s("○ Globe key occupied", "○ Globe занят системой") }
+    public var statusSecureInput: String       { s("○ Secure Input active", "○ Secure Input активен") }
+
+    // действия
+    public var requestInputMonitoring: String { s("① Request Input Monitoring", "① Запросить Input Monitoring") }
+    public var requestAccessibility: String   { s("② Request Accessibility", "② Запросить Accessibility") }
+    public var openSettingsEllipsis: String   { s("   Open settings…", "   Открыть настройки…") }
+    public var needLayoutsHint: String        { s("Enable ≥2 layouts in macOS", "Включите ≥2 раскладок в системе") }
+    public var openKeyboardSettings: String   { s("   Open keyboard settings…", "   Открыть настройки клавиатуры…") }
+    public var freeGlobe: String              { s("Free Globe key (Fn → Do Nothing)", "Освободить Globe (Fn → Do Nothing)") }
+    public var checkAndEnable: String         { s("↻ Check and enable", "↻ Проверить и включить") }
+    public var settingsEllipsis: String       { s("Settings…", "Настройки…") }
+    public var enable: String                 { s("Enable", "Включить") }
+    public var disable: String                { s("Disable", "Выключить") }
+    public var refreshStatus: String          { s("Refresh status", "Обновить статус") }
+    public var quit: String                   { s("Quit", "Выйти") }
+
+    // ярлыки
+    public func triggerLabel(_ name: String) -> String { s("Trigger: \(name)", "Триггер: \(name)") }
+    public func layoutsLabel(_ list: String) -> String { s("Layouts: \(list)", "Раскладки: \(list)") }
+    public func unavailableLabel(_ list: String) -> String { s("⚠ Unavailable: \(list)", "⚠ Недоступны: \(list)") }
+    public func lastLabel(_ v: String) -> String { s("Last: \(v)", "Последнее: \(v)") }
+
+    // настройки
+    public var settingsTitle: String          { s("Zwitch Settings", "Настройки Zwitch") }
+    public var triggerKey: String             { s("Trigger key", "Клавиша-триггер") }
+    public var layoutsHeader: String          { s("Layouts in cycle (≥2, switch order)", "Раскладки в цикле (≥2, порядок переключения)") }
+    public var selectAtLeastTwo: String       { s("Select at least 2 layouts", "Выбери минимум 2 раскладки") }
+    public var cancel: String                 { s("Cancel", "Отмена") }
+    public var done: String                   { s("Done", "Готово") }
+    public var language: String               { s("Language", "Язык") }
+    public var launchAtLogin: String          { s("Launch at login", "Запускать при входе") }
+    public var status: String                 { s("Status", "Статус") }
+    public var permissions: String            { s("Permissions", "Доступы") }
+
+    // key tester
+    public var keyTester: String              { s("Key tester", "Тест клавиш") }
+    public var keyTesterHint: String          { s("Press a key — see if macOS reports it", "Нажми клавишу — видит ли её macOS") }
+    public var keyTesterStart: String         { s("Start test", "Начать тест") }
+    public var keyTesterStop: String          { s("Stop", "Стоп") }
+    public var keyTesterWaiting: String       { s("waiting for a key…", "жду нажатия…") }
+
+    public var langEnglish: String            { s("English", "English") }
+    public var langRussian: String            { s("Russian", "Русский") }
+    public var langSystem: String             { s("System", "Системный") }
+}

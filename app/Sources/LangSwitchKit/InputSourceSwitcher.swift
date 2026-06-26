@@ -24,6 +24,26 @@ public final class InputSourceSwitcher: @unchecked Sendable {
         sources().map(\.id)
     }
 
+    /// (id, человекочитаемое имя) — для UI без технических кодов.
+    public static func enabledSelectableSources() -> [(id: String, name: String)] {
+        sources().map { ($0.id, localizedName(of: $0.ref) ?? shortName($0.id)) }
+    }
+
+    /// Локализованное имя для конкретного InputSourceID (для меню/статуса).
+    public static func displayName(for id: String) -> String {
+        if let ref = sourceRef(forID: id), let name = localizedName(of: ref) { return name }
+        return shortName(id)
+    }
+
+    private static func localizedName(of src: TISInputSource) -> String? {
+        guard let ptr = TISGetInputSourceProperty(src, kTISPropertyLocalizedName) else { return nil }
+        return Unmanaged<CFString>.fromOpaque(ptr).takeUnretainedValue() as String
+    }
+
+    private static func shortName(_ id: String) -> String {
+        id.split(separator: ".").last.map(String.init) ?? id
+    }
+
     /// Переключить на следующую раскладку в цикле. Чистая логика выбора — в LayoutCycler;
     /// здесь только TIS-вызов и верификация.
     @discardableResult

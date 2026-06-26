@@ -2,8 +2,7 @@ import SwiftUI
 import AppKit
 import LangSwitchCore
 
-/// Zwitch — меню-бар приложение (LSUIElement). Онбординг + настройки
-/// (выбор триггера и раскладок).
+/// Zwitch — меню-бар приложение (LSUIElement).
 @main
 struct ZwitchApp: App {
     @StateObject private var controller = AppController()
@@ -24,56 +23,66 @@ struct MenuContent: View {
     @ObservedObject var controller: AppController
     @Environment(\.openSettings) private var openSettings
 
+    private var s: Strings { controller.strings }
+
     var body: some View {
         Text(statusLine)
-            .onAppear { controller.refresh() }   // актуальный статус при открытии меню
+            .onAppear { controller.refresh() }
 
         if controller.health != .active {
             Divider()
             if !controller.hasInputMonitoring {
-                Button("① Запросить Input Monitoring") { controller.requestInputMonitoring() }
-                Button("   Открыть настройки…") { controller.openPrivacyInputMonitoring() }
+                Button(s.requestInputMonitoring) { controller.requestInputMonitoring() }
+                Button(s.openSettingsEllipsis) { controller.openPrivacyInputMonitoring() }
             }
             if !controller.hasAccessibility {
-                Button("② Запросить Accessibility") { controller.requestAccessibility() }
-                Button("   Открыть настройки…") { controller.openPrivacyAccessibility() }
+                Button(s.requestAccessibility) { controller.requestAccessibility() }
+                Button(s.openSettingsEllipsis) { controller.openPrivacyAccessibility() }
             }
             if controller.health == .needsLayouts {
-                Text("Включите ≥2 раскладок в системе")
-                Button("   Открыть настройки клавиатуры…") { controller.openKeyboardSettings() }
+                Text(s.needLayoutsHint)
+                Button(s.openKeyboardSettings) { controller.openKeyboardSettings() }
             }
             if controller.health == .globeNotFree {
-                Button("Освободить Globe (Fn → Do Nothing)") { controller.freeGlobe() }
+                Button(s.freeGlobe) { controller.freeGlobe() }
             }
-            Button("↻ Проверить и включить") { controller.checkAndEnable() }
+            Button(s.checkAndEnable) { controller.checkAndEnable() }
         }
 
         Divider()
-        Text("Триггер: \(triggerName)")
-        Text("Раскладки: \(controller.layouts.isEmpty ? "—" : controller.layouts.joined(separator: " ⇄ "))")
+        Text(s.triggerLabel(triggerName))
+        Text(s.layoutsLabel(layoutsDisplay))
         if !controller.missingLayouts.isEmpty {
-            Text("⚠ Недоступны: \(controller.missingLayouts.joined(separator: ", "))")
+            Text(s.unavailableLabel(controller.missingLayouts.map(controller.displayName).joined(separator: ", ")))
         }
-        Text("Последнее: \(controller.lastSwitch)")
+        Text(s.lastLabel(lastSwitchDisplay))
 
         Divider()
-        Button("Настройки…") { NSApp.activate(ignoringOtherApps: true); openSettings() }
-        Button(controller.isRunning ? "Выключить" : "Включить") { controller.toggle() }
-        Button("Обновить статус") { controller.refresh() }
-        Button("Выйти") { NSApplication.shared.terminate(nil) }
+        Button(s.settingsEllipsis) { NSApp.activate(ignoringOtherApps: true); openSettings() }
+        Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
+        Button(s.refreshStatus) { controller.refresh() }
+        Button(s.quit) { NSApplication.shared.terminate(nil) }
     }
 
     private var statusLine: String {
         switch controller.health {
-        case .active:             return "● Активно"
-        case .disabled:           return "○ Выключено"
-        case .needsLayouts:       return "○ Нужно ≥2 раскладок"
-        case .noInputMonitoring:  return "○ Нужен Input Monitoring"
-        case .noAccessibility:    return "○ Нужен Accessibility"
-        case .tapDisabled:        return "○ Перехват отключён системой"
-        case .globeNotFree:       return "○ Globe занят системой"
-        case .secureInput:        return "○ Secure Input активен"
+        case .active:             return s.statusActive
+        case .disabled:           return s.statusDisabled
+        case .needsLayouts:       return s.statusNeedsLayouts
+        case .noInputMonitoring:  return s.statusNoInputMonitoring
+        case .noAccessibility:    return s.statusNoAccessibility
+        case .tapDisabled:        return s.statusTapDisabled
+        case .globeNotFree:       return s.statusGlobeNotFree
+        case .secureInput:        return s.statusSecureInput
         }
+    }
+
+    private var layoutsDisplay: String {
+        controller.layouts.isEmpty ? "—" : controller.layouts.map(controller.displayName).joined(separator: " ⇄ ")
+    }
+
+    private var lastSwitchDisplay: String {
+        controller.lastSwitch == "—" ? "—" : controller.displayName(String(controller.lastSwitch.split(separator: " ").first ?? "—"))
     }
 
     private var triggerName: String {

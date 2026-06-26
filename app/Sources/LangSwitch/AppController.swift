@@ -15,15 +15,27 @@ final class AppController: ObservableObject {
     @Published var layouts: [String] = []      // эффективные (configured ∩ enabled)
     @Published var missingLayouts: [String] = []
     @Published var config: ZwitchConfig
+    @Published var isTesting = false
+    @Published var lastTestedKey = ""
 
     private var engine: EventTapEngine?
     private var switchController: SwitchController?
+    private var keyTester: KeyTester?
     private let globe = GlobeKeyManager()
     private let store = ConfigStore()
 
     var triggerKind: TriggerKind { config.trigger }
+    var strings: Strings { Strings(config.language) }
     var hasInputMonitoring: Bool { Permissions.hasInputMonitoring }
     var hasAccessibility: Bool { Permissions.hasAccessibility }
+    var launchAtLoginEnabled: Bool { LaunchAtLogin.isEnabled }
+
+    /// Человекочитаемое имя раскладки (без кода) — для меню/статуса.
+    func displayName(_ id: String) -> String { InputSourceSwitcher.displayName(for: id) }
+    /// (id, имя) для настроек.
+    func enabledSourcesWithNames() -> [(id: String, name: String)] {
+        InputSourceSwitcher.enabledSelectableSources()
+    }
 
     init() {
         var cfg = store.load()
@@ -120,6 +132,30 @@ final class AppController: ObservableObject {
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
 
     func freeGlobe() { _ = globe.freeGlobe(); refresh() }
+
+    // MARK: - язык / автозапуск / key-tester
+
+    func setLanguage(_ l: AppLanguage) { config.language = l; store.save(config) }
+
+    func setLaunchAtLogin(_ on: Bool) {
+        config.launchAtLogin = on; store.save(config)
+        LaunchAtLogin.setEnabled(on)
+        objectWillChange.send()
+    }
+
+    func startKeyTest() {
+        guard !isTesting else { return }
+        let tester = KeyTester { [weak self] hit in
+            Task { @MainActor in
+                self?.lastTestedKey = "keyCode \(hit.keyCode)\(hit.isFlagsChanged ? " (модификатор)" : "")  fn=\(hit.fnFlag)  flags=0x\(String(hit.rawFlags, radix: 16))"
+            }
+        }
+        if tester.start() { keyTester = tester; isTesting = true; lastTestedKey = "" }
+    }
+
+    func stopKeyTest() {
+        keyTester?.stop(); keyTester = nil; isTesting = false; lastTestedKey = ""
+    }
 
     private func open(_ s: String) { if let u = URL(string: s) { NSWorkspace.shared.open(u) } }
 }
