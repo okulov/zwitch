@@ -12,12 +12,7 @@ public final class InputSourceSwitcher: @unchecked Sendable {
         public var ok: Bool { requested != nil && requested == actual }
     }
 
-    private let cycler: LayoutCycler
-
-    /// sourceIDs — упорядоченный список стабильных InputSourceID для цикла (≥2).
-    public init(sourceIDs: [String]) {
-        self.cycler = LayoutCycler(sources: sourceIDs)
-    }
+    public init() {}
 
     /// Все enabled select-capable клавиатурные источники (layout-based).
     public static func enabledSelectableSourceIDs() -> [String] {
@@ -48,6 +43,8 @@ public final class InputSourceSwitcher: @unchecked Sendable {
     /// здесь только TIS-вызов и верификация.
     @discardableResult
     public func switchNext() -> Result {
+        // цикл по ЖИВОМУ списку включённых в системе раскладок — без фиксации в конфиге
+        let cycler = LayoutCycler(sources: Self.enabledSelectableSourceIDs())
         let current = Self.currentSourceID()
         guard let target = cycler.next(after: current) else {
             return Result(requested: nil, actual: current)

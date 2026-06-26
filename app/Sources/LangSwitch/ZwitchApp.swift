@@ -58,16 +58,10 @@ struct MenuContent: View {
 
         Divider()
         Text(s.triggerLabel(triggerName))
-        Text(s.layoutsLabel(layoutsDisplay))
-        if !controller.missingLayouts.isEmpty {
-            Text(s.unavailableLabel(controller.missingLayouts.map(controller.displayName).joined(separator: ", ")))
-        }
-        Text(s.lastLabel(lastSwitchDisplay))
 
         Divider()
         Button(s.settingsEllipsis) { NSApp.activate(ignoringOtherApps: true); openSettings() }
         Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
-        Button(s.refreshStatus) { controller.refresh() }
         Button(s.quit) { NSApplication.shared.terminate(nil) }
     }
 
@@ -82,14 +76,6 @@ struct MenuContent: View {
         case .globeNotFree:       return s.statusGlobeNotFree
         case .secureInput:        return s.statusSecureInput
         }
-    }
-
-    private var layoutsDisplay: String {
-        controller.layouts.isEmpty ? "—" : controller.layouts.map(controller.displayName).joined(separator: " ⇄ ")
-    }
-
-    private var lastSwitchDisplay: String {
-        controller.lastSwitch == "—" ? "—" : controller.displayName(String(controller.lastSwitch.split(separator: " ").first ?? "—"))
     }
 
     private var triggerName: String {

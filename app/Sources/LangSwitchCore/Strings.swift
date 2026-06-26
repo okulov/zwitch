@@ -17,15 +17,15 @@ public struct Strings: Sendable {
 
     private func s(_ en: String, _ ruText: String) -> String { ru ? ruText : en }
 
-    // статусы
-    public var statusActive: String           { s("● Active", "● Активно") }
-    public var statusDisabled: String          { s("○ Disabled", "○ Выключено") }
-    public var statusNeedsLayouts: String      { s("○ Need ≥2 layouts", "○ Нужно ≥2 раскладок") }
-    public var statusNoInputMonitoring: String { s("○ Needs Input Monitoring", "○ Нужен Input Monitoring") }
-    public var statusNoAccessibility: String   { s("○ Needs Accessibility", "○ Нужен Accessibility") }
-    public var statusTapDisabled: String       { s("○ Tap disabled by system", "○ Перехват отключён системой") }
-    public var statusGlobeNotFree: String      { s("○ Globe key occupied", "○ Globe занят системой") }
-    public var statusSecureInput: String       { s("○ Secure Input active", "○ Secure Input активен") }
+    // статусы (эмодзи-индикатор виден и в системном меню, где цвет текста не применяется)
+    public var statusActive: String           { s("🟢 Active", "🟢 Активно") }
+    public var statusDisabled: String          { s("⚪️ Disabled", "⚪️ Выключено") }
+    public var statusNeedsLayouts: String      { s("🟠 Need ≥2 layouts", "🟠 Нужно ≥2 раскладок") }
+    public var statusNoInputMonitoring: String { s("🟠 Needs Input Monitoring", "🟠 Нужен Input Monitoring") }
+    public var statusNoAccessibility: String   { s("🟠 Needs Accessibility", "🟠 Нужен Accessibility") }
+    public var statusTapDisabled: String       { s("🟠 Tap disabled by system", "🟠 Перехват отключён системой") }
+    public var statusGlobeNotFree: String      { s("🟠 Globe key occupied", "🟠 Globe занят системой") }
+    public var statusSecureInput: String       { s("🟠 Secure Input active", "🟠 Secure Input активен") }
 
     // действия
     public var requestInputMonitoring: String { s("① Request Input Monitoring", "① Запросить Input Monitoring") }

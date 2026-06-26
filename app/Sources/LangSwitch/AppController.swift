@@ -46,13 +46,7 @@ final class AppController: ObservableObject {
     }
 
     init() {
-        var cfg = store.load()
-        // первый запуск: раскладок не выбрано → берём первые 2 включённые
-        if cfg.layoutIDs.isEmpty {
-            cfg.layoutIDs = Array(InputSourceSwitcher.enabledSelectableSourceIDs().prefix(2))
-            store.save(cfg)
-        }
-        self.config = cfg
+        self.config = store.load()
         applyLayouts()
         refreshGlobe()
         startEngine()
@@ -62,10 +56,8 @@ final class AppController: ObservableObject {
     func enabledSourceIDs() -> [String] { InputSourceSwitcher.enabledSelectableSourceIDs() }
 
     private func applyLayouts() {
-        let r = LayoutSelection.effective(configured: config.layoutIDs,
-                                          enabled: enabledSourceIDs())
-        layouts = r.layouts
-        missingLayouts = r.missing
+        layouts = enabledSourceIDs()   // используем все системные включённые раскладки
+        missingLayouts = []
     }
 
     // MARK: - health (авторитетная композиция)
@@ -94,7 +86,7 @@ final class AppController: ObservableObject {
         // НЕ гейтим по правам заранее: попытка engine.start() дойдёт до tapCreate,
         // что регистрирует приложение в списке Input Monitoring. Ошибку поймаем ниже.
 
-        let switcher = InputSourceSwitcher(sourceIDs: layouts)
+        let switcher = InputSourceSwitcher()
         let controller = SwitchController(switcher: switcher) { [weak self] result in
             Task { @MainActor in self?.lastSwitch = "\(result.requested ?? "?") ok=\(result.ok)" }
         }
@@ -125,13 +117,11 @@ final class AppController: ObservableObject {
     // MARK: - settings
 
     /// Применить новый конфиг: сохранить, пересчитать раскладки, перезапустить движок.
-    func reconfigure(trigger: TriggerKind, layoutIDs: [String]) {
-        // меняем ТОЛЬКО триггер и раскладки — язык/launchAtLogin сохраняем
-        config.trigger = trigger
-        config.layoutIDs = layoutIDs
+    func reconfigure(trigger: TriggerKind) {
+        config.trigger = trigger   // язык/launchAtLogin сохраняем
         store.save(config)
         applyLayouts()
-        startEngine()   // stop+start с новым конфигом
+        startEngine()   // stop+start с новым триггером
     }
 
     // MARK: - permissions / Globe

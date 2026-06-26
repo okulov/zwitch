@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import LangSwitchCore
 
 struct SettingsView: View {
@@ -6,10 +7,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var trigger: TriggerKind = .fn
-    @State private var selected: [String] = []
 
     private var s: Strings { controller.strings }
-    private var sources: [(id: String, name: String)] { controller.enabledSourcesWithNames() }
 
     var body: some View {
         ScrollView {
@@ -19,7 +18,7 @@ struct SettingsView: View {
                 statusSection
                 Divider()
                 triggerSection
-                layoutsSection
+                layoutsInfo
                 Divider()
                 preferencesSection
                 Divider()
@@ -29,10 +28,9 @@ struct SettingsView: View {
                     Button(s.cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                     Spacer()
                     Button(s.done) {
-                        controller.reconfigure(trigger: trigger, layoutIDs: selected)
+                        controller.reconfigure(trigger: trigger)
                         dismiss()
                     }
-                    .disabled(selected.count < 2)
                     .keyboardShortcut(.defaultAction)
                 }
             }
@@ -40,12 +38,17 @@ struct SettingsView: View {
             .frame(width: 460)
         }
         .frame(maxHeight: 640)
+        .focusEffectDisabled()                 // убрать focus ring
         .onAppear {
+            NSApp.setActivationPolicy(.regular)  // показать в Dock/Cmd+Tab пока открыто
+            NSApp.activate(ignoringOtherApps: true)
             controller.refresh()
             trigger = controller.config.trigger
-            selected = controller.config.layoutIDs.filter { id in sources.contains { $0.id == id } }
         }
-        .onDisappear { controller.stopKeyTest() }   // не оставлять tap активным
+        .onDisappear {
+            controller.stopKeyTest()
+            NSApp.setActivationPolicy(.accessory)
+        }
     }
 
     // MARK: - блок действий (как в меню)
@@ -55,7 +58,7 @@ struct SettingsView: View {
             HStack {
                 Text(s.status).font(.headline)
                 Spacer()
-                Text(statusLine).foregroundColor(controller.health == .active ? .green : .orange)
+                Text(statusLine)
             }
             HStack {
                 Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
@@ -63,11 +66,11 @@ struct SettingsView: View {
             }
             if controller.actions.requestInputMonitoring {
                 Button(s.requestInputMonitoring) { controller.requestInputMonitoring() }
-                Button(s.openSettingsEllipsis.trimmingCharacters(in: .whitespaces)) { controller.openPrivacyInputMonitoring() }
+                Button("Open settings…") { controller.openPrivacyInputMonitoring() }
             }
             if controller.actions.requestAccessibility {
                 Button(s.requestAccessibility) { controller.requestAccessibility() }
-                Button(s.openSettingsEllipsis.trimmingCharacters(in: .whitespaces)) { controller.openPrivacyAccessibility() }
+                Button("Open settings…") { controller.openPrivacyAccessibility() }
             }
             if controller.actions.needsLayoutsHint {
                 Text(s.needLayoutsHint).font(.caption).foregroundColor(.secondary)
@@ -100,16 +103,12 @@ struct SettingsView: View {
         }
     }
 
-    private var layoutsSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(s.layoutsHeader).font(.headline)
-            ForEach(sources, id: \.id) { src in
-                Toggle(src.name, isOn: binding(for: src.id))   // имя без кода
-            }
-            if selected.count < 2 {
-                Text(s.selectAtLeastTwo).font(.caption).foregroundColor(.orange)
-            }
-        }
+    // раскладки берутся из системы — показываем read-only, без галочек
+    private var layoutsInfo: some View {
+        let names = controller.layouts.map(controller.displayName)
+        return Text(s.layoutsLabel(names.isEmpty ? "—" : names.joined(separator: " ⇄ ")))
+            .font(.callout)
+            .foregroundColor(.secondary)
     }
 
     private var preferencesSection: some View {
@@ -136,6 +135,8 @@ struct SettingsView: View {
                 Button(controller.isTesting ? s.keyTesterStop : s.keyTesterStart) {
                     controller.isTesting ? controller.stopKeyTest() : controller.startKeyTest()
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 if controller.isTesting {
                     Text(controller.lastTestedKey.isEmpty ? s.keyTesterWaiting : controller.lastTestedKey)
                         .font(.system(.caption, design: .monospaced))
@@ -145,23 +146,13 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - bindings / helpers
+    // MARK: - bindings
 
     private var languageBinding: Binding<AppLanguage> {
         Binding(get: { controller.config.language }, set: { controller.setLanguage($0) })
     }
     private var launchBinding: Binding<Bool> {
         Binding(get: { controller.launchAtLoginEnabled }, set: { controller.setLaunchAtLogin($0) })
-    }
-
-    private func binding(for id: String) -> Binding<Bool> {
-        Binding(
-            get: { selected.contains(id) },
-            set: { on in
-                if on { if !selected.contains(id) { selected.append(id) } }
-                else { selected.removeAll { $0 == id } }
-            }
-        )
     }
 
     private var statusLine: String {
