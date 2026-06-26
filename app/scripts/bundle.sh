@@ -52,16 +52,21 @@ PLIST
 # Создай разово self-signed Code Signing cert в Keychain Access (Certificate Assistant →
 # Create a Certificate → "Zwitch Dev", type: Code Signing) и запускай:
 #   SIGN_IDENTITY="Zwitch Dev" ./scripts/bundle.sh
-# Автоподхват стабильной dev-identity, если она есть в keychain (TCC-гранты не слетают).
+# Выбор identity: Developer ID (для нотаризации/раздачи) > Zwitch Dev (стабильная dev,
+# TCC-гранты не слетают) > ad-hoc. Для Developer ID добавляем hardened runtime + timestamp.
+HARDENED=""
 if [ -z "${SIGN_IDENTITY:-}" ]; then
-  if security find-identity -p codesigning 2>/dev/null | grep -q "Zwitch Dev"; then
+  if security find-identity -p codesigning -v 2>/dev/null | grep -q "Developer ID Application"; then
+    SIGN_IDENTITY=$(security find-identity -p codesigning -v 2>/dev/null | grep "Developer ID Application" | head -1 | sed -E 's/^[ ]*[0-9]+\) [0-9A-F]+ "(.*)"$/\1/')
+    HARDENED="--options runtime --timestamp"
+  elif security find-identity -p codesigning 2>/dev/null | grep -q "Zwitch Dev"; then
     SIGN_IDENTITY="Zwitch Dev"
   else
     SIGN_IDENTITY="-"
   fi
 fi
-echo "▸ подпись identity='${SIGN_IDENTITY}'"
-codesign --force --deep --sign "$SIGN_IDENTITY" "$OUT"
+echo "▸ подпись identity='${SIGN_IDENTITY}' ${HARDENED}"
+codesign --force --deep --sign "$SIGN_IDENTITY" $HARDENED "$OUT"
 
 if [ "$SIGN_IDENTITY" = "-" ]; then
   echo "⚠ ad-hoc подпись: TCC-гранты (Accessibility/Input Monitoring) СЛЕТЯТ при следующей"
