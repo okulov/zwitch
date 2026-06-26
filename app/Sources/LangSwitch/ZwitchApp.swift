@@ -1,8 +1,9 @@
 import SwiftUI
+import AppKit
 import LangSwitchCore
 
-/// Zwitch — меню-бар приложение (LSUIElement). Первый рабочий онбординг:
-/// статус, чеклист прав с кнопками запроса/настроек, освобождение Globe, ретрай.
+/// Zwitch — меню-бар приложение (LSUIElement). Онбординг + настройки
+/// (выбор триггера и раскладок).
 @main
 struct ZwitchApp: App {
     @StateObject private var controller = AppController()
@@ -12,7 +13,17 @@ struct ZwitchApp: App {
             MenuContent(controller: controller)
         }
         .menuBarExtraStyle(.menu)
+
+        Settings {
+            SettingsView(controller: controller)
+        }
     }
+}
+
+/// Открыть окно настроек из меню-бара (macOS 13+: селектор showSettingsWindow:).
+func openSettingsWindow() {
+    NSApp.activate(ignoringOtherApps: true)
+    NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
 }
 
 struct MenuContent: View {
@@ -44,9 +55,13 @@ struct MenuContent: View {
         Divider()
         Text("Триггер: \(triggerName)")
         Text("Раскладки: \(controller.layouts.isEmpty ? "—" : controller.layouts.joined(separator: " ⇄ "))")
+        if !controller.missingLayouts.isEmpty {
+            Text("⚠ Недоступны: \(controller.missingLayouts.joined(separator: ", "))")
+        }
         Text("Последнее: \(controller.lastSwitch)")
 
         Divider()
+        Button("Настройки…") { openSettingsWindow() }
         Button(controller.isRunning ? "Выключить" : "Включить") { controller.toggle() }
         Button("Обновить статус") { controller.refresh() }
         Button("Выйти") { NSApplication.shared.terminate(nil) }
@@ -66,7 +81,7 @@ struct MenuContent: View {
     }
 
     private var triggerName: String {
-        switch controller.trigger {
+        switch controller.triggerKind {
         case .fn: return "Fn"
         case .capsLock: return "Caps Lock"
         case .rightCommand: return "Right ⌘"

@@ -17,6 +17,13 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
 
     public enum Trigger: Sendable {
         case fn, capsLock, rightCommand
+        public init(_ kind: TriggerKind) {
+            switch kind {
+            case .fn: self = .fn
+            case .capsLock: self = .capsLock
+            case .rightCommand: self = .rightCommand
+            }
+        }
         var flag: CGEventFlags {
             switch self {
             case .fn: return .maskSecondaryFn

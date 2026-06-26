@@ -12,43 +12,61 @@ final class AppController: ObservableObject {
     @Published var isRunning = false
     @Published var globeFree = true
     @Published var lastSwitch = "—"
-    @Published var layouts: [String] = []
+    @Published var layouts: [String] = []      // эффективные (configured ∩ enabled)
+    @Published var missingLayouts: [String] = []
+    @Published var config: ZwitchConfig
 
-    let trigger: EventTapEngine.Trigger
     private var engine: EventTapEngine?
     private var switchController: SwitchController?
     private let globe = GlobeKeyManager()
+    private let store = ConfigStore()
 
+    var triggerKind: TriggerKind { config.trigger }
     var hasInputMonitoring: Bool { Permissions.hasInputMonitoring }
     var hasAccessibility: Bool { Permissions.hasAccessibility }
 
-    init(trigger: EventTapEngine.Trigger = .fn) {
-        self.trigger = trigger
-        self.layouts = Array(InputSourceSwitcher.enabledSelectableSourceIDs().prefix(2))
+    init() {
+        var cfg = store.load()
+        // первый запуск: раскладок не выбрано → берём первые 2 включённые
+        if cfg.layoutIDs.isEmpty {
+            cfg.layoutIDs = Array(InputSourceSwitcher.enabledSelectableSourceIDs().prefix(2))
+            store.save(cfg)
+        }
+        self.config = cfg
+        applyLayouts()
         refreshGlobe()
-        startEngine()   // если прав нет — стартует guard, engine не «залипает»
+        startEngine()
     }
 
-    // MARK: - health (авторитетная композиция, а не разрозненные присваивания)
+    /// Список всех включённых в системе раскладок — для Settings.
+    func enabledSourceIDs() -> [String] { InputSourceSwitcher.enabledSelectableSourceIDs() }
+
+    private func applyLayouts() {
+        let r = LayoutSelection.effective(configured: config.layoutIDs,
+                                          enabled: enabledSourceIDs())
+        layouts = r.layouts
+        missingLayouts = r.missing
+    }
+
+    // MARK: - health (авторитетная композиция)
 
     func recomputeHealth() {
         if !Permissions.hasInputMonitoring { health = .noInputMonitoring; return }
         if !Permissions.hasAccessibility   { health = .noAccessibility;   return }
-        if layouts.count < 2                { health = .needsLayouts;      return }
-        if !isRunning                       { health = .disabled;          return }
-        if engine?.health == .tapDisabled   { health = .tapDisabled;       return }
-        if trigger == .fn && !globeFree     { health = .globeNotFree;      return }
+        if layouts.count < 2               { health = .needsLayouts;      return }
+        if !isRunning                      { health = .disabled;          return }
+        if engine?.health == .tapDisabled  { health = .tapDisabled;       return }
+        if triggerKind == .fn && !globeFree { health = .globeNotFree;     return }
         health = .active
     }
 
     func refreshGlobe() { globeFree = globe.isGlobeFree() }
-
-    func refresh() { refreshGlobe(); recomputeHealth() }
+    func refresh() { applyLayouts(); refreshGlobe(); recomputeHealth() }
 
     // MARK: - lifecycle
 
     func startEngine() {
-        stopEngine()   // снести прежний (в т.ч. после failed start) — фикс бага ретрая
+        stopEngine()
         guard Permissions.hasInputMonitoring, Permissions.hasAccessibility else { recomputeHealth(); return }
         guard layouts.count >= 2 else { recomputeHealth(); return }
 
@@ -56,9 +74,10 @@ final class AppController: ObservableObject {
         let controller = SwitchController(switcher: switcher) { [weak self] result in
             Task { @MainActor in self?.lastSwitch = "\(result.requested ?? "?") ok=\(result.ok)" }
         }
-        let engine = EventTapEngine(trigger: trigger, suppress: .tap, delegate: controller)
+        let engine = EventTapEngine(trigger: EventTapEngine.Trigger(triggerKind),
+                                    suppress: .tap, delegate: controller)
         engine.onHealthChange = { [weak self] _ in
-            Task { @MainActor in self?.recomputeHealth() }   // авторитетно пересчитываем
+            Task { @MainActor in self?.recomputeHealth() }
         }
         self.switchController = controller
         self.engine = engine
@@ -66,37 +85,39 @@ final class AppController: ObservableObject {
             try engine.start()
             isRunning = true
         } catch {
-            self.engine = nil               // не оставляем «залипший» движок
-            self.switchController = nil
-            isRunning = false
+            self.engine = nil; self.switchController = nil; isRunning = false
         }
         recomputeHealth()
     }
 
     func stopEngine() {
-        engine?.stop()
-        engine = nil
-        switchController = nil
-        isRunning = false
+        engine?.stop(); engine = nil; switchController = nil; isRunning = false
         recomputeHealth()
     }
 
     func toggle() { isRunning ? stopEngine() : startEngine() }
 
-    // MARK: - permissions / Globe (по явному клику)
+    // MARK: - settings
+
+    /// Применить новый конфиг: сохранить, пересчитать раскладки, перезапустить движок.
+    func reconfigure(trigger: TriggerKind, layoutIDs: [String]) {
+        config = ZwitchConfig(trigger: trigger, layoutIDs: layoutIDs)
+        store.save(config)
+        applyLayouts()
+        startEngine()   // stop+start с новым конфигом
+    }
+
+    // MARK: - permissions / Globe
 
     func requestInputMonitoring() { _ = Permissions.requestInputMonitoring(); recomputeHealth() }
-    func requestAccessibility()   { Permissions.promptAccessibility() }   // async-диалог
-    func checkAndEnable()         { refreshGlobe(); startEngine() }
+    func requestAccessibility()   { Permissions.promptAccessibility() }
+    func checkAndEnable()         { refresh(); startEngine() }
 
     func openPrivacyInputMonitoring() { open("x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent") }
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
 
-    /// Освободить Globe по явному действию (live-verify — следующий инкремент).
     func freeGlobe() { _ = globe.freeGlobe(); refresh() }
 
-    private func open(_ urlString: String) {
-        if let url = URL(string: urlString) { NSWorkspace.shared.open(url) }
-    }
+    private func open(_ s: String) { if let u = URL(string: s) { NSWorkspace.shared.open(u) } }
 }
