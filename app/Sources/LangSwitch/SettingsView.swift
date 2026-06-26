@@ -12,25 +12,23 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(s.settingsTitle).font(.title2).bold()
+            VStack(alignment: .leading, spacing: 16) {
+                Text(s.settingsTitle).font(.title2).bold()
 
-                    statusSection
-                    Divider()
-                    triggerSection
-                    layoutsInfo
-                    Divider()
-                    preferencesSection
-                    Divider()
-                    keyTesterSection
-                }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                statusSection
+                Divider()
+                triggerSection
+                layoutsInfo
+                Divider()
+                preferencesSection
+                Divider()
+                keyTesterSection
             }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Divider()
-            // футер с кнопками — всегда виден, не уезжает под скролл
+            // футер с кнопками — всегда виден
             HStack {
                 Button(s.cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
@@ -43,7 +41,8 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
-        .frame(width: 500, height: 640)
+        .frame(width: 460)                     // высота — по контенту (без пустого низа)
+        .fixedSize(horizontal: false, vertical: true)
         .focusEffectDisabled()                 // убрать focus ring
         .onAppear {
             NSApp.setActivationPolicy(.regular)  // показать в Dock/Cmd+Tab пока открыто
