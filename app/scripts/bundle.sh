@@ -46,7 +46,14 @@ PLIST
 # Создай разово self-signed Code Signing cert в Keychain Access (Certificate Assistant →
 # Create a Certificate → "Zwitch Dev", type: Code Signing) и запускай:
 #   SIGN_IDENTITY="Zwitch Dev" ./scripts/bundle.sh
-SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+# Автоподхват стабильной dev-identity, если она есть в keychain (TCC-гранты не слетают).
+if [ -z "${SIGN_IDENTITY:-}" ]; then
+  if security find-identity -p codesigning 2>/dev/null | grep -q "Zwitch Dev"; then
+    SIGN_IDENTITY="Zwitch Dev"
+  else
+    SIGN_IDENTITY="-"
+  fi
+fi
 echo "▸ подпись identity='${SIGN_IDENTITY}'"
 codesign --force --deep --sign "$SIGN_IDENTITY" "$OUT"
 
