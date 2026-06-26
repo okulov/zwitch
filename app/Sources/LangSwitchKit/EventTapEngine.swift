@@ -94,9 +94,7 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
         lifecycleLock.lock(); defer { lifecycleLock.unlock() }
         guard !started else { throw EngineError.alreadyStarted }
 
-        guard IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted else {
-            setHealth(.noInputMonitoring); throw EngineError.noInputMonitoring
-        }
+        // Accessibility нужен, чтобы вообще создать session tap.
         guard AXIsProcessTrusted() else {
             setHealth(.noAccessibility); throw EngineError.noAccessibility
         }
@@ -114,6 +112,8 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             return engine.handle(type: type, event: event)
         }
 
+        // ВАЖНО: сама попытка tapCreate регистрирует приложение в списке Input Monitoring.
+        // Поэтому НЕ гейтим по IOHIDCheckAccess заранее — иначе оно туда не попадёт.
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
@@ -122,7 +122,9 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             callback: callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
-            setHealth(.noAccessibility); throw EngineError.tapCreationFailed
+            // Accessibility есть, а tap не создался → почти наверняка нет Input Monitoring.
+            // Приложение при этом уже зарегистрировано в списке — юзер сможет включить.
+            setHealth(.noInputMonitoring); throw EngineError.noInputMonitoring
         }
         self.tap = tap
 

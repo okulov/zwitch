@@ -51,8 +51,8 @@ final class AppController: ObservableObject {
     // MARK: - health (авторитетная композиция)
 
     func recomputeHealth() {
-        if !Permissions.hasInputMonitoring { health = .noInputMonitoring; return }
         if !Permissions.hasAccessibility   { health = .noAccessibility;   return }
+        if !Permissions.hasInputMonitoring { health = .noInputMonitoring; return }
         if layouts.count < 2               { health = .needsLayouts;      return }
         if !isRunning                      { health = .disabled;          return }
         if engine?.health == .tapDisabled  { health = .tapDisabled;       return }
@@ -67,8 +67,9 @@ final class AppController: ObservableObject {
 
     func startEngine() {
         stopEngine()
-        guard Permissions.hasInputMonitoring, Permissions.hasAccessibility else { recomputeHealth(); return }
         guard layouts.count >= 2 else { recomputeHealth(); return }
+        // НЕ гейтим по правам заранее: попытка engine.start() дойдёт до tapCreate,
+        // что регистрирует приложение в списке Input Monitoring. Ошибку поймаем ниже.
 
         let switcher = InputSourceSwitcher(sourceIDs: layouts)
         let controller = SwitchController(switcher: switcher) { [weak self] result in

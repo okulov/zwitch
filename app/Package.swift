@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "LangSwitch",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v14)],
     targets: [
         // Чистое тестируемое ядро: автомат, выбор раскладки, маппинг Globe-ключа,
         // протокол движка перехвата. Без AppKit/CGEventTap.

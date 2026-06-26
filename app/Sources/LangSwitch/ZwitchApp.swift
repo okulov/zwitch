@@ -20,17 +20,13 @@ struct ZwitchApp: App {
     }
 }
 
-/// Открыть окно настроек из меню-бара (macOS 13+: селектор showSettingsWindow:).
-func openSettingsWindow() {
-    NSApp.activate(ignoringOtherApps: true)
-    NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-}
-
 struct MenuContent: View {
     @ObservedObject var controller: AppController
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         Text(statusLine)
+            .onAppear { controller.refresh() }   // актуальный статус при открытии меню
 
         if controller.health != .active {
             Divider()
@@ -61,7 +57,7 @@ struct MenuContent: View {
         Text("Последнее: \(controller.lastSwitch)")
 
         Divider()
-        Button("Настройки…") { openSettingsWindow() }
+        Button("Настройки…") { NSApp.activate(ignoringOtherApps: true); openSettings() }
         Button(controller.isRunning ? "Выключить" : "Включить") { controller.toggle() }
         Button("Обновить статус") { controller.refresh() }
         Button("Выйти") { NSApplication.shared.terminate(nil) }
