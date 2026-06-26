@@ -22,6 +22,11 @@ rm -rf "$OUT"
 mkdir -p "${OUT}/Contents/MacOS" "${OUT}/Contents/Resources"
 cp "$BIN" "${OUT}/Contents/MacOS/${APP_NAME}"
 
+# иконка приложения
+if [ -f Resources/Zwitch.icns ]; then
+  cp Resources/Zwitch.icns "${OUT}/Contents/Resources/Zwitch.icns"
+fi
+
 cat > "${OUT}/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -32,6 +37,7 @@ cat > "${OUT}/Contents/Info.plist" <<PLIST
     <key>CFBundleExecutable</key>      <string>${APP_NAME}</string>
     <key>CFBundleIdentifier</key>      <string>${BUNDLE_ID}</string>
     <key>CFBundlePackageType</key>     <string>APPL</string>
+    <key>CFBundleIconFile</key>        <string>Zwitch</string>
     <key>CFBundleShortVersionString</key> <string>0.1.0</string>
     <key>CFBundleVersion</key>         <string>1</string>
     <key>LSMinimumSystemVersion</key>  <string>14.0</string>
