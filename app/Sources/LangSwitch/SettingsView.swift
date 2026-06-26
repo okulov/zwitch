@@ -59,13 +59,13 @@ struct SettingsView: View {
                 Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
                 Button(s.refreshStatus) { controller.refresh() }
             }
-            if !controller.hasInputMonitoring {
+            if controller.actions.requestInputMonitoring {
                 Button(s.requestInputMonitoring) { controller.requestInputMonitoring() }
             }
-            if !controller.hasAccessibility {
+            if controller.actions.requestAccessibility {
                 Button(s.requestAccessibility) { controller.requestAccessibility() }
             }
-            if controller.health == .globeNotFree {
+            if controller.actions.freeGlobe {
                 Button(s.freeGlobe) { controller.freeGlobe() }
             }
         }

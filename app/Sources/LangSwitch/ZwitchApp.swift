@@ -29,24 +29,27 @@ struct MenuContent: View {
         Text(statusLine)
             .onAppear { controller.refresh() }
 
-        if controller.health != .active {
+        let a = controller.actions
+        if controller.isProblem {
             Divider()
-            if !controller.hasInputMonitoring {
+            if a.requestInputMonitoring {
                 Button(s.requestInputMonitoring) { controller.requestInputMonitoring() }
                 Button(s.openSettingsEllipsis) { controller.openPrivacyInputMonitoring() }
             }
-            if !controller.hasAccessibility {
+            if a.requestAccessibility {
                 Button(s.requestAccessibility) { controller.requestAccessibility() }
                 Button(s.openSettingsEllipsis) { controller.openPrivacyAccessibility() }
             }
-            if controller.health == .needsLayouts {
+            if a.needsLayoutsHint {
                 Text(s.needLayoutsHint)
                 Button(s.openKeyboardSettings) { controller.openKeyboardSettings() }
             }
-            if controller.health == .globeNotFree {
+            if a.freeGlobe {
                 Button(s.freeGlobe) { controller.freeGlobe() }
             }
-            Button(s.checkAndEnable) { controller.checkAndEnable() }
+            if a.checkAndEnable {
+                Button(s.checkAndEnable) { controller.checkAndEnable() }
+            }
         }
 
         Divider()

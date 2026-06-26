@@ -26,6 +26,13 @@ final class AppController: ObservableObject {
 
     var triggerKind: TriggerKind { config.trigger }
     var strings: Strings { Strings(config.language) }
+    /// Единый источник правды «что показывать» (тестируется в PresentationTests).
+    var actions: UIActions {
+        Presentation.actions(health: health,
+                             hasInputMonitoring: Permissions.hasInputMonitoring,
+                             hasAccessibility: Permissions.hasAccessibility)
+    }
+    var isProblem: Bool { Presentation.isProblem(health) }
     var hasInputMonitoring: Bool { Permissions.hasInputMonitoring }
     var hasAccessibility: Bool { Permissions.hasAccessibility }
     var launchAtLoginEnabled: Bool { LaunchAtLogin.isEnabled }
