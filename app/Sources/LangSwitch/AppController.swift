@@ -26,6 +26,7 @@ final class AppController: ObservableObject {
     var hasAccessibility: Bool { Permissions.hasAccessibility }
 
     init() {
+        NSLog("Zwitch[app] launch: AX=\(Permissions.hasAccessibility) IM=\(Permissions.hasInputMonitoring) bundle=\(Bundle.main.bundlePath)")
         var cfg = store.load()
         // первый запуск: раскладок не выбрано → берём первые 2 включённые
         if cfg.layoutIDs.isEmpty {
@@ -86,6 +87,7 @@ final class AppController: ObservableObject {
             try engine.start()
             isRunning = true
         } catch {
+            NSLog("Zwitch[app] startEngine failed: \(error)")
             self.engine = nil; self.switchController = nil; isRunning = false
         }
         recomputeHealth()

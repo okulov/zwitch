@@ -95,7 +95,11 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
         guard !started else { throw EngineError.alreadyStarted }
 
         // Accessibility нужен, чтобы вообще создать session tap.
-        guard AXIsProcessTrusted() else {
+        let axTrusted = AXIsProcessTrusted()
+        let imGranted = CGPreflightListenEventAccess()
+        NSLog("Zwitch[engine] start: AXIsProcessTrusted=\(axTrusted) listenEventAccess=\(imGranted)")
+        guard axTrusted else {
+            NSLog("Zwitch[engine] BAIL: нет Accessibility — tapCreate не вызывается, IM не зарегистрируется")
             setHealth(.noAccessibility); throw EngineError.noAccessibility
         }
 
@@ -124,8 +128,10 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
         ) else {
             // Accessibility есть, а tap не создался → почти наверняка нет Input Monitoring.
             // Приложение при этом уже зарегистрировано в списке — юзер сможет включить.
+            NSLog("Zwitch[engine] tapCreate=NULL → нет Input Monitoring (app должен появиться в списке)")
             setHealth(.noInputMonitoring); throw EngineError.noInputMonitoring
         }
+        NSLog("Zwitch[engine] tapCreate OK — tap создан, движок стартует")
         self.tap = tap
 
         let thread = Thread { [weak self] in

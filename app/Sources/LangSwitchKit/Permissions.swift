@@ -1,27 +1,23 @@
 import Foundation
-import IOKit.hid
+import CoreGraphics
 import ApplicationServices
 
-/// Проверка и ЗАПРОС TCC-прав. Запрос делать по явному клику пользователя,
-/// не молча при старте (ревью Codex).
+/// Проверка и ЗАПРОС TCC-прав.
+///
+/// ВАЖНО (диагностика Codex): для CGEventTap правильный API — CoreGraphics
+/// CGPreflightListenEventAccess / CGRequestListenEventAccess, а НЕ IOHIDRequestAccess
+/// (тот для IOHIDManager/IOHIDDevice). Именно CGRequestListenEventAccess регистрирует
+/// приложение в списке Input Monitoring и показывает системный prompt.
 public enum Permissions {
-    public static var hasInputMonitoring: Bool {
-        IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
-    }
-    public static var hasAccessibility: Bool {
-        AXIsProcessTrusted()
-    }
+    public static var hasInputMonitoring: Bool { CGPreflightListenEventAccess() }
+    public static var hasAccessibility: Bool { AXIsProcessTrusted() }
 
-    /// Системный диалог Input Monitoring. Возвращает true, если уже/стало granted.
+    /// Системный prompt Input Monitoring + регистрация в списке. true, если уже/стало granted.
     @discardableResult
-    public static func requestInputMonitoring() -> Bool {
-        IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
-    }
+    public static func requestInputMonitoring() -> Bool { CGRequestListenEventAccess() }
 
-    /// Системный диалог Accessibility (асинхронный — return value сразу не меняется).
+    /// Системный prompt Accessibility (асинхронный — return value сразу не меняется).
     public static func promptAccessibility() {
-        // Глобальная var kAXTrustedCheckOptionPrompt не concurrency-safe в Swift 6;
-        // её значение — стабильная строка "AXTrustedCheckOptionPrompt".
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
     }
