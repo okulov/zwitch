@@ -3,6 +3,7 @@ import LangSwitchCore
 
 struct SettingsView: View {
     @ObservedObject var controller: AppController
+    @Environment(\.dismiss) private var dismiss
 
     @State private var trigger: TriggerKind = .fn
     @State private var selected: [String] = []      // выбранные в порядке цикла
@@ -17,7 +18,7 @@ struct SettingsView: View {
                 Text("Клавиша-триггер").font(.headline)
                 Picker("", selection: $trigger) {
                     Text("Fn / 🌐").tag(TriggerKind.fn)
-                    Text("Caps Lock (эксп.)").tag(TriggerKind.capsLock)
+                    Text("Caps Lock").tag(TriggerKind.capsLock)
                     Text("Right ⌘").tag(TriggerKind.rightCommand)
                 }
                 .pickerStyle(.radioGroup)
@@ -36,9 +37,12 @@ struct SettingsView: View {
             }
 
             HStack {
+                Button("Отмена") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Применить") {
+                Button("Готово") {
                     controller.reconfigure(trigger: trigger, layoutIDs: selected)
+                    dismiss()
                 }
                 .disabled(selected.count < 2)
                 .keyboardShortcut(.defaultAction)
