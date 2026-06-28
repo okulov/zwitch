@@ -16,8 +16,8 @@ Zwitch is for people who type in more than one language on a Mac and want layout
 
 ## Setup
 - Pick a trigger key: Fn / 🌐 (Globe), Caps Lock, or right ⌘.
-- Grant Accessibility in System Settings → Privacy & Security → Accessibility.
-- First launch: right-click Zwitch → Open (to pass Gatekeeper), then enable it under Accessibility.
+- First launch: open Zwitch, then go to System Settings → Privacy & Security and click "Open Anyway" for Zwitch (it isn't notarized yet).
+- Grant Accessibility in System Settings → Privacy & Security → Accessibility, so Zwitch can see the trigger key.
 - If you pick Fn / 🌐: set "Press 🌐 key to" → "Do Nothing" once in System Settings → Keyboard so Zwitch can use the key. Zwitch opens the right pane and shows you what to change.
 - Press the key to cycle through the layouts you already use in macOS. Add or remove languages in System Settings and Zwitch follows.
 

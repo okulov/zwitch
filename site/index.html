@@ -122,6 +122,16 @@
   @keyframes rise{to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.reveal{animation:none;opacity:1;transform:none}.glyph,.fncap{transition:none}}
   @media(max-width:820px){.hero{grid-template-columns:1fr;gap:40px}.steps{grid-template-columns:1fr}.bar-row{grid-template-columns:104px 1fr auto}}
+
+  /* сравнительная таблица (GEO: извлекаемый текст) */
+  .cmp-wrap{margin-top:40px;overflow-x:auto}
+  table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
+  table.cmp th,table.cmp td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line)}
+  table.cmp thead th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  table.cmp td:first-child,table.cmp th:first-child{color:var(--ink)}
+  table.cmp td{color:var(--muted)}
+  table.cmp tr.me td{background:rgba(0,216,166,.06)}
+  table.cmp tr.me td:first-child{color:var(--teal);font-weight:700;font-family:var(--mono)}
 </style>
   <meta name="theme-color" content="#0a0c10">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -164,11 +174,11 @@
 <header class="wrap hero">
   <div class="reveal">
     <span class="eyebrow" data-ru="клавиатурная утилита для macOS">macOS keyboard utility</span>
-    <h1 class="h1" data-ru="Мгновенно переключай<br><span class='g'>раскладку.</span>">Switch your layout<br><span class="g">instantly.</span></h1>
+    <h1 class="h1" data-ru="Мгновенно переключай<br>раскладку <span class='g'>на Mac.</span>">Switch your keyboard layout<br><span class="g">instantly on Mac.</span></h1>
     <p class="lede" data-ru="Нажал Fn / 🌐 — и с Zwitch активная раскладка меняется примерно за <b>14&nbsp;мс</b>. Без задержки Caps&nbsp;Lock, без ⌃Space и без строки меню.">Press Fn / 🌐 and, with Zwitch, the active input source changes in about <b>14&nbsp;ms</b>. No Caps&nbsp;Lock debounce, no ⌃Space, no menu bar.</p>
     <div class="cta-row">
       <a class="dl" href="/Zwitch.dmg" download data-ru="Скачать для macOS">Download for macOS</a>
-      <div class="dl-meta" data-ru="v0.1 · macOS 14+<br>Apple Silicon и Intel · 0.6 МБ">v0.1 · macOS 14+<br>Apple Silicon &amp; Intel · 0.6 MB</div>
+      <div class="dl-meta" data-ru="Бесплатно · v0.1 · macOS 14+<br>Apple Silicon и Intel · 0.6 МБ">Free · v0.1 · macOS 14+<br>Apple Silicon &amp; Intel · 0.6 MB</div>
     </div>
   </div>
   <div class="demo reveal" style="animation-delay:.12s">
@@ -185,7 +195,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow" data-ru="проблема задержки">the lag problem</span>
       <h2 data-ru="Задержка — это анимация.">The lag is the animation.</h2>
-      <p data-ru="Переключи раскладку нативно — клавишей 🌐 или через меню — и macOS проигрывает анимацию переключения. У Caps&nbsp;Lock сверху ещё свой дебаунс. Zwitch выставляет раскладку напрямую через системный API, без анимации — примерно за 14&nbsp;мс. И на любой удобной клавише.">Switch input source the native way — the 🌐 key or the menu — and macOS plays its switch animation. Caps&nbsp;Lock piles its own debounce on top. Zwitch sets the source directly through the system API, with no animation — about 14&nbsp;ms, on whichever key you pick.</p>
+      <p data-ru="Переключи раскладку нативно — клавишей 🌐 или через меню — и macOS проигрывает анимацию переключения. У Caps&nbsp;Lock сверху ещё свой дебаунс. Zwitch выставляет раскладку напрямую через системный API, без анимации — примерно за 14&nbsp;мс. И на любой удобной клавише. Если делал это правилом в Karabiner-Elements — Zwitch это оно же, только без конфига.">Switch input source the native way — the 🌐 key or the menu — and macOS plays its switch animation. Caps&nbsp;Lock piles its own debounce on top. Zwitch sets the source directly through the system API, with no animation — about 14&nbsp;ms, on whichever key you pick. If you've been doing this with a Karabiner-Elements rule, Zwitch is that — without the config file.</p>
     </div>
     <div class="lat">
       <div class="bar-row">
@@ -199,6 +209,45 @@
         <span class="bar-val">~14 ms</span>
       </div>
       <p class="lat-note" data-ru="// p95: от отпускания клавиши до смены раскладки, замер на встроенной клавиатуре">// p95 from key release to active input source, measured on built-in keyboard</p>
+    </div>
+
+    <div class="cmp-wrap reveal">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th data-ru="Способ">Method</th>
+            <th data-ru="Скорость">Speed</th>
+            <th data-ru="Анимация">Switch animation</th>
+            <th data-ru="Настройка">Setup</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-ru="Клавиша 🌐 / меню">🌐 key / menu</td>
+            <td data-ru="медленно">slow</td>
+            <td data-ru="да">yes</td>
+            <td data-ru="встроено">built-in</td>
+          </tr>
+          <tr>
+            <td data-ru="Ремап Caps&nbsp;Lock">Caps&nbsp;Lock remap</td>
+            <td>~200&nbsp;ms</td>
+            <td data-ru="нет">no</td>
+            <td data-ru="ручной ремап">manual remap</td>
+          </tr>
+          <tr>
+            <td>Karabiner-Elements</td>
+            <td data-ru="быстро">fast</td>
+            <td data-ru="нет">no</td>
+            <td data-ru="файл конфига">config file</td>
+          </tr>
+          <tr class="me">
+            <td>Zwitch</td>
+            <td>~14&nbsp;ms</td>
+            <td data-ru="нет">no</td>
+            <td data-ru="один доступ">one permission</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
@@ -223,9 +272,9 @@
     <div class="honest reveal">
       <span class="eyebrow" data-ru="перед установкой">before you install</span>
       <ul>
+        <li><span class="tick">→</span><span data-ru="Первый запуск: открой Zwitch, затем зайди в <b>Системные настройки → Конфиденциальность и безопасность</b> и нажми «<b>Всё равно открыть</b>» для Zwitch (пока без нотаризации).">First launch: open Zwitch, then go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> for Zwitch (it isn't notarized yet).</span></li>
+        <li><span class="tick">→</span><span data-ru="После этого выдай доступ в <b>Системные настройки → Конфиденциальность и безопасность → Универсальный доступ</b> — чтобы Zwitch видел клавишу-триггер. Он не логирует текст и ничего не отправляет: только какая клавиша и когда.">Then grant access under <b>System Settings → Privacy &amp; Security → Accessibility</b>, so Zwitch can see the trigger key. It never logs or sends what you type — only which key fired and when.</span></li>
         <li><span class="tick">→</span><span data-ru="Если выбрал Fn / 🌐 — один раз поставь Globe/Fn в «Do&nbsp;Nothing» в Системных настройках, чтобы Zwitch занял клавишу. Он откроет нужную панель и покажет, что переключить.">If you pick the Fn / 🌐 key, set your Globe/Fn key to “Do&nbsp;Nothing” once in System Settings so Zwitch can use it. It opens the right pane and shows you exactly what to flip.</span></li>
-        <li><span class="tick">→</span><span data-ru="Нужен доступ Accessibility, чтобы видеть назначенную клавишу. Zwitch не логирует текст и ничего не отправляет — только какая клавиша и когда.">Needs Accessibility to see the trigger key. It doesn't log or send anything — just which key fired and when, never what you type.</span></li>
-        <li><span class="tick">→</span><span data-ru="Запуск: при первом открытии — правый клик по Zwitch → «Открыть». Затем включи его в <b>Системные настройки → Конфиденциальность и безопасность → Универсальный доступ</b>.">To run it: on first launch, right-click Zwitch → <b>Open</b>. Then enable it under <b>System Settings → Privacy &amp; Security → Accessibility</b>.</span></li>
         <li><span class="tick">→</span><span data-ru="Берёт раскладки, уже добавленные в macOS, в их порядке. Меняешь языки в Системных настройках — Zwitch подхватывает.">Uses the layouts already enabled in macOS, in their order. Add or remove languages in System Settings and Zwitch follows.</span></li>
       </ul>
     </div>
@@ -236,7 +285,7 @@
       <h2 style="font-family:var(--mono);font-weight:800;font-size:clamp(24px,3.2vw,32px);letter-spacing:-.01em" data-ru="Zwitch для macOS">Get Zwitch for macOS</h2>
       <div class="cta-row" style="margin-top:24px">
         <a class="dl" href="/Zwitch.dmg" download data-ru="Скачать Zwitch.dmg">Download Zwitch.dmg</a>
-        <div class="dl-meta" data-ru="v0.1 · macOS 14+">v0.1 · macOS 14+</div>
+        <div class="dl-meta" data-ru="Бесплатно · v0.1 · macOS 14+">Free · v0.1 · macOS 14+</div>
       </div>
     </div>
   </section>
