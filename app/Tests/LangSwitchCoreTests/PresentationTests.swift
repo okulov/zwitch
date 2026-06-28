@@ -22,14 +22,12 @@ struct PresentationTests {
     func noAccessibility() {
         let a = Presentation.actions(health: .noAccessibility, hasInputMonitoring: false, hasAccessibility: false)
         #expect(a.requestAccessibility == true)
-        #expect(a.checkAndEnable == true)
     }
 
     @Test("needsLayouts → подсказка про раскладки + check")
     func needsLayouts() {
         let a = Presentation.actions(health: .needsLayouts, hasInputMonitoring: true, hasAccessibility: true)
         #expect(a.needsLayoutsHint == true)
-        #expect(a.checkAndEnable == true)
     }
 
     @Test("secureInput → транзиентно, не проблема, без действий")
@@ -43,6 +41,5 @@ struct PresentationTests {
     func globeNotFree() {
         let a = Presentation.actions(health: .globeNotFree, hasInputMonitoring: true, hasAccessibility: true)
         #expect(a.freeGlobe == true)
-        #expect(a.checkAndEnable == false)   // уже работает, переподключать не надо
     }
 }

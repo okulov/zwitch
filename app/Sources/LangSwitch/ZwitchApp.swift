@@ -27,7 +27,7 @@ struct MenuContent: View {
 
     var body: some View {
         Text(statusLine)
-            .onAppear { controller.refresh() }
+            .onAppear { controller.refreshAndAutostart() }   // авто-проверка + запуск при открытии меню
 
         let a = controller.actions
         if controller.isProblem {
@@ -46,9 +46,6 @@ struct MenuContent: View {
                 } else {
                     Button(s.freeGlobe) { controller.freeGlobe() }
                 }
-            }
-            if a.checkAndEnable {
-                Button(s.checkAndEnable) { controller.checkAndEnable() }
             }
         }
 

@@ -140,7 +140,13 @@ final class AppController: ObservableObject {
     // MARK: - permissions / Globe
 
     func requestAccessibility()   { Permissions.promptAccessibility() }
-    func checkAndEnable()         { refresh(); startEngine() }
+
+    /// Авто-проверка при открытии меню/настроек: пересчитать состояние и запустить
+    /// перехват, если он ещё не запущен и условия позволяют (права/Globe/раскладки).
+    func refreshAndAutostart() {
+        refresh()
+        if !isRunning { startEngine() }
+    }
 
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }

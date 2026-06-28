@@ -6,7 +6,6 @@ public struct UIActions: Equatable, Sendable {
     public var requestAccessibility = false
     public var needsLayoutsHint = false
     public var freeGlobe = false
-    public var checkAndEnable = false
 }
 
 public enum Presentation {
@@ -29,8 +28,6 @@ public enum Presentation {
         a.requestAccessibility = !hasAccessibility
         a.needsLayoutsHint = (health == .needsLayouts)
         a.freeGlobe = (health == .globeNotFree)
-        // globeNotFree = уже работает, переподключать не надо; остальным проблемам — check
-        a.checkAndEnable = (health != .globeNotFree)
         return a
     }
 }
