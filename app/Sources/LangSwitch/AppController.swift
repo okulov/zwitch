@@ -46,7 +46,6 @@ final class AppController: ObservableObject {
     private var pollTask: Task<Void, Never>?
     private var onboardingWindow: NSWindow?
     private var onboardingWindowDelegate: OnboardingWindowDelegate?
-    private var lastBlocked = false   // для edge-триггера показа окна
 
     init() {
         self.config = store.load()
@@ -54,7 +53,6 @@ final class AppController: ObservableObject {
         refreshGlobe()
         startEngine()
         observeWake()
-        lastBlocked = EngineState.isBlocked(engineInputs)
         startPolling()
         // Первый запуск / незавершённая настройка — показать онбординг (после старта рунлупа).
         DispatchQueue.main.async { [weak self] in self?.presentOnboardingIfNeeded() }
@@ -77,17 +75,15 @@ final class AppController: ObservableObject {
     }
 
     /// Лёгкий тик: только дешёвые проверки (Globe через CFPreferences + Accessibility) и
-    /// согласование движка/окна. НЕ дёргаем TIS (applyLayouts) на каждом тике — список раскладок
+    /// согласование движка. НЕ дёргаем TIS (applyLayouts) на каждом тике — список раскладок
     /// меняется редко и освежается при открытии меню/настроек, на старте движка и в окне онбординга.
+    /// Окно онбординга тут НЕ показываем — только статус в меню; окно всплывает лишь на запуске.
     private func tick() {
         refreshGlobe()
         recomputeHealth()
         let run = EngineState.shouldRun(engineInputs)
         if run, !isRunning { startEngine() }
         else if !run, isRunning { stopEngine() }
-        let blocked = EngineState.isBlocked(engineInputs)
-        if blocked, !lastBlocked { presentOnboardingIfNeeded() }   // только на переходе ok→блокер
-        lastBlocked = blocked
     }
 
     /// После сна/пробуждения event tap часто умирает — пересоздаём движок на wake.
