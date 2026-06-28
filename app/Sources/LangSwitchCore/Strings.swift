@@ -64,6 +64,19 @@ public struct Strings: Sendable {
     public var keyTesterStop: String          { s("Stop", "Стоп") }
     public var keyTesterWaiting: String       { s("waiting for a key…", "жду нажатия…") }
 
+    // онбординг
+    public var onboardingTitle: String        { s("Set up Zwitch", "Настройка Zwitch") }
+    public var stepAccessibility: String      { s("Allow Accessibility", "Разреши Accessibility") }
+    public var stepAccessibilityHint: String  { s("So Zwitch can see the trigger key.", "Чтобы Zwitch видел клавишу-триггер.") }
+    public var stepGlobe: String              { s("Free the Globe key", "Освободи клавишу Globe") }
+    public var stepGlobeHint: String          { s("In the opened settings set “Press 🌐 key to” → Do Nothing (applies instantly).", "В открывшихся настройках поставь «Press 🌐 key to» → Do Nothing (применяется сразу).") }
+    public var stepLayoutsHint: String        { s("Enable at least 2 layouts in macOS.", "Включи минимум 2 раскладки в macOS.") }
+    public var grant: String                  { s("Grant…", "Разрешить…") }
+    public var openSettingsBtn: String        { s("Open Settings…", "Открыть настройки…") }
+    public var allSet: String                 { s("✓ All set — Zwitch is active.", "✓ Готово — Zwitch активен.") }
+    public var onboardingClose: String        { s("Close", "Закрыть") }
+    public var done2: String                  { s("Done", "Готово") }
+
     public var langEnglish: String            { s("English", "English") }
     public var langRussian: String            { s("Russian", "Русский") }
     public var langSystem: String             { s("System", "Системный") }

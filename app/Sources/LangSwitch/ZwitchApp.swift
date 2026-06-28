@@ -5,7 +5,7 @@ import LangSwitchCore
 /// Zwitch — меню-бар приложение (LSUIElement).
 @main
 struct ZwitchApp: App {
-    @StateObject private var controller = AppController()
+    @StateObject private var controller = AppController.shared
 
     var body: some Scene {
         MenuBarExtra("Zwitch", systemImage: MenuBarIcon.symbolName(for: controller.health)) {

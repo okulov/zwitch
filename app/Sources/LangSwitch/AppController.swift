@@ -8,6 +8,9 @@ import LangSwitchKit
 /// Движок и SwitchController живут вне main; их колбэки делают hop на main.
 @MainActor
 final class AppController: ObservableObject {
+    /// Единственный экземпляр — нужен и SwiftUI-сценам, и для показа онбординг-окна из кода.
+    static let shared = AppController()
+
     @Published var health: EngineHealth = .disabled
     @Published var isRunning = false
     @Published var globeFree = true
@@ -40,6 +43,7 @@ final class AppController: ObservableObject {
     func displayName(_ id: String) -> String { InputSourceSwitcher.displayName(for: id) }
 
     private var wakeTask: Task<Void, Never>?
+    private var onboardingWindow: NSWindow?
 
     init() {
         self.config = store.load()
@@ -47,6 +51,8 @@ final class AppController: ObservableObject {
         refreshGlobe()
         startEngine()
         observeWake()
+        // Первый запуск / незавершённая настройка — показать онбординг (после старта рунлупа).
+        DispatchQueue.main.async { [weak self] in self?.presentOnboardingIfNeeded() }
     }
 
     deinit { wakeTask?.cancel() }
@@ -187,4 +193,29 @@ final class AppController: ObservableObject {
     }
 
     private func open(_ s: String) { if let u = URL(string: s) { NSWorkspace.shared.open(u) } }
+
+    // MARK: - онбординг-окно
+
+    /// Показать окно настройки, если есть блокер (нет прав / <2 раскладок / Fn при занятом Globe).
+    /// Если всё ок — не дёргаем пользователя.
+    func presentOnboardingIfNeeded() {
+        refresh()
+        guard onboardingWindow == nil, EngineState.isBlocked(engineInputs) else { return }
+
+        let host = NSHostingController(rootView:
+            OnboardingView(controller: self, onClose: { [weak self] in self?.closeOnboarding() }))
+        let win = NSWindow(contentViewController: host)
+        win.title = "Zwitch"
+        win.styleMask = [.titled, .closable]
+        win.isReleasedWhenClosed = false
+        win.center()
+        onboardingWindow = win
+        NSApp.activate(ignoringOtherApps: true)
+        win.makeKeyAndOrderFront(nil)
+    }
+
+    func closeOnboarding() {
+        onboardingWindow?.close()
+        onboardingWindow = nil
+    }
 }
