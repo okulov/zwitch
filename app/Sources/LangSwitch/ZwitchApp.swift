@@ -27,10 +27,7 @@ struct MenuContent: View {
 
     var body: some View {
         Text(statusLine)
-            .onAppear {
-                controller.reconcile()                  // авто-проверка + поднять/снять перехват
-                controller.presentOnboardingIfNeeded()  // блокер ещё есть — снова показать окно настройки
-            }
+            .onAppear { controller.reconcile() }   // мгновенно освежить (фоновый поллинг и так держит свежим)
 
         let a = controller.actions
         if controller.isProblem {

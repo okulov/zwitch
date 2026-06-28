@@ -43,7 +43,10 @@ final class AppController: ObservableObject {
     func displayName(_ id: String) -> String { InputSourceSwitcher.displayName(for: id) }
 
     private var wakeTask: Task<Void, Never>?
+    private var pollTask: Task<Void, Never>?
     private var onboardingWindow: NSWindow?
+    private var onboardingWindowDelegate: OnboardingWindowDelegate?
+    private var lastBlocked = false   // для edge-триггера показа окна
 
     init() {
         self.config = store.load()
@@ -51,11 +54,41 @@ final class AppController: ObservableObject {
         refreshGlobe()
         startEngine()
         observeWake()
+        lastBlocked = EngineState.isBlocked(engineInputs)
+        startPolling()
         // Первый запуск / незавершённая настройка — показать онбординг (после старта рунлупа).
         DispatchQueue.main.async { [weak self] in self?.presentOnboardingIfNeeded() }
     }
 
-    deinit { wakeTask?.cancel() }
+    deinit { wakeTask?.cancel(); pollTask?.cancel() }
+
+    /// Фоновый опрос состояния. Нативное меню-бар меню не перерисовывается после открытия,
+    /// а окно нельзя показать во время трекинга меню — поэтому держим health/движок всегда
+    /// свежими, чтобы меню при открытии уже было правильным, а окно всплывало по факту
+    /// появления блокера (например, пользователь занял Globe в System Settings).
+    private func startPolling() {
+        pollTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3))
+                guard let self else { return }
+                self.tick()
+            }
+        }
+    }
+
+    /// Лёгкий тик: только дешёвые проверки (Globe через CFPreferences + Accessibility) и
+    /// согласование движка/окна. НЕ дёргаем TIS (applyLayouts) на каждом тике — список раскладок
+    /// меняется редко и освежается при открытии меню/настроек, на старте движка и в окне онбординга.
+    private func tick() {
+        refreshGlobe()
+        recomputeHealth()
+        let run = EngineState.shouldRun(engineInputs)
+        if run, !isRunning { startEngine() }
+        else if !run, isRunning { stopEngine() }
+        let blocked = EngineState.isBlocked(engineInputs)
+        if blocked, !lastBlocked { presentOnboardingIfNeeded() }   // только на переходе ok→блокер
+        lastBlocked = blocked
+    }
 
     /// После сна/пробуждения event tap часто умирает — пересоздаём движок на wake.
     private func observeWake() {
@@ -209,13 +242,31 @@ final class AppController: ObservableObject {
         win.styleMask = [.titled, .closable]
         win.isReleasedWhenClosed = false
         win.center()
+        // Закрытие крестиком не зовёт наш onClose — без делегата ссылка осталась бы != nil
+        // и заблокировала повторный показ окна.
+        let delegate = OnboardingWindowDelegate { [weak self] in
+            self?.onboardingWindow = nil
+            self?.onboardingWindowDelegate = nil
+        }
+        win.delegate = delegate
+        onboardingWindowDelegate = delegate
         onboardingWindow = win
         NSApp.activate(ignoringOtherApps: true)
         win.makeKeyAndOrderFront(nil)
     }
 
     func closeOnboarding() {
-        onboardingWindow?.close()
-        onboardingWindow = nil
+        onboardingWindow?.close()   // дёрнет windowWillClose → делегат сбросит ссылки
+    }
+}
+
+/// Сбрасывает ссылку на окно при ЛЮБОМ закрытии (включая красную кнопку), иначе повторный
+/// показ онбординга был бы заблокирован висящей ссылкой.
+@MainActor
+final class OnboardingWindowDelegate: NSObject, NSWindowDelegate {
+    private let onClose: () -> Void
+    init(onClose: @escaping () -> Void) { self.onClose = onClose }
+    nonisolated func windowWillClose(_ notification: Notification) {
+        MainActor.assumeIsolated { onClose() }
     }
 }

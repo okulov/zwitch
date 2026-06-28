@@ -15,7 +15,12 @@ public struct GlobeKeyManager: Sendable {
     public init() {}
 
     /// Текущее значение. nil — ключ не задан (трактуем как «неизвестно, не свободен»).
+    ///
+    /// ВАЖНО: сначала синхронизируем домен. CFPreferences в долгоживущем процессе кэширует
+    /// значения; без сброса кэша мы бы читали старое значение после того, как пользователь
+    /// поменял Globe в System Settings (статус «Активно» не обновлялся бы).
     public func current() -> GlobeFnUsage? {
+        CFPreferencesAppSynchronize(Self.domain as CFString)
         guard let v = CFPreferencesCopyValue(
             Self.key as CFString, Self.domain as CFString,
             kCFPreferencesCurrentUser, kCFPreferencesAnyHost
