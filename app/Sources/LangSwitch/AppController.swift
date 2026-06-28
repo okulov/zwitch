@@ -72,12 +72,14 @@ final class AppController: ObservableObject {
     // MARK: - health (авторитетная композиция)
 
     func recomputeHealth() {
-        if !Permissions.hasAccessibility   { health = .noAccessibility;   return }
-        if layouts.count < 2               { health = .needsLayouts;      return }
-        if !isRunning                      { health = .disabled;          return }
-        if engine?.health == .tapDisabled  { health = .tapDisabled;       return }
-        if Permissions.isSecureInputActive { health = .secureInput;       return }
-        if triggerKind == .fn && !globeFree { health = .globeNotFree;     return }
+        if !Permissions.hasAccessibility    { health = .noAccessibility; return }
+        if layouts.count < 2                { health = .needsLayouts;    return }
+        // Globe занят системой + Fn-триггер — блокер ВНЕ зависимости от isRunning:
+        // мы намеренно не запускаем перехват, чтобы работал нативный Fn (база), пока не освободят.
+        if triggerKind == .fn && !globeFree { health = .globeNotFree;    return }
+        if !isRunning                       { health = .disabled;        return }
+        if engine?.health == .tapDisabled   { health = .tapDisabled;     return }
+        if Permissions.isSecureInputActive  { health = .secureInput;     return }
         health = .active
     }
 
@@ -91,9 +93,11 @@ final class AppController: ObservableObject {
 
     func startEngine() {
         stopEngine()
+        refreshGlobe()
         guard layouts.count >= 2 else { recomputeHealth(); return }
-        // НЕ гейтим по правам заранее: попытка engine.start() дойдёт до tapCreate,
-        // что регистрирует приложение в списке Input Monitoring. Ошибку поймаем ниже.
+        // Если Globe занят системой при Fn-триггере — НЕ перехватываем: оставляем нативное
+        // переключение (база), пока юзер не освободит Globe (вручную или кнопкой). Иначе конфликт.
+        if triggerKind == .fn && !globeFree { recomputeHealth(); return }
 
         let switcher = InputSourceSwitcher()
         let controller = SwitchController(switcher: switcher) { [weak self] result in
