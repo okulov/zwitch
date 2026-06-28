@@ -1,4 +1,33 @@
+# Zwitch — getzwitch.app
+# Все боты, включая AI-краулеры, могут читать сайт (хотим попадать в ответы AI-движков).
+# Структурированная выжимка для LLM: /llms.txt
+
 User-agent: *
+Allow: /
+
+# AI / LLM краулеры — явно разрешены (GEO: цитирование в ChatGPT, Perplexity, Gemini, Claude)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://getzwitch.app/sitemap.xml

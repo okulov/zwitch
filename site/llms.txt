@@ -1,0 +1,26 @@
+# Zwitch
+
+> Zwitch is a free macOS menu-bar app that switches your keyboard layout (input source) the instant you tap a trigger key — about 14 ms, with no switch animation, no Caps Lock debounce, and no menu fishing.
+
+Zwitch is for people who type in more than one language on a Mac and want layout switching to feel instant. It replaces manual Karabiner-Elements setups for language switching. Instead of triggering the native Globe/menu switch (which plays an animation) or relying on Caps Lock (which adds a debounce delay), Zwitch sets the active input source directly through the macOS Text Input Source API. It cycles the keyboard layouts you already have enabled in macOS, in their order.
+
+## Key facts
+- Platform: macOS 14 (Sonoma) and later. Apple Silicon and Intel.
+- Price: free.
+- Trigger key options: Fn / 🌐 (Globe), Caps Lock, or right ⌘ (Command) — you choose one.
+- Latency: about 14 ms p95 from key release to active input source, versus about 200 ms for the Caps Lock approach. Measured on a built-in keyboard.
+- Permission required: macOS Accessibility, granted once, so Zwitch can see the trigger key.
+- Privacy: Zwitch does not log or transmit keystrokes — only which trigger key fired and when, never what you type. No network access.
+- Distribution: direct download (.dmg). Not on the Mac App Store, because system-wide key interception is incompatible with the App Store sandbox.
+- App size: about 0.6 MB.
+
+## Setup
+- Pick a trigger key: Fn / 🌐 (Globe), Caps Lock, or right ⌘.
+- Grant Accessibility in System Settings → Privacy & Security → Accessibility.
+- First launch: right-click Zwitch → Open (to pass Gatekeeper), then enable it under Accessibility.
+- If you pick Fn / 🌐: set "Press 🌐 key to" → "Do Nothing" once in System Settings → Keyboard so Zwitch can use the key. Zwitch opens the right pane and shows you what to change.
+- Press the key to cycle through the layouts you already use in macOS. Add or remove languages in System Settings and Zwitch follows.
+
+## Links
+- Home: https://getzwitch.app/
+- Download: https://getzwitch.app/Zwitch.dmg
