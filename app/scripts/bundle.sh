@@ -11,6 +11,9 @@ BUNDLE_ID="com.okulov.zwitch"
 EXEC="LangSwitch"                 # имя SwiftPM executable-таргета (продукт = Zwitch)
 OUT="build/${APP_NAME}.app"
 
+# Единый источник версии — файл VERSION в корне репо. Не хардкодить версию здесь и на сайте.
+VERSION="$(tr -d ' \n' < ../VERSION 2>/dev/null || echo 0.0.0)"
+
 echo "▸ swift build -c release"
 swift build -c release
 
@@ -38,8 +41,8 @@ cat > "${OUT}/Contents/Info.plist" <<PLIST
     <key>CFBundleIdentifier</key>      <string>${BUNDLE_ID}</string>
     <key>CFBundlePackageType</key>     <string>APPL</string>
     <key>CFBundleIconFile</key>        <string>Zwitch</string>
-    <key>CFBundleShortVersionString</key> <string>0.1.0</string>
-    <key>CFBundleVersion</key>         <string>1</string>
+    <key>CFBundleShortVersionString</key> <string>${VERSION}</string>
+    <key>CFBundleVersion</key>         <string>${VERSION}</string>
     <key>LSMinimumSystemVersion</key>  <string>14.0</string>
     <key>LSUIElement</key>             <true/>
     <key>NSHumanReadableCopyright</key> <string>Zwitch</string>

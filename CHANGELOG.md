@@ -1,0 +1,30 @@
+# Changelog
+
+Все заметные изменения Zwitch. Версия — единый источник в файле `VERSION`
+(бамп через `scripts/bump-version.sh`). Формат — [Keep a Changelog](https://keepachangelog.com).
+
+## [Unreleased]
+### Added
+- Окно онбординга на первом запуске: пошаговая настройка (Accessibility / освобождение
+  Globe / ≥2 раскладок) с live-обновлением статуса.
+- Фоновый поллинг состояния (3с) — статус в меню и движок всегда свежие.
+- Лендинг `getzwitch.app`: SEO (JSON-LD SoftwareApplication + FAQPage, OG/Twitter, sitemap,
+  robots) и GEO (`llms.txt`, AI-краулеры), сравнительная таблица, honest-секция установки.
+- Единый источник версии: файл `VERSION` + `scripts/bump-version.sh`.
+- Репозиторный `CLAUDE.md` (точка входа для агента).
+
+### Changed
+- Освобождение Globe — только через System Settings (программная запись не применяется live).
+- Флоу установки на сайте под macOS 15+/26 (Privacy & Security → «Open Anyway»).
+
+### Fixed
+- Невидимая иконка меню-бара (невалидный SF Symbol) + регресс-тест символов.
+- Утечка ссылки на онбординг-окно при закрытии крестиком.
+- Stale-чтение `AppleFnUsageType` (добавлен `CFPreferencesAppSynchronize`).
+
+## [0.1.0] — 2026-06-26
+### Added
+- Первая сборка: мгновенное переключение раскладки по триггеру (Fn / 🌐, Caps Lock,
+  правый ⌘) через `TISSelectInputSource`, меню-бар UI, Settings, key-tester.
+- Спайк `fnspike`: подтверждён lean-to-go на built-in клаве при Globe=Do Nothing
+  (latency p95≈12–17 мс, 0 double-fire).

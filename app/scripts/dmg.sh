@@ -35,6 +35,6 @@ if security find-identity -p codesigning -v 2>/dev/null | grep -q "Developer ID 
   echo "✔ нотаризовано: ${DMG}"
 else
   echo "⚠ нет Developer ID или notary-профиля '${NOTARY_PROFILE}' — собран НЕ нотаризованный .dmg."
-  echo "  Gatekeeper покажет предупреждение (right-click → Open). Настрой Developer ID + "
-  echo "  'xcrun notarytool store-credentials \"${NOTARY_PROFILE}\" ...' и пересобери."
+  echo "  Gatekeeper заблокирует (macOS 15+: System Settings → Privacy & Security → Open Anyway)."
+  echo "  Настройка Developer ID + нотаризации — см. docs/RELEASE.md."
 fi
