@@ -151,9 +151,14 @@ final class AppController: ObservableObject {
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
 
+    /// Освобождение Globe — через System Settings (там значение применяется ВЖИВУЮ).
+    /// Программную запись НЕ делаем: её isGlobeFree() читает обратно как «свободно»,
+    /// хотя система не подхватила live → Zwitch стартует и конфликтует с нативным Globe
+    /// (двойное переключение). Поэтому ведём юзера в настройки.
     func freeGlobe() {
-        if globe.freeGlobe() { globeApplied = true }   // записано; live-эффект — после перезахода
-        refresh()
+        openKeyboardSettings()
+        globeApplied = true   // показываем подсказку, что выставить
+        refreshGlobe()
     }
 
     // MARK: - язык / автозапуск / key-tester

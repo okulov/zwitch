@@ -33,8 +33,8 @@ public struct Strings: Sendable {
     public var openSettingsEllipsis: String   { s("   Open settings…", "   Открыть настройки…") }
     public var needLayoutsHint: String        { s("Enable ≥2 layouts in macOS", "Включите ≥2 раскладок в системе") }
     public var openKeyboardSettings: String   { s("   Open keyboard settings…", "   Открыть настройки клавиатуры…") }
-    public var freeGlobe: String              { s("Free Globe key (Fn → Do Nothing)", "Освободить Globe (Fn → Do Nothing)") }
-    public var globeApplied: String           { s("✓ Globe freed — log out & back in to apply", "✓ Globe освобождён — перезайдите в систему") }
+    public var freeGlobe: String              { s("Free the Globe key…", "Освободить Globe…") }
+    public var globeApplied: String           { s("In Settings: “Press 🌐 key to” → Do Nothing", "В настройках: «Press 🌐 key to» → Do Nothing") }
     public var checkAndEnable: String         { s("↻ Check and enable", "↻ Проверить и включить") }
     public var settingsEllipsis: String       { s("Settings…", "Настройки…") }
     public var enable: String                 { s("Enable", "Включить") }
