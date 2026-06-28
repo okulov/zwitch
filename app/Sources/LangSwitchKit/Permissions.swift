@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import ApplicationServices
+import Carbon.HIToolbox
 
 /// Проверка и ЗАПРОС TCC-прав.
 ///
@@ -11,6 +12,10 @@ import ApplicationServices
 public enum Permissions {
     public static var hasInputMonitoring: Bool { CGPreflightListenEventAccess() }
     public static var hasAccessibility: Bool { AXIsProcessTrusted() }
+
+    /// Secure Input (поле пароля и т.п.) — пока активен, event tap не получает события,
+    /// переключение не сработает. Транзиентное, само снимается.
+    public static var isSecureInputActive: Bool { IsSecureEventInputEnabled() }
 
     /// Системный prompt Input Monitoring + регистрация в списке. true, если уже/стало granted.
     @discardableResult

@@ -15,7 +15,7 @@ public enum Presentation {
     /// .active и .disabled — НЕ проблемы (выключено пользователем — норма).
     public static func isProblem(_ health: EngineHealth) -> Bool {
         switch health {
-        case .active, .disabled: return false
+        case .active, .disabled, .secureInput: return false   // secureInput транзиентно, не чинится действием
         default: return true
         }
     }

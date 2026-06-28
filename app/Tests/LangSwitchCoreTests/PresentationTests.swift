@@ -41,6 +41,13 @@ struct PresentationTests {
         #expect(a.checkAndEnable == true)
     }
 
+    @Test("secureInput → транзиентно, не проблема, без действий")
+    func secureInputIsTransient() {
+        #expect(Presentation.isProblem(.secureInput) == false)
+        let a = Presentation.actions(health: .secureInput, hasInputMonitoring: true, hasAccessibility: true)
+        #expect(a == UIActions())
+    }
+
     @Test("globeNotFree → только освободить Globe, без check-and-enable")
     func globeNotFree() {
         let a = Presentation.actions(health: .globeNotFree, hasInputMonitoring: true, hasAccessibility: true)

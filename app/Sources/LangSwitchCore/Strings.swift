@@ -45,8 +45,6 @@ public struct Strings: Sendable {
     // ярлыки
     public func triggerLabel(_ name: String) -> String { s("Trigger: \(name)", "Триггер: \(name)") }
     public func layoutsLabel(_ list: String) -> String { s("Layouts: \(list)", "Раскладки: \(list)") }
-    public func unavailableLabel(_ list: String) -> String { s("⚠ Unavailable: \(list)", "⚠ Недоступны: \(list)") }
-    public func lastLabel(_ v: String) -> String { s("Last: \(v)", "Последнее: \(v)") }
 
     // настройки
     public var settingsTitle: String          { s("Zwitch Settings", "Настройки Zwitch") }

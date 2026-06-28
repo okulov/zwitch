@@ -12,8 +12,7 @@ final class AppController: ObservableObject {
     @Published var isRunning = false
     @Published var globeFree = true
     @Published var lastSwitch = "—"
-    @Published var layouts: [String] = []      // эффективные (configured ∩ enabled)
-    @Published var missingLayouts: [String] = []
+    @Published var layouts: [String] = []      // системные включённые раскладки
     @Published var config: ZwitchConfig
     @Published var isTesting = false
     @Published var lastTestedKey = ""
@@ -40,10 +39,6 @@ final class AppController: ObservableObject {
 
     /// Человекочитаемое имя раскладки (без кода) — для меню/статуса.
     func displayName(_ id: String) -> String { InputSourceSwitcher.displayName(for: id) }
-    /// (id, имя) для настроек.
-    func enabledSourcesWithNames() -> [(id: String, name: String)] {
-        InputSourceSwitcher.enabledSelectableSources()
-    }
 
     private var wakeTask: Task<Void, Never>?
 
@@ -72,8 +67,7 @@ final class AppController: ObservableObject {
     func enabledSourceIDs() -> [String] { InputSourceSwitcher.enabledSelectableSourceIDs() }
 
     private func applyLayouts() {
-        layouts = enabledSourceIDs()   // используем все системные включённые раскладки
-        missingLayouts = []
+        layouts = enabledSourceIDs()   // все системные включённые раскладки
     }
 
     // MARK: - health (авторитетная композиция)
@@ -84,6 +78,7 @@ final class AppController: ObservableObject {
         if layouts.count < 2               { health = .needsLayouts;      return }
         if !isRunning                      { health = .disabled;          return }
         if engine?.health == .tapDisabled  { health = .tapDisabled;       return }
+        if Permissions.isSecureInputActive { health = .secureInput;       return }
         if triggerKind == .fn && !globeFree { health = .globeNotFree;     return }
         health = .active
     }

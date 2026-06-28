@@ -9,11 +9,18 @@ struct SettingsView: View {
     @State private var trigger: TriggerKind = .fn
 
     private var s: Strings { controller.strings }
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 16) {
-                Text(s.settingsTitle).font(.title2).bold()
+                HStack(alignment: .firstTextBaseline) {
+                    Text(s.settingsTitle).font(.title2).bold()
+                    Spacer()
+                    Text("v\(appVersion)").font(.caption).foregroundColor(.secondary)
+                }
 
                 statusSection
                 Divider()
