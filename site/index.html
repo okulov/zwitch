@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zwitch — instant keyboard layout switching for Mac</title>
-<meta name="description" content="Tap one key. Your layout flips in under 20ms — no Caps Lock lag, no menu fishing. A precise macOS keyboard utility.">
+<meta name="description" content="Tap one key and your layout flips in about 14 ms — no Caps Lock lag, no menu fishing. A precise, free macOS keyboard-layout switcher.">
 <style>
   :root{
     --bg:#0a0c10; --bg2:#0d1015; --panel:#12161d; --panel2:#161b23;
@@ -124,12 +124,15 @@
   @media(max-width:820px){.hero{grid-template-columns:1fr;gap:40px}.steps{grid-template-columns:1fr}.bar-row{grid-template-columns:104px 1fr auto}}
 </style>
   <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://getzwitch.app/">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Zwitch">
   <meta property="og:url" content="https://getzwitch.app/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="Zwitch — instant layout switching for Mac">
   <meta property="og:description" content="Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu bar.">
   <meta property="og:image" content="https://getzwitch.app/og.jpg">
@@ -140,7 +143,16 @@
   <meta name="twitter:description" content="Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu bar.">
   <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Zwitch","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14 and later","url":"https://getzwitch.app/","description":"Instant keyboard layout switching for Mac. Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu fishing.","author":{"@type":"Organization","name":"Zwitch"}}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Zwitch","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14 and later","softwareVersion":"0.1","url":"https://getzwitch.app/","downloadUrl":"https://getzwitch.app/Zwitch.dmg","screenshot":"https://getzwitch.app/og.jpg","description":"Instant keyboard layout switching for Mac. Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu fishing.","featureList":["Instant keyboard layout switching in about 14 ms","Trigger on Fn / Globe, Caps Lock, or right Command","Cycles the input sources already enabled in macOS","Menu-bar app, no text logging or network access"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"Zwitch","url":"https://getzwitch.app/"}}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"How fast does Zwitch switch keyboard layouts?","acceptedAnswer":{"@type":"Answer","text":"Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu fishing."}},
+    {"@type":"Question","name":"Which key can I use as the trigger?","acceptedAnswer":{"@type":"Answer","text":"Fn / Globe, Caps Lock, or right Command — whichever you already use."}},
+    {"@type":"Question","name":"What permissions does Zwitch need?","acceptedAnswer":{"@type":"Answer","text":"One macOS permission — Accessibility — granted once, so Zwitch can see the trigger key. It doesn't log or send anything, just which key fired and when, never what you type."}},
+    {"@type":"Question","name":"Why does it ask me to set the Globe/Fn key to Do Nothing?","acceptedAnswer":{"@type":"Answer","text":"If you pick the Fn / Globe key, you set Globe/Fn to Do Nothing once in System Settings so Zwitch can use it. It opens the right pane and shows you exactly what to flip."}},
+    {"@type":"Question","name":"How does Zwitch decide which languages to cycle?","acceptedAnswer":{"@type":"Answer","text":"It uses the layouts already enabled in macOS, in their order. Add or remove languages in System Settings and Zwitch follows."}}
+  ]}
   </script>
 </head>
 <body>
@@ -211,7 +223,7 @@
     <div class="honest reveal">
       <span class="eyebrow" data-ru="перед установкой">before you install</span>
       <ul>
-        <li><span class="tick">→</span><span data-ru="Для клавиши Fn Zwitch выставляет Globe/Fn в «Do&nbsp;Nothing», чтобы занять её под себя. Спросит заранее, настраивается в один клик.">For the Fn key, Zwitch sets your Globe/Fn key to “Do&nbsp;Nothing” so it can use it. It asks first; one click does it.</span></li>
+        <li><span class="tick">→</span><span data-ru="Если выбрал Fn / 🌐 — один раз поставь Globe/Fn в «Do&nbsp;Nothing» в Системных настройках, чтобы Zwitch занял клавишу. Он откроет нужную панель и покажет, что переключить.">If you pick the Fn / 🌐 key, set your Globe/Fn key to “Do&nbsp;Nothing” once in System Settings so Zwitch can use it. It opens the right pane and shows you exactly what to flip.</span></li>
         <li><span class="tick">→</span><span data-ru="Нужен доступ Accessibility, чтобы видеть назначенную клавишу. Zwitch не логирует текст и ничего не отправляет — только какая клавиша и когда.">Needs Accessibility to see the trigger key. It doesn't log or send anything — just which key fired and when, never what you type.</span></li>
         <li><span class="tick">→</span><span data-ru="Запуск: при первом открытии — правый клик по Zwitch → «Открыть». Затем включи его в <b>Системные настройки → Конфиденциальность и безопасность → Универсальный доступ</b>.">To run it: on first launch, right-click Zwitch → <b>Open</b>. Then enable it under <b>System Settings → Privacy &amp; Security → Accessibility</b>.</span></li>
         <li><span class="tick">→</span><span data-ru="Берёт раскладки, уже добавленные в macOS, в их порядке. Меняешь языки в Системных настройках — Zwitch подхватывает.">Uses the layouts already enabled in macOS, in their order. Add or remove languages in System Settings and Zwitch follows.</span></li>
