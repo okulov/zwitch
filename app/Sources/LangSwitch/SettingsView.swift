@@ -90,7 +90,6 @@ struct SettingsView: View {
             }
             if controller.actions.freeGlobe {
                 Button(s.freeGlobe) { controller.freeGlobe() }
-                Text(s.globeApplied).font(.caption).foregroundColor(.secondary)
             }
         }
         .buttonStyle(.bordered)

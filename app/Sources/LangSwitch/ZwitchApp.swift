@@ -42,7 +42,6 @@ struct MenuContent: View {
             }
             if a.freeGlobe {
                 Button(s.freeGlobe) { controller.freeGlobe() }
-                Text(s.globeApplied).font(.caption)   // подсказка: что выставить в настройках
             }
         }
 
