@@ -126,9 +126,9 @@
 
 <header class="wrap hero">
   <div class="reveal">
-    <span class="eyebrow" data-ru="утилита клавиатуры для macOS">macOS keyboard utility</span>
-    <h1 class="h1" data-ru="Переключай раскладку<br>со скоростью <span class='g'>тапа.</span>">Switch layouts<br>at the speed of <span class="g">a tap.</span></h1>
-    <p class="lede" data-ru="Одна клавиша меняет язык за <b>меньше 20 миллисекунд</b> — без лага Caps&nbsp;Lock, без аккорда ⌃Space, без кликов по меню. Просто переключается.">One key flips your language in <b>under 20 milliseconds</b> — no Caps&nbsp;Lock lag, no ⌃Space chord, no menu-bar fishing. It just switches.</p>
+    <span class="eyebrow" data-ru="клавиатурная утилита для macOS">macOS keyboard utility</span>
+    <h1 class="h1" data-ru="Меняй язык<br>в одно <span class='g'>нажатие.</span>">Switch layouts<br>at the speed of <span class="g">a tap.</span></h1>
+    <p class="lede" data-ru="Одна клавиша — и язык меняется быстрее, чем за <b>20 миллисекунд</b>. Без тормозов Caps&nbsp;Lock, без аккорда ⌃Space, без тыканья в меню. Просто переключается.">One key flips your language in <b>under 20 milliseconds</b> — no Caps&nbsp;Lock lag, no ⌃Space chord, no menu-bar fishing. It just switches.</p>
     <div class="cta-row">
       <a class="dl" href="#download" data-ru="Скачать для macOS">Download for macOS</a>
       <div class="dl-meta" data-ru="v0.1 · macOS 14+<br>Apple Silicon и Intel · 0.6 МБ">v0.1 · macOS 14+<br>Apple Silicon &amp; Intel · 0.6 MB</div>
@@ -139,7 +139,7 @@
       <span class="glyph en">Z</span>
       <span class="glyph ru">Я</span>
     </div>
-    <div class="fnkey"><span data-ru="тапни">tap</span> <span class="fncap" id="fncap">fn</span> <span data-ru="чтобы сменить">to switch</span></div>
+    <div class="fnkey"><span data-ru="нажми">tap</span> <span class="fncap" id="fncap">fn</span> <span data-ru="— и всё">to switch</span></div>
   </div>
 </header>
 
@@ -148,7 +148,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow" data-ru="проблема задержки">the lag problem</span>
       <h2 data-ru="macOS заставляет ждать. Zwitch — нет.">macOS makes you wait. Zwitch doesn't.</h2>
-      <p data-ru="У Caps&nbsp;Lock встроенный дебаунс. ⌃Space — аккорд из двух пальцев. Клик по меню сбивает поток. Zwitch следит за выделенной клавишей и переключает источник ввода напрямую — замерено, не на глаз.">Caps&nbsp;Lock carries a built-in debounce. ⌃Space is a two-finger chord. Clicking the menu bar breaks your flow. Zwitch watches a dedicated key and flips the input source directly — measured, not guessed.</p>
+      <p data-ru="У Caps&nbsp;Lock внутри задержка. ⌃Space — это аккорд в два пальца. Клик по меню выбивает из потока. Zwitch ловит одну выделенную клавишу и меняет язык напрямую — замерено, а не на глаз.">Caps&nbsp;Lock carries a built-in debounce. ⌃Space is a two-finger chord. Clicking the menu bar breaks your flow. Zwitch watches a dedicated key and flips the input source directly — measured, not guessed.</p>
     </div>
     <div class="lat">
       <div class="bar-row">
@@ -161,19 +161,19 @@
         <div class="track"><div class="fill fast" data-w="7%"></div></div>
         <span class="bar-val">~14 ms</span>
       </div>
-      <p class="lat-note" data-ru="// p95 от отпускания клавиши до смены источника ввода, замер на встроенной клавиатуре">// p95 from key release to active input source, measured on built-in keyboard</p>
+      <p class="lat-note" data-ru="// p95: от отпускания клавиши до смены раскладки, замер на встроенной клавиатуре">// p95 from key release to active input source, measured on built-in keyboard</p>
     </div>
   </section>
 
   <section class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow" data-ru="как это работает">how it works</span>
-      <h2 data-ru="Три шага. Дальше забудь, что оно есть.">Three steps. Then forget it's there.</h2>
+      <h2 data-ru="Три шага — и дальше забудь, что оно есть.">Three steps. Then forget it's there.</h2>
     </div>
     <div class="steps">
-      <div class="step reveal"><div class="n">01</div><h3 data-ru="Выбери триггер">Pick your trigger</h3><p data-ru="Fn / 🌐, Caps&nbsp;Lock или Right&nbsp;⌘. Та клавиша, до которой палец и так дотягивается.">Fn / 🌐, Caps&nbsp;Lock, or Right&nbsp;⌘. Whatever your thumb already reaches for.</p></div>
-      <div class="step reveal" style="animation-delay:.08s"><div class="n">02</div><h3 data-ru="Дай доступ Accessibility">Grant Accessibility</h3><p data-ru="Одно разрешение macOS, один раз — чтобы Zwitch видел нажатие и менял раскладку.">One macOS permission, once — so Zwitch can see the key press and flip the layout.</p></div>
-      <div class="step reveal" style="animation-delay:.16s"><div class="n">03</div><h3 data-ru="Тапай и переключай">Tap to switch</h3><p data-ru="Циклит по раскладкам, уже включённым в macOS. Настраивать нечего.">Cycles through the layouts you already enabled in macOS. Nothing to configure.</p></div>
+      <div class="step reveal"><div class="n">01</div><h3 data-ru="Выбери клавишу">Pick your trigger</h3><p data-ru="Fn / 🌐, Caps&nbsp;Lock или Right&nbsp;⌘ — та, до которой палец и так дотягивается.">Fn / 🌐, Caps&nbsp;Lock, or Right&nbsp;⌘. Whatever your thumb already reaches for.</p></div>
+      <div class="step reveal" style="animation-delay:.08s"><div class="n">02</div><h3 data-ru="Разреши Accessibility">Grant Accessibility</h3><p data-ru="Одно разрешение macOS, один раз — чтобы Zwitch видел нажатие и менял раскладку.">One macOS permission, once — so Zwitch can see the key press and flip the layout.</p></div>
+      <div class="step reveal" style="animation-delay:.16s"><div class="n">03</div><h3 data-ru="Нажимай и переключай">Tap to switch</h3><p data-ru="Переключает по кругу раскладки, которые уже включены в macOS. Настраивать ничего не нужно.">Cycles through the layouts you already enabled in macOS. Nothing to configure.</p></div>
     </div>
     <div class="trigs">
       <div class="trig"><b>Fn</b> / 🌐</div>
@@ -185,12 +185,12 @@
   <section class="wrap">
     <div class="honest reveal">
       <span class="eyebrow" data-ru="без магии и вранья">no magic, no nonsense</span>
-      <h2 style="margin-top:12px" data-ru="Честный мелкий шрифт">The honest fine print</h2>
+      <h2 style="margin-top:12px" data-ru="Честно о нюансах">The honest fine print</h2>
       <ul>
-        <li><span class="tick">→</span><span data-ru="Для <b>триггера Fn</b> Zwitch забирает клавишу Globe/Fn (ставит «Do Nothing»). Сначала спросит, настройка — в один клик.">For the <b>Fn trigger</b>, Zwitch takes over your Globe/Fn key (sets it to “Do Nothing”). It asks first, and one click sets it up.</span></li>
-        <li><span class="tick">→</span><span data-ru="Нужен доступ <b>Accessibility</b>, чтобы читать клавишу-триггер. Ничего не логируется, не отправляется и не хранится — только тип клавиши и тайминг, никогда содержимое.">Needs <b>Accessibility</b> permission to read the trigger key. Nothing is logged, sent, or stored — key types and timing only, never content.</span></li>
-        <li><span class="tick">→</span><span data-ru="<b>Прямая загрузка, нотаризовано Developer&nbsp;ID.</b> Не в App Store — песочница не умеет системное переключение клавиш. Поэтому напрямую от нас."><b>Direct download, Developer&nbsp;ID notarized.</b> Not on the App Store — its sandbox can't do system-wide key switching. So this comes straight from us.</span></li>
-        <li><span class="tick">→</span><span data-ru="Использует <b>твои раскладки macOS</b> в системном порядке. Добавь/убери языки в System Settings — Zwitch подхватит.">Uses your <b>existing macOS layouts</b> in their system order. Add or remove languages in System Settings; Zwitch follows.</span></li>
+        <li><span class="tick">→</span><span data-ru="Для <b>клавиши Fn</b> Zwitch занимает Globe/Fn (выставляет «Do Nothing»). Спросит заранее, настраивается в один клик.">For the <b>Fn trigger</b>, Zwitch takes over your Globe/Fn key (sets it to “Do Nothing”). It asks first, and one click sets it up.</span></li>
+        <li><span class="tick">→</span><span data-ru="Нужен доступ <b>Accessibility</b>, чтобы видеть нажатие нужной клавиши. Ничего не пишется в лог, не отправляется и не хранится — только какая клавиша и когда, но не то, что вы набираете.">Needs <b>Accessibility</b> permission to read the trigger key. Nothing is logged, sent, or stored — key types and timing only, never content.</span></li>
+        <li><span class="tick">→</span><span data-ru="<b>Качаете напрямую, подпись Developer&nbsp;ID, нотаризация Apple.</b> В App Store такого нет — песочница не даёт перехватывать клавиши на уровне системы. Поэтому отдаём напрямую."><b>Direct download, Developer&nbsp;ID notarized.</b> Not on the App Store — its sandbox can't do system-wide key switching. So this comes straight from us.</span></li>
+        <li><span class="tick">→</span><span data-ru="Берёт <b>раскладки, уже включённые в macOS</b>, в их порядке. Добавили или убрали язык в Системных настройках — Zwitch подхватит сам.">Uses your <b>existing macOS layouts</b> in their system order. Add or remove languages in System Settings; Zwitch follows.</span></li>
       </ul>
     </div>
   </section>
