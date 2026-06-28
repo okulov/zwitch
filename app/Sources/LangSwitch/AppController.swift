@@ -157,10 +157,9 @@ final class AppController: ObservableObject {
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
 
-    /// Открыть System Settings → Keyboard. Программную запись AppleFnUsageType НЕ делаем:
-    /// она НЕ применяется live (WindowServer не перечитывает) — pref=0, а нативный Globe
-    /// остаётся активен → конфликт «нативный + Zwitch» = двойное переключение. В GUI же
-    /// значение применяется сразу, и тогда pref=0 ⟺ Globe реально свободен.
+    /// Открыть System Settings → Keyboard. Подтверждено тестами: программно (CFPreferences,
+    /// даже + activateSettings -u) Globe live НЕ освобождается — нативный остаётся активен,
+    /// получается двойное переключение. Только GUI применяет это вживую. Все аналоги так же.
     func freeGlobe() { openKeyboardSettings() }
 
     // MARK: - язык / автозапуск / key-tester
