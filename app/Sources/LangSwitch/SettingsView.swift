@@ -76,10 +76,6 @@ struct SettingsView: View {
                 Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
                 Button(s.refreshStatus) { controller.refresh() }
             }
-            if controller.actions.requestInputMonitoring {
-                Button(s.requestInputMonitoring) { controller.requestInputMonitoring() }
-                Button("Open settings…") { controller.openPrivacyInputMonitoring() }
-            }
             if controller.actions.requestAccessibility {
                 Button(s.requestAccessibility) { controller.requestAccessibility() }
                 Button("Open settings…") { controller.openPrivacyAccessibility() }

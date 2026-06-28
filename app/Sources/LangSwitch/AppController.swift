@@ -33,7 +33,6 @@ final class AppController: ObservableObject {
                              hasAccessibility: Permissions.hasAccessibility)
     }
     var isProblem: Bool { Presentation.isProblem(health) }
-    var hasInputMonitoring: Bool { Permissions.hasInputMonitoring }
     var hasAccessibility: Bool { Permissions.hasAccessibility }
     var launchAtLoginEnabled: Bool { LaunchAtLogin.isEnabled }
 
@@ -74,7 +73,6 @@ final class AppController: ObservableObject {
 
     func recomputeHealth() {
         if !Permissions.hasAccessibility   { health = .noAccessibility;   return }
-        if !Permissions.hasInputMonitoring { health = .noInputMonitoring; return }
         if layouts.count < 2               { health = .needsLayouts;      return }
         if !isRunning                      { health = .disabled;          return }
         if engine?.health == .tapDisabled  { health = .tapDisabled;       return }
@@ -137,11 +135,9 @@ final class AppController: ObservableObject {
 
     // MARK: - permissions / Globe
 
-    func requestInputMonitoring() { _ = Permissions.requestInputMonitoring(); recomputeHealth() }
     func requestAccessibility()   { Permissions.promptAccessibility() }
     func checkAndEnable()         { refresh(); startEngine() }
 
-    func openPrivacyInputMonitoring() { open("x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent") }
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
 

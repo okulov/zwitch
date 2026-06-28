@@ -32,10 +32,6 @@ struct MenuContent: View {
         let a = controller.actions
         if controller.isProblem {
             Divider()
-            if a.requestInputMonitoring {
-                Button(s.requestInputMonitoring) { controller.requestInputMonitoring() }
-                Button(s.openSettingsEllipsis) { controller.openPrivacyInputMonitoring() }
-            }
             if a.requestAccessibility {
                 Button(s.requestAccessibility) { controller.requestAccessibility() }
                 Button(s.openSettingsEllipsis) { controller.openPrivacyAccessibility() }

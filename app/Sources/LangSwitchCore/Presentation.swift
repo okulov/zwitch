@@ -3,7 +3,6 @@
 /// Покрыто тестами, чтобы состояния не рассинхронились.
 
 public struct UIActions: Equatable, Sendable {
-    public var requestInputMonitoring = false
     public var requestAccessibility = false
     public var needsLayoutsHint = false
     public var freeGlobe = false
@@ -25,7 +24,8 @@ public enum Presentation {
                                hasAccessibility: Bool) -> UIActions {
         var a = UIActions()
         guard isProblem(health) else { return a }   // .active / .disabled → ничего
-        a.requestInputMonitoring = !hasInputMonitoring
+        // Input Monitoring пользователю не показываем: для session-tap достаточно Accessibility
+        // (после его выдачи ListenEvent-доступ удовлетворяется сам). hasInputMonitoring не учитываем.
         a.requestAccessibility = !hasAccessibility
         a.needsLayoutsHint = (health == .needsLayouts)
         a.freeGlobe = (health == .globeNotFree)
