@@ -6,7 +6,10 @@ struct SettingsView: View {
     @ObservedObject var controller: AppController
     @Environment(\.dismiss) private var dismiss
 
+    // staged: применяются по «Готово», откатываются «Отменой»
     @State private var trigger: TriggerKind = .fn
+    @State private var lang: AppLanguage = .en
+    @State private var launch: Bool = false
 
     private var s: Strings { controller.strings }
     private var appVersion: String {
@@ -40,7 +43,7 @@ struct SettingsView: View {
                 Button(s.cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(s.done) {
-                    controller.reconfigure(trigger: trigger)
+                    controller.apply(trigger: trigger, language: lang, launchAtLogin: launch)
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -56,6 +59,8 @@ struct SettingsView: View {
             NSApp.activate(ignoringOtherApps: true)
             controller.reconcile()
             trigger = controller.config.trigger
+            lang = controller.config.language
+            launch = controller.launchAtLoginEnabled
         }
         .onDisappear {
             controller.stopKeyTest()
@@ -117,7 +122,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(s.language).font(.headline)
-                Picker("", selection: languageBinding) {
+                Picker("", selection: $lang) {
                     Text(s.langEnglish).tag(AppLanguage.en)
                     Text(s.langRussian).tag(AppLanguage.ru)
                     Text(s.langSystem).tag(AppLanguage.system)
@@ -125,7 +130,7 @@ struct SettingsView: View {
                 .labelsHidden()
                 .frame(width: 160)
             }
-            Toggle(s.launchAtLogin, isOn: launchBinding)
+            Toggle(s.launchAtLogin, isOn: $launch)
         }
     }
 
@@ -146,15 +151,6 @@ struct SettingsView: View {
                 }
             }
         }
-    }
-
-    // MARK: - bindings
-
-    private var languageBinding: Binding<AppLanguage> {
-        Binding(get: { controller.config.language }, set: { controller.setLanguage($0) })
-    }
-    private var launchBinding: Binding<Bool> {
-        Binding(get: { controller.launchAtLoginEnabled }, set: { controller.setLaunchAtLogin($0) })
     }
 
     private var statusLine: String {

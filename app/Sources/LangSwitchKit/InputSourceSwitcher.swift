@@ -61,8 +61,10 @@ public final class InputSourceSwitcher: @unchecked Sendable {
     private struct Source { let id: String; let ref: TISInputSource }
 
     private static func sources() -> [Source] {
+        // Только keyboard LAYOUT (раскладки), не IME/режимы ввода (CJK) — иначе цикл
+        // включал бы input-modes, а currentSourceID() мог бы не совпасть с requested.
         let props: [CFString: Any] = [
-            kTISPropertyInputSourceCategory: kTISCategoryKeyboardInputSource as Any,
+            kTISPropertyInputSourceType: kTISTypeKeyboardLayout as Any,
             kTISPropertyInputSourceIsSelectCapable: true,
             kTISPropertyInputSourceIsEnabled: true,
         ]

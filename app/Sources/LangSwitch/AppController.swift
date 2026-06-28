@@ -71,37 +71,31 @@ final class AppController: ObservableObject {
 
     // MARK: - health (авторитетная композиция)
 
-    func recomputeHealth() {
-        if !Permissions.hasAccessibility    { health = .noAccessibility; return }
-        if layouts.count < 2                { health = .needsLayouts;    return }
-        // Globe занят системой + Fn-триггер — блокер ВНЕ зависимости от isRunning:
-        // мы намеренно не запускаем перехват, чтобы работал нативный Fn (база), пока не освободят.
-        if triggerKind == .fn && !globeFree { health = .globeNotFree;    return }
-        if !isRunning                       { health = .disabled;        return }
-        if engine?.health == .tapDisabled   { health = .tapDisabled;     return }
-        if Permissions.isSecureInputActive  { health = .secureInput;     return }
-        health = .active
+    /// Снимок входов для чистой логики EngineState (тестируется в EngineStateTests).
+    private var engineInputs: EngineInputs {
+        EngineInputs(hasAccessibility: Permissions.hasAccessibility,
+                     layoutCount: layouts.count,
+                     triggerIsFn: triggerKind == .fn,
+                     globeFree: globeFree,
+                     userEnabled: userEnabled,
+                     isRunning: isRunning,
+                     tapDisabled: engine?.health == .tapDisabled,
+                     secureInput: Permissions.isSecureInputActive)
     }
+
+    func recomputeHealth() { health = EngineState.health(engineInputs) }
 
     func refreshGlobe() { globeFree = globe.isGlobeFree() }
     func refresh() { applyLayouts(); refreshGlobe(); recomputeHealth() }
-
-    /// Появился ли блокер, при котором Zwitch НЕ должен перехватывать.
-    private var isBlocked: Bool {
-        !Permissions.hasAccessibility
-        || layouts.count < 2
-        || (triggerKind == .fn && !globeFree)
-    }
 
     // MARK: - lifecycle
 
     func startEngine() {
         stopEngine()
-        refreshGlobe()
-        guard layouts.count >= 2 else { recomputeHealth(); return }
-        // Если Globe занят системой при Fn-триггере — НЕ перехватываем: оставляем нативное
-        // переключение (база), пока юзер не освободит Globe (вручную или кнопкой). Иначе конфликт.
-        if triggerKind == .fn && !globeFree { recomputeHealth(); return }
+        applyLayouts(); refreshGlobe()
+        // Блокеры (нет прав / <2 раскладок / Fn при занятом Globe) — не запускаем перехват,
+        // оставляем нативное переключение. Единый источник правды — EngineState.
+        guard !EngineState.isBlocked(engineInputs) else { recomputeHealth(); return }
 
         let switcher = InputSourceSwitcher()
         let controller = SwitchController(switcher: switcher) { [weak self] result in
@@ -138,19 +132,20 @@ final class AppController: ObservableObject {
     /// Вызывается при открытии меню/настроек. Фикс конфликта, если блокер возник во время работы.
     func reconcile() {
         refresh()
-        if isBlocked {
-            if isRunning { stopEngine() }      // не конфликтуем с нативным переключением
-        } else if userEnabled && !isRunning {
-            startEngine()
-        }
+        let run = EngineState.shouldRun(engineInputs)
+        if run, !isRunning { startEngine() }       // подняли (права/Globe появились, не выключали)
+        else if !run, isRunning { stopEngine() }   // сняли (блокер / выключено) — без конфликта
     }
 
     // MARK: - settings
 
     /// Применить новый конфиг: сохранить, пересчитать раскладки, перезапустить движок.
-    func reconfigure(trigger: TriggerKind) {
-        config.trigger = trigger   // язык/launchAtLogin сохраняем
+    /// Применить настройки из окна (staged): триггер, язык, автозапуск — одним «Готово».
+    func apply(trigger: TriggerKind, language: AppLanguage, launchAtLogin: Bool) {
+        config.trigger = trigger
+        config.language = language
         store.save(config)
+        if launchAtLogin != LaunchAtLogin.isEnabled { setLaunchAtLogin(launchAtLogin) }
         applyLayouts()
         if userEnabled { startEngine() } else { stopEngine() }   // уважаем ручное выкл.
     }
@@ -169,12 +164,12 @@ final class AppController: ObservableObject {
 
     // MARK: - язык / автозапуск / key-tester
 
-    func setLanguage(_ l: AppLanguage) { config.language = l; store.save(config) }
 
     func setLaunchAtLogin(_ on: Bool) {
-        config.launchAtLogin = on; store.save(config)
-        LaunchAtLogin.setEnabled(on)
-        objectWillChange.send()
+        if LaunchAtLogin.setEnabled(on) {           // конфиг сохраняем только если SMAppService отработал
+            config.launchAtLogin = on; store.save(config)
+        }
+        objectWillChange.send()                     // UI читает фактический SMAppService.status
     }
 
     func startKeyTest() {

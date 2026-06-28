@@ -24,15 +24,8 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             case .rightCommand: self = .rightCommand
             }
         }
-        var flag: CGEventFlags {
-            switch self {
-            case .fn: return .maskSecondaryFn
-            case .capsLock: return .maskAlphaShift
-            case .rightCommand: return .maskCommand
-            }
-        }
-        /// keyCode конкретной физической клавиши — чтобы различать L/R модификаторы
-        /// и не путать с другими клавишами на flagsChanged.
+        /// keyCode конкретной физической клавиши — различаем L/R модификаторы и
+        /// не путаем с другими клавишами на flagsChanged.
         var keyCode: Int64 {
             switch self {
             case .fn: return 63
@@ -40,6 +33,18 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             case .rightCommand: return 54   // left command = 55
             }
         }
+        /// Маска УДЕРЖАНИЯ именно этой клавиши. Для Fn — общий maskSecondaryFn (Fn один).
+        /// Для Right ⌘ — device-dependent бит ПРАВОГО cmd (NX_DEVICERCMDKEYMASK=0x10),
+        /// иначе при зажатом левом ⌘ общий maskCommand не даёт отследить up правого.
+        var heldMask: UInt64 {
+            switch self {
+            case .fn: return CGEventFlags.maskSecondaryFn.rawValue   // 0x800000
+            case .capsLock: return CGEventFlags.maskAlphaShift.rawValue
+            case .rightCommand: return 0x10                          // NX_DEVICERCMDKEYMASK
+            }
+        }
+        /// Caps Lock — латч (toggle), а не momentary: tap-vs-hold не применим, каждый тап = свитч.
+        var isLatch: Bool { self == .capsLock }
     }
 
     public enum Suppress: Sendable { case none, tap }
@@ -184,13 +189,24 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             return Unmanaged.passUnretained(event)
         }
 
+        // Caps Lock — латч: каждый flagsChanged по клавише Caps = свитч, и глотаем событие,
+        // чтобы Caps Lock не переключал свой LED/состояние. tap-vs-hold к латчу не применим.
+        if trigger.isLatch {
+            if type == .flagsChanged,
+               event.getIntegerValueField(.keyboardEventKeycode) == trigger.keyCode {
+                fireQueue.async { [weak self] in self?.delegate?.engineDidFire() }
+                return nil   // подавляем, чтобы Caps Lock не залипал
+            }
+            return Unmanaged.passUnretained(event)
+        }
+
         let nowNanos = DispatchTime.now().uptimeNanoseconds   // монотонные часы
         var smEvent: TriggerEvent?
 
         if type == .flagsChanged {
-            // gating по keyCode: различаем L/R модификаторы и не путаем с другими клавишами
+            // gating по keyCode + device-маске КОНКРЕТНОЙ клавиши (L/R корректно)
             if event.getIntegerValueField(.keyboardEventKeycode) == trigger.keyCode {
-                let nowHeld = event.flags.contains(trigger.flag)
+                let nowHeld = (event.flags.rawValue & trigger.heldMask) != 0
                 if nowHeld && !triggerHeld { smEvent = .triggerDown }
                 else if !nowHeld && triggerHeld { smEvent = .triggerUp }
                 triggerHeld = nowHeld
