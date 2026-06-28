@@ -16,7 +16,7 @@ final class AppController: ObservableObject {
     @Published var config: ZwitchConfig
     @Published var isTesting = false
     @Published var lastTestedKey = ""
-    @Published var globeApplied = false   // freeGlobe записан, но live-подхват требует перезахода
+    private var userEnabled = true        // пользователь не выключал вручную
 
     private var engine: EventTapEngine?
     private var switchController: SwitchController?
@@ -83,11 +83,15 @@ final class AppController: ObservableObject {
         health = .active
     }
 
-    func refreshGlobe() {
-        globeFree = globe.isGlobeFree()
-        if globeFree { globeApplied = false }   // реально свободен — сбрасываем «применено»
-    }
+    func refreshGlobe() { globeFree = globe.isGlobeFree() }
     func refresh() { applyLayouts(); refreshGlobe(); recomputeHealth() }
+
+    /// Появился ли блокер, при котором Zwitch НЕ должен перехватывать.
+    private var isBlocked: Bool {
+        !Permissions.hasAccessibility
+        || layouts.count < 2
+        || (triggerKind == .fn && !globeFree)
+    }
 
     // MARK: - lifecycle
 
@@ -125,7 +129,21 @@ final class AppController: ObservableObject {
         recomputeHealth()
     }
 
-    func toggle() { isRunning ? stopEngine() : startEngine() }
+    func toggle() {
+        userEnabled.toggle()
+        if userEnabled { startEngine() } else { stopEngine() }
+    }
+
+    /// Привести перехват в соответствие со состоянием: снять при блокере, поднять при снятии.
+    /// Вызывается при открытии меню/настроек. Фикс конфликта, если блокер возник во время работы.
+    func reconcile() {
+        refresh()
+        if isBlocked {
+            if isRunning { stopEngine() }      // не конфликтуем с нативным переключением
+        } else if userEnabled && !isRunning {
+            startEngine()
+        }
+    }
 
     // MARK: - settings
 
@@ -134,32 +152,20 @@ final class AppController: ObservableObject {
         config.trigger = trigger   // язык/launchAtLogin сохраняем
         store.save(config)
         applyLayouts()
-        startEngine()   // stop+start с новым триггером
+        if userEnabled { startEngine() } else { stopEngine() }   // уважаем ручное выкл.
     }
 
     // MARK: - permissions / Globe
 
     func requestAccessibility()   { Permissions.promptAccessibility() }
 
-    /// Авто-проверка при открытии меню/настроек: пересчитать состояние и запустить
-    /// перехват, если он ещё не запущен и условия позволяют (права/Globe/раскладки).
-    func refreshAndAutostart() {
-        refresh()
-        if !isRunning { startEngine() }
-    }
-
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
 
     /// Освобождение Globe — через System Settings (там значение применяется ВЖИВУЮ).
-    /// Программную запись НЕ делаем: её isGlobeFree() читает обратно как «свободно»,
-    /// хотя система не подхватила live → Zwitch стартует и конфликтует с нативным Globe
-    /// (двойное переключение). Поэтому ведём юзера в настройки.
-    func freeGlobe() {
-        openKeyboardSettings()
-        globeApplied = true   // показываем подсказку, что выставить
-        refreshGlobe()
-    }
+    /// Программную запись НЕ делаем: её isGlobeFree() читал бы обратно как «свободно»,
+    /// хотя система не подхватила live → Zwitch стартовал бы и конфликтовал с нативным Globe.
+    func freeGlobe() { openKeyboardSettings() }
 
     // MARK: - язык / автозапуск / key-tester
 

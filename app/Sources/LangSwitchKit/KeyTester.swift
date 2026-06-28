@@ -73,6 +73,10 @@ public final class KeyTester: @unchecked Sendable {
             CFRunLoopStop(rl)
         }
         if let tap { CFMachPortInvalidate(tap) }
+        var waited = 0.0
+        while let t = thread, !t.isFinished, waited < 0.3 {
+            Thread.sleep(forTimeInterval: 0.01); waited += 0.01
+        }
         tap = nil; runLoopSource = nil; thread = nil; tapRunLoop = nil
         started = false
     }

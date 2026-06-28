@@ -27,7 +27,7 @@ struct MenuContent: View {
 
     var body: some View {
         Text(statusLine)
-            .onAppear { controller.refreshAndAutostart() }   // авто-проверка + запуск при открытии меню
+            .onAppear { controller.reconcile() }   // авто-проверка + поднять/снять перехват при открытии меню
 
         let a = controller.actions
         if controller.isProblem {
@@ -41,11 +41,8 @@ struct MenuContent: View {
                 Button(s.openKeyboardSettings) { controller.openKeyboardSettings() }
             }
             if a.freeGlobe {
-                if controller.globeApplied {
-                    Text(s.globeApplied)
-                } else {
-                    Button(s.freeGlobe) { controller.freeGlobe() }
-                }
+                Button(s.freeGlobe) { controller.freeGlobe() }
+                Text(s.globeApplied).font(.caption)   // подсказка: что выставить в настройках
             }
         }
 

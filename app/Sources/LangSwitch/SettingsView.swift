@@ -54,7 +54,7 @@ struct SettingsView: View {
         .onAppear {
             NSApp.setActivationPolicy(.regular)  // показать в Dock/Cmd+Tab пока открыто
             NSApp.activate(ignoringOtherApps: true)
-            controller.refreshAndAutostart()
+            controller.reconcile()
             trigger = controller.config.trigger
         }
         .onDisappear {
@@ -74,7 +74,7 @@ struct SettingsView: View {
             }
             HStack {
                 Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
-                Button(s.refreshStatus) { controller.refreshAndAutostart() }
+                Button(s.refreshStatus) { controller.reconcile() }
             }
             if controller.actions.requestAccessibility {
                 Button(s.requestAccessibility) { controller.requestAccessibility() }
@@ -84,11 +84,8 @@ struct SettingsView: View {
                 Text(s.needLayoutsHint).font(.caption).foregroundColor(.secondary)
             }
             if controller.actions.freeGlobe {
-                if controller.globeApplied {
-                    Text(s.globeApplied).font(.caption).foregroundColor(.secondary)
-                } else {
-                    Button(s.freeGlobe) { controller.freeGlobe() }
-                }
+                Button(s.freeGlobe) { controller.freeGlobe() }
+                Text(s.globeApplied).font(.caption).foregroundColor(.secondary)
             }
         }
         .buttonStyle(.bordered)

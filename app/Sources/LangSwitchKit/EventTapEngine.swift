@@ -161,8 +161,12 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             CFRunLoopStop(rl)
         }
         if let tap { CFMachPortInvalidate(tap) }
-        // НЕ busy-wait'им на главном потоке (это подвешивало UI/«Применить»). Tap уже
-        // выключен (tapEnable false) — callback не вызовется, поток выйдет сам по CFRunLoopStop.
+        // Ограниченное ожидание выхода потока — чтобы старый tap не пересёкся с новым при
+        // recreate (иначе возможен двойной перехват). Кэп ~300мс, чтобы не зависнуть.
+        var waited = 0.0
+        while let t = thread, !t.isFinished, waited < 0.3 {
+            Thread.sleep(forTimeInterval: 0.01); waited += 0.01
+        }
         tap = nil; runLoopSource = nil; thread = nil; tapRunLoop = nil
         started = false
         setHealth(.noInputMonitoring)
