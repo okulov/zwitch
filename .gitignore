@@ -7,3 +7,6 @@ DerivedData/
 
 # secrets
 .env
+
+# test build (не коммитим бинарь)
+site/*.dmg
