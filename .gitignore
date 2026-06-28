@@ -4,3 +4,6 @@ build/
 DerivedData/
 .build/
 *.swiftpm
+
+# secrets
+.env
