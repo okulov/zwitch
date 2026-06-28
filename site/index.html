@@ -61,7 +61,12 @@
   .keycap .ru{opacity:0;transform:translateY(14px) rotateX(40deg)}
   .keycap.flip .en{opacity:0;transform:translateY(-14px) rotateX(-40deg)}
   .keycap.flip .ru{opacity:1;transform:none}
+  .probe{width:210px;text-align:center;font-family:var(--mono);font-size:15px;color:var(--ink);
+    background:var(--panel);border:1px solid var(--line2);border-radius:11px;padding:11px 12px;outline:none;transition:.2s}
+  .probe::placeholder{color:var(--faint)}
+  .probe:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,216,166,.15)}
   .fnkey{font-family:var(--mono);font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+  .fnkey.live{color:var(--teal)}
   .fncap{display:inline-grid;place-items:center;min-width:46px;padding:8px 10px;border-radius:9px;border:1px solid var(--line2);
     background:var(--panel);box-shadow:0 3px 0 rgba(0,0,0,.4);transition:transform .12s,box-shadow .12s}
   .fncap.press{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.4);border-color:var(--teal);color:var(--teal)}
@@ -133,7 +138,8 @@
       <span class="glyph en">A</span>
       <span class="glyph ru">Я</span>
     </div>
-    <div class="fnkey">tap <span class="fncap" id="fncap">fn</span> to switch</div>
+    <input id="probe" class="probe" type="text" placeholder="switch layout, type here →" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div class="fnkey" id="fnhint">tap <span class="fncap" id="fncap">fn</span> to switch</div>
   </div>
 </header>
 
@@ -209,12 +215,27 @@
   // hero keycap A <-> Я, synced with an fn key-press pulse
   (function(){
     var cap=document.getElementById('keycap'), fn=document.getElementById('fncap');
+    var probe=document.getElementById('probe'), hint=document.getElementById('fnhint');
     if(!cap) return;
-    // переключаем всегда (под reduce-motion CSS делает свап мгновенным, без анимации)
-    setInterval(function(){
+
+    // авто-демо, пока пользователь не печатает сам
+    var auto=setInterval(function(){
       fn.classList.add('press');
       setTimeout(function(){ fn.classList.remove('press'); cap.classList.toggle('flip'); },130);
     },2400);
+
+    // живое отражение: символ зависит от текущей раскладки ОС. Системный switch
+    // браузеру не виден, но то, что ты печатаешь — видно.
+    function setScript(ru){ cap.classList.toggle('flip', ru); }
+    if(probe){
+      probe.addEventListener('input', function(){
+        if(auto){ clearInterval(auto); auto=null; }      // юзер взял управление
+        var ch=probe.value.slice(-1);
+        if(/[Ѐ-ӿ]/.test(ch)){ setScript(true);  hint.textContent='Russian layout'; hint.classList.add('live'); }
+        else if(/[A-Za-z]/.test(ch)){  setScript(false); hint.textContent='Latin layout';   hint.classList.add('live'); }
+        else if(probe.value===''){     hint.textContent='switch layout, then type'; hint.classList.remove('live'); }
+      });
+    }
   })();
   // animate latency bars when scrolled into view
   (function(){
