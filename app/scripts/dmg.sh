@@ -8,19 +8,29 @@ APP_NAME="Zwitch"
 APP="build/${APP_NAME}.app"
 DMG="build/${APP_NAME}.dmg"
 STAGE="build/dmg-stage"
+BG="Resources/dmg-bg.png"
 
 ./scripts/bundle.sh
 
-echo "▸ готовлю содержимое .dmg"
-rm -rf "$STAGE" "$DMG"
-mkdir -p "$STAGE"
-cp -R "$APP" "$STAGE/${APP_NAME}.app"
-ln -s /Applications "$STAGE/Applications"
-
-echo "▸ hdiutil create"
-hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
-rm -rf "$STAGE"
-echo "✔ собран: ${DMG}"
+rm -f "$DMG"
+DMGBUILD="$(command -v dmgbuild 2>/dev/null || echo "$HOME/.local/bin/dmgbuild")"
+if [ -x "$DMGBUILD" ] && [ -f "$BG" ]; then
+  # Оформленное окно: фон со стрелкой «Zwitch → Applications» + раскладка иконок.
+  # dmgbuild пишет layout напрямую в .DS_Store — без Finder/AppleScript и TCC-промптов.
+  echo "▸ dmgbuild (оформленное окно)"
+  "$DMGBUILD" -s scripts/dmg-settings.py -D app="$APP" -D bg="$BG" "$APP_NAME" "$DMG"
+  echo "✔ собран (styled): ${DMG}"
+else
+  # Фолбэк: простое окно без оформления.
+  echo "⚠ нет dmgbuild или $BG — собираю простой .dmg (без оформления)"
+  rm -rf "$STAGE"
+  mkdir -p "$STAGE"
+  cp -R "$APP" "$STAGE/${APP_NAME}.app"
+  ln -s /Applications "$STAGE/Applications"
+  hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+  rm -rf "$STAGE"
+  echo "✔ собран (plain): ${DMG}"
+fi
 
 # Нотаризация: если есть Developer ID и сохранён notary-профиль — submit + staple.
 NOTARY_PROFILE="${NOTARY_PROFILE:-zwitch-notary}"
