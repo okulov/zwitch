@@ -4,6 +4,9 @@
 
 User-agent: *
 Allow: /
+# Content Signals (contentsignals.org): разрешаем поиск, AI-ответы и обучение —
+# хотим максимальной видимости в AI-движках.
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 # AI / LLM краулеры — явно разрешены (GEO: цитирование в ChatGPT, Perplexity, Gemini, Claude)
 User-agent: GPTBot
