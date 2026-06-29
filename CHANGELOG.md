@@ -11,7 +11,12 @@
 - Лендинг `getzwitch.app`: SEO (JSON-LD SoftwareApplication + FAQPage, OG/Twitter, sitemap,
   robots) и GEO (`llms.txt`, AI-краулеры), сравнительная таблица, honest-секция установки.
 - Единый источник версии: файл `VERSION` + `scripts/bump-version.sh`.
-- Репозиторный `CLAUDE.md` (точка входа для агента).
+- Репозиторный `CLAUDE.md` (точка входа для агента) + `docs/RELEASE.md` (distribution runbook).
+- Оформленное окно DMG: фон со стрелкой «Zwitch → Applications» + раскладка иконок
+  (`dmgbuild` + `render-dmg-bg.swift`, layout в `.DS_Store` без Finder/AppleScript).
+- Страница `site/install.html` (`/install`): пошаговый гайд установки (EN/RU) с мокапами
+  окна DMG и онбординга. Кнопки Download на главной стартуют загрузку и открывают `/install`
+  с баннером «Download started»; ссылки «Install guide →».
 
 ### Changed
 - Освобождение Globe — только через System Settings (программная запись не применяется live).
