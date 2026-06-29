@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 APP_NAME="Zwitch"
 BUNDLE_ID="com.okulov.zwitch"
-EXEC="LangSwitch"                 # имя SwiftPM executable-таргета (продукт = Zwitch)
+EXEC="Zwitch"                 # имя SwiftPM executable-таргета (продукт = Zwitch)
 OUT="build/${APP_NAME}.app"
 
 # Единый источник версии — файл VERSION в корне репо. Не хардкодить версию здесь и на сайте.

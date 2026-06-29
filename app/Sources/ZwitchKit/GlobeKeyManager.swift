@@ -1,5 +1,5 @@
 import Foundation
-import LangSwitchCore
+import ZwitchCore
 
 /// Чтение системного ключа `com.apple.HIToolbox` → `AppleFnUsageType`.
 /// `0` = Do Nothing (Globe свободен для нашего триггера) — подтверждено эмпирически.

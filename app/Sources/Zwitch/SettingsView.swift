@@ -1,6 +1,6 @@
 import SwiftUI
 import AppKit
-import LangSwitchCore
+import ZwitchCore
 
 struct SettingsView: View {
     @ObservedObject var controller: AppController

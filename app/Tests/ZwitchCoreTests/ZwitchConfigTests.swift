@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import LangSwitchCore
+@testable import ZwitchCore
 
 @Suite("ZwitchConfig — Codable round-trip и обратная совместимость")
 struct ZwitchConfigTests {

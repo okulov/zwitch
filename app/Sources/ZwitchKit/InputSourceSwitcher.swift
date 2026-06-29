@@ -1,6 +1,6 @@
 import Foundation
 import Carbon.HIToolbox
-import LangSwitchCore
+import ZwitchCore
 
 /// Переключение раскладки через TISSelectInputSource с проверкой ФАКТИЧЕСКОГО
 /// результата (не доверяем status). Цель выбирается от реального current source

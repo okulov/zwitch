@@ -1,5 +1,5 @@
 import Foundation
-import LangSwitchCore
+import ZwitchCore
 
 /// Делегат движка, владеющий InputSourceSwitcher. Живёт ВНЕ main actor:
 /// engineDidFire() приходит на serial fireQueue движка — переключаем раскладку прямо здесь

@@ -1,6 +1,6 @@
 import SwiftUI
 import AppKit
-import LangSwitchCore
+import ZwitchCore
 
 /// Zwitch — меню-бар приложение (LSUIElement).
 @main

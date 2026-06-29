@@ -1,5 +1,5 @@
 import Testing
-@testable import LangSwitchCore
+@testable import ZwitchCore
 
 @Suite("EngineState — health + shouldRun (регрессионный замок состояния)")
 struct EngineStateTests {

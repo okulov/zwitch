@@ -20,8 +20,8 @@ Bundle id `com.okulov.zwitch`. Сайт: **getzwitch.app**. Дистрибуци
 - [`docs/plans/2026-06-25-langswitch-design.md`](docs/plans/2026-06-25-langswitch-design.md) — дизайн-документ
 - [`docs/RELEASE.md`](docs/RELEASE.md) — distribution runbook (Developer ID, нотаризация)
 - `spike/` — Шаг 0: харнес `fnspike` + `RUNBOOK.md` / `RESULTS.md` (гейт-метрики)
-- `app/` — приложение: `LangSwitchCore` (чистая логика, 38 тестов) + `LangSwitchKit`
-  (CGEventTap / TIS / CFPreferences) + `LangSwitch` (меню-бар UI, Settings, онбординг)
+- `app/` — приложение: `ZwitchCore` (чистая логика, 38 тестов) + `ZwitchKit`
+  (CGEventTap / TIS / CFPreferences) + `Zwitch` (меню-бар UI, Settings, онбординг)
 - `site/` — лендинг `getzwitch.app`: `index.html`, `install.html` (гайд установки),
   `llms.txt`, `robots.txt`, `sitemap.xml`
 - `VERSION` / `CHANGELOG.md` — единый источник версии (бамп: `scripts/bump-version.sh`)

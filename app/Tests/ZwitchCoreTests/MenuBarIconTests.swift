@@ -1,6 +1,6 @@
 import Testing
 import AppKit
-@testable import LangSwitchCore
+@testable import ZwitchCore
 
 @Suite("MenuBarIcon — все символы валидны")
 struct MenuBarIconTests {

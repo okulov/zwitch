@@ -1,5 +1,5 @@
 import Testing
-@testable import LangSwitchCore
+@testable import ZwitchCore
 
 @Suite("Presentation — какие действия показывать")
 struct PresentationTests {

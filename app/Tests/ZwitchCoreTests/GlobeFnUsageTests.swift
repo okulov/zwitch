@@ -1,5 +1,5 @@
 import Testing
-@testable import LangSwitchCore
+@testable import ZwitchCore
 
 @Suite("GlobeFnUsage — интерпретация AppleFnUsageType")
 struct GlobeFnUsageTests {

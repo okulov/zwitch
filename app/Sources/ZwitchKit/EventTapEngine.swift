@@ -2,7 +2,7 @@ import Foundation
 import CoreGraphics
 import IOKit.hid
 import ApplicationServices
-import LangSwitchCore
+import ZwitchCore
 
 /// Production-движок перехвата на CGEventTap.
 ///

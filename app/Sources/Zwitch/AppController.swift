@@ -1,8 +1,8 @@
 import Foundation
 import AppKit
 import SwiftUI
-import LangSwitchCore
-import LangSwitchKit
+import ZwitchCore
+import ZwitchKit
 
 /// Главный координатор. @MainActor — всё UI-состояние меняется только здесь.
 /// Движок и SwitchController живут вне main; их колбэки делают hop на main.

@@ -1,5 +1,5 @@
 import Testing
-@testable import LangSwitchCore
+@testable import ZwitchCore
 
 @Suite("LayoutCycler — выбор следующей раскладки")
 struct LayoutCyclerTests {

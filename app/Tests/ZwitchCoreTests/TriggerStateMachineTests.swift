@@ -1,5 +1,5 @@
 import Testing
-@testable import LangSwitchCore
+@testable import ZwitchCore
 
 @Suite("TriggerStateMachine — tap-vs-hold (ported)")
 struct TriggerStateMachineTests {

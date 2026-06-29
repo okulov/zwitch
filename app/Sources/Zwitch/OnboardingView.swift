@@ -1,5 +1,5 @@
 import SwiftUI
-import LangSwitchCore
+import ZwitchCore
 
 /// Первый запуск / незавершённая настройка: проводим через Accessibility и освобождение Globe.
 /// Обновляется live (таймер дёргает reconcile), пока пользователь выставляет настройки.

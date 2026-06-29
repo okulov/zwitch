@@ -1,5 +1,5 @@
 import Foundation
-import LangSwitchCore
+import ZwitchCore
 
 /// Персистентность конфига в UserDefaults (Codable → JSON).
 public struct ConfigStore: Sendable {

@@ -2,26 +2,26 @@
 import PackageDescription
 
 let package = Package(
-    name: "LangSwitch",
+    name: "Zwitch",
     platforms: [.macOS(.v14)],
     targets: [
         // Чистое тестируемое ядро: автомат, выбор раскладки, маппинг Globe-ключа,
         // протокол движка перехвата. Без AppKit/CGEventTap.
-        .target(name: "LangSwitchCore"),
+        .target(name: "ZwitchCore"),
         // Системный glue (CGEventTap, TIS, CFPreferences). Не тестируется юнитами —
-        // production-ядро поверх LangSwitchCore.
+        // production-ядро поверх ZwitchCore.
         .target(
-            name: "LangSwitchKit",
-            dependencies: ["LangSwitchCore"]
+            name: "ZwitchKit",
+            dependencies: ["ZwitchCore"]
         ),
         // Исполняемый headless-kernel (позже — меню-бар SwiftUI shell).
         .executableTarget(
-            name: "LangSwitch",
-            dependencies: ["LangSwitchKit"]
+            name: "Zwitch",
+            dependencies: ["ZwitchKit"]
         ),
         .testTarget(
-            name: "LangSwitchCoreTests",
-            dependencies: ["LangSwitchCore"]
+            name: "ZwitchCoreTests",
+            dependencies: ["ZwitchCore"]
         ),
     ]
 )
