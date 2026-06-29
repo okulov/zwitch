@@ -46,7 +46,9 @@ NSAttributedString(string: "getzwitch.app",
     .draw(at: NSPoint(x: tx + 4, y: H*0.22))
 
 img.unlockFocus()
-let out = "./site/og.png"
+// путь относительно скрипта (scripts → site), без личных путей
+let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .deletingLastPathComponent().appendingPathComponent("site/og.png").path
 if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
    let png = rep.representation(using: .png, properties: [:]) {
     try? png.write(to: URL(fileURLWithPath: out)); print("og.png →", out)

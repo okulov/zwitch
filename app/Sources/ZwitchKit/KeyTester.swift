@@ -58,7 +58,7 @@ public final class KeyTester: @unchecked Sendable {
             CGEvent.tapEnable(tap: tap, enable: true)
             CFRunLoopRun()
         }
-        thread.name = "langswitch.keytester"
+        thread.name = "zwitch.keytester"
         self.thread = thread
         started = true
         thread.start()

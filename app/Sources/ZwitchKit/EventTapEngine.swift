@@ -67,7 +67,7 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
     private var tapRunLoop: CFRunLoop?
     private var started = false
 
-    private let fireQueue = DispatchQueue(label: "langswitch.fire")
+    private let fireQueue = DispatchQueue(label: "zwitch.fire")
 
     private let healthLock = NSLock()
     private var _health: EngineHealth = .noInputMonitoring
@@ -150,7 +150,7 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             self.setHealth(.active)
             CFRunLoopRun()   // крутится, пока stop() не вызовет CFRunLoopStop
         }
-        thread.name = "langswitch.eventtap"
+        thread.name = "zwitch.eventtap"
         thread.qualityOfService = .userInteractive
         self.thread = thread
         started = true

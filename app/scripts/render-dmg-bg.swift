@@ -72,7 +72,9 @@ NSAttributedString(string: "getzwitch.app", attributes: [
     .draw(in: NSRect(x: 0, y: 22, width: Wf, height: 18))
 
 NSGraphicsContext.restoreGraphicsState()
-let out = "./app/Resources/dmg-bg.png"
+// путь относительно скрипта (app/scripts → app/Resources), без личных путей
+let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .deletingLastPathComponent().appendingPathComponent("Resources/dmg-bg.png").path
 if let png = rep.representation(using: .png, properties: [:]) {
     try? png.write(to: URL(fileURLWithPath: out)); print("dmg-bg.png →", out, "(\(W)×\(H))")
 } else { print("encode failed") }
