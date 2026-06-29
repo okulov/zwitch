@@ -32,16 +32,22 @@ else
   echo "✔ собран (plain): ${DMG}"
 fi
 
-# Нотаризация: если есть Developer ID и сохранён notary-профиль — submit + staple.
+# Нотаризация: если есть Developer ID и сохранён notary-профиль — подпись DMG + submit + staple.
 NOTARY_PROFILE="${NOTARY_PROFILE:-zwitch-notary}"
 if security find-identity -p codesigning -v 2>/dev/null | grep -q "Developer ID Application" \
    && xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1; then
+  # Apple рекомендует подписывать и сам контейнер (.dmg = disk image) Developer ID Application.
+  DEVID=$(security find-identity -p codesigning -v 2>/dev/null | grep "Developer ID Application" | head -1 | sed -E 's/^[ ]*[0-9]+\) [0-9A-F]+ "(.*)"$/\1/')
+  echo "▸ подпись DMG ('${DEVID}')"
+  codesign --force --timestamp --sign "$DEVID" "$DMG"
   echo "▸ нотаризация (notarytool submit --wait, профиль '${NOTARY_PROFILE}')…"
   xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
   echo "▸ stapler staple"
   xcrun stapler staple "$DMG"
-  echo "▸ проверка Gatekeeper"
-  spctl --assess --type open --context context:primary-signature -v "$DMG" || true
+  echo "▸ проверка: stapler + Gatekeeper + подпись"
+  xcrun stapler validate "$DMG" || true
+  spctl --assess --type open --context context:primary-signature -vv "$DMG" || true
+  codesign -vvv --deep --strict "$DMG" 2>&1 | tail -2 || true
   echo "✔ нотаризовано: ${DMG}"
 else
   echo "⚠ нет Developer ID или notary-профиля '${NOTARY_PROFILE}' — собран НЕ нотаризованный .dmg."
