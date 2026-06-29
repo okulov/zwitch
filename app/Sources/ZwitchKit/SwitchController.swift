@@ -2,8 +2,8 @@ import Foundation
 import ZwitchCore
 
 /// Делегат движка, владеющий InputSourceSwitcher. Живёт ВНЕ main actor:
-/// engineDidFire() приходит на serial fireQueue движка — переключаем раскладку прямо здесь
-/// (serial-контекст, TIS-safe), а результат отдаём наружу через main-actor callback.
+/// engineDidFire() приходит прямо с потока tap'а — мы немедленно делаем hop на main
+/// (TIS ОБЯЗАН вызываться на main), переключаем там и отдаём результат через callback.
 public final class SwitchController: InterceptionEngineDelegate, @unchecked Sendable {
     private let switcher: InputSourceSwitcher
     private let onSwitch: @Sendable (InputSourceSwitcher.Result) -> Void

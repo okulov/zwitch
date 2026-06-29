@@ -84,6 +84,8 @@ final class AppController: ObservableObject {
         let run = EngineState.shouldRun(engineInputs)
         if run, !isRunning { startEngine() }
         else if !run, isRunning { stopEngine() }
+        // tap вырублен насовсем (re-enable в движке не помог) → пересоздаём движок.
+        else if isRunning, engine?.health == .tapDisabled { startEngine() }
     }
 
     /// После сна/пробуждения event tap часто умирает — пересоздаём движок на wake.
@@ -240,15 +242,22 @@ final class AppController: ObservableObject {
         win.center()
         // Закрытие крестиком не зовёт наш onClose — без делегата ссылка осталась бы != nil
         // и заблокировала повторный показ окна.
+        // Закрытие крестиком не зовёт наш onClose — делегат сбрасывает ссылку и возвращает
+        // activation policy в .accessory (иначе осталась бы иконка в Dock).
         let delegate = OnboardingWindowDelegate { [weak self] in
             self?.onboardingWindow = nil
             self?.onboardingWindowDelegate = nil
+            NSApp.setActivationPolicy(.accessory)
         }
         win.delegate = delegate
         onboardingWindowDelegate = delegate
         onboardingWindow = win
+        // LSUIElement-приложение без Dock-иконки не выводит окно на фронт надёжно одним
+        // makeKeyAndOrderFront — временно переключаемся в .regular (как для Settings).
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         win.makeKeyAndOrderFront(nil)
+        win.orderFrontRegardless()
     }
 
     func closeOnboarding() {

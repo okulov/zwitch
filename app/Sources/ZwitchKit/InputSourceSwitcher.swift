@@ -43,13 +43,15 @@ public final class InputSourceSwitcher: @unchecked Sendable {
     /// здесь только TIS-вызов и верификация.
     @discardableResult
     public func switchNext() -> Result {
-        // цикл по ЖИВОМУ списку включённых в системе раскладок — без фиксации в конфиге
-        let cycler = LayoutCycler(sources: Self.enabledSelectableSourceIDs())
+        // ОДИН запрос списка раскладок на свитч (TISCreateInputSourceList не дёшев — важно
+        // для латентности). ref цели берём из этого же списка, не строим его повторно.
+        let srcs = Self.sources()
         let current = Self.currentSourceID()
+        let cycler = LayoutCycler(sources: srcs.map(\.id))
         guard let target = cycler.next(after: current) else {
             return Result(requested: nil, actual: current)
         }
-        if let ref = Self.sourceRef(forID: target) {
+        if let ref = srcs.first(where: { $0.id == target })?.ref {
             TISSelectInputSource(ref)
         }
         let actual = Self.currentSourceID()   // доверяем фактическому, не status

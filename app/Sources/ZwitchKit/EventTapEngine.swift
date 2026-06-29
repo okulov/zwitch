@@ -67,8 +67,6 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
     private var tapRunLoop: CFRunLoop?
     private var started = false
 
-    private let fireQueue = DispatchQueue(label: "zwitch.fire")
-
     private let healthLock = NSLock()
     private var _health: EngineHealth = .noInputMonitoring
     public var health: EngineHealth {
@@ -139,8 +137,13 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
         NSLog("Zwitch[engine] tapCreate OK — tap создан, движок стартует")
         self.tap = tap
 
+        // Семафор готовности: поток проставляет tapRunLoop/runLoopSource ДО возврата start().
+        // Иначе stop()/recreate в окне «поток ещё не записал поля» прочёл бы их как nil под
+        // lifecycleLock и пропустил CFRunLoopStop → осиротевший поток + живой tap (двойной
+        // перехват). Кэп ожидания — на случай зависшего потока.
+        let ready = DispatchSemaphore(value: 0)
         let thread = Thread { [weak self] in
-            guard let self, let tap = self.tap else { return }
+            guard let self, let tap = self.tap else { ready.signal(); return }
             let rl = CFRunLoopGetCurrent()
             self.tapRunLoop = rl
             let src = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -148,6 +151,7 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             CFRunLoopAddSource(rl, src, .commonModes)
             CGEvent.tapEnable(tap: tap, enable: true)
             self.setHealth(.active)
+            ready.signal()   // поля установлены, tap включён — start() может возвращаться
             CFRunLoopRun()   // крутится, пока stop() не вызовет CFRunLoopStop
         }
         thread.name = "zwitch.eventtap"
@@ -155,6 +159,7 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
         self.thread = thread
         started = true
         thread.start()
+        _ = ready.wait(timeout: .now() + 1.0)   // дождаться готовности потока (с кэпом)
     }
 
     public func stop() {
@@ -184,8 +189,15 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
     private func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             sm.reset(); triggerHeld = false
-            setHealth(.tapDisabled)
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true); setHealth(.active) }
+            // Пере-включаем tap и СВЕРЯЕМ, что он реально ожил. На timeout enable срабатывает.
+            // Если система вырубила tap насовсем (потеря прав и т.п.) — enable не поможет:
+            // оставляем .tapDisabled, AppController пересоздаст движок (tick).
+            if let tap {
+                CGEvent.tapEnable(tap: tap, enable: true)
+                setHealth(CGEvent.tapIsEnabled(tap: tap) ? .active : .tapDisabled)
+            } else {
+                setHealth(.tapDisabled)
+            }
             return Unmanaged.passUnretained(event)
         }
 
@@ -194,7 +206,7 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
         if trigger.isLatch {
             if type == .flagsChanged,
                event.getIntegerValueField(.keyboardEventKeycode) == trigger.keyCode {
-                fireQueue.async { [weak self] in self?.delegate?.engineDidFire() }
+                delegate?.engineDidFire()   // engineDidFire сам делает hop на main (TIS-safe)
                 return nil   // подавляем, чтобы Caps Lock не залипал
             }
             return Unmanaged.passUnretained(event)
@@ -225,7 +237,7 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
         }
 
         if action == .fire {
-            fireQueue.async { [weak self] in self?.delegate?.engineDidFire() }
+            delegate?.engineDidFire()   // engineDidFire сам делает hop на main (TIS-safe)
             if suppress == .tap { return nil }
         }
         return Unmanaged.passUnretained(event)

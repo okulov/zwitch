@@ -48,20 +48,25 @@ public final class KeyTester: @unchecked Sendable {
         ) else { return false }
         self.tap = tap
 
+        // Семафор готовности (как в EventTapEngine): поток ставит tapRunLoop/runLoopSource
+        // до возврата start(), иначе stop() читал бы их как nil и пропустил CFRunLoopStop.
+        let ready = DispatchSemaphore(value: 0)
         let thread = Thread { [weak self] in
-            guard let self, let tap = self.tap else { return }
+            guard let self, let tap = self.tap else { ready.signal(); return }
             let rl = CFRunLoopGetCurrent()
             self.tapRunLoop = rl
             let src = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
             self.runLoopSource = src
             CFRunLoopAddSource(rl, src, .commonModes)
             CGEvent.tapEnable(tap: tap, enable: true)
+            ready.signal()
             CFRunLoopRun()
         }
         thread.name = "zwitch.keytester"
         self.thread = thread
         started = true
         thread.start()
+        _ = ready.wait(timeout: .now() + 1.0)
         return true
     }
 
