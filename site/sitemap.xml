@@ -1,9 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://getzwitch.app/</loc>
-    <lastmod>2026-06-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/"/>
+    <lastmod>2026-06-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/install</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/install"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/install"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/install"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/ru/install</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/install"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/install"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/install"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/karabiner-alternative</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/karabiner-alternative"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/karabiner-alternative"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/karabiner-alternative"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/ru/karabiner-alternative</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/karabiner-alternative"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/karabiner-alternative"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/karabiner-alternative"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/switch-layout-caps-lock</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/switch-layout-caps-lock"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/switch-layout-caps-lock"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/switch-layout-caps-lock"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/ru/switch-layout-caps-lock</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/switch-layout-caps-lock"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/switch-layout-caps-lock"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/switch-layout-caps-lock"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/switch-layout-globe-key</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/switch-layout-globe-key"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/switch-layout-globe-key"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/switch-layout-globe-key"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/ru/switch-layout-globe-key</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/switch-layout-globe-key"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/switch-layout-globe-key"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/switch-layout-globe-key"/>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

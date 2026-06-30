@@ -11,16 +11,18 @@ Zwitch is for people who type in more than one language on a Mac and want layout
 - Latency: about 14 ms p95 from key release to active input source, versus about 200 ms for the Caps Lock approach. Measured on a built-in keyboard.
 - Permission required: macOS Accessibility, granted once, so Zwitch can see the trigger key.
 - Privacy: Zwitch does not log or transmit keystrokes — only which trigger key fired and when, never what you type. No network access.
-- Distribution: direct download (.dmg). Not on the Mac App Store, because system-wide key interception is incompatible with the App Store sandbox.
+- Distribution: direct download (.dmg), notarized by Apple. Not on the Mac App Store, because system-wide key interception is incompatible with the App Store sandbox.
 - App size: about 0.6 MB.
 
 ## Setup
 - Pick a trigger key: Fn / 🌐 (Globe), Caps Lock, or right ⌘.
-- First launch: open Zwitch, then go to System Settings → Privacy & Security and click "Open Anyway" for Zwitch (it isn't notarized yet).
+- First launch: open Zwitch from Applications. It is notarized by Apple — on the one-time "downloaded from the Internet" prompt, just click Open.
 - Grant Accessibility in System Settings → Privacy & Security → Accessibility, so Zwitch can see the trigger key.
 - If you pick Fn / 🌐: set "Press 🌐 key to" → "Do Nothing" once in System Settings → Keyboard so Zwitch can use the key. Zwitch opens the right pane and shows you what to change.
 - Press the key to cycle through the layouts you already use in macOS. Add or remove languages in System Settings and Zwitch follows.
 
 ## Links
 - Home: https://getzwitch.app/
+- Russian version: https://getzwitch.app/ru/
+- Install guide: https://getzwitch.app/install
 - Download: https://getzwitch.app/Zwitch.dmg

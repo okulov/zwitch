@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Альтернатива Karabiner-Elements для переключения раскладки на Mac — Zwitch</title>
+  <meta name="description" content="Переключение раскладки — единственное, ради чего большинство ставит Karabiner-Elements. Zwitch делает ровно это: одна клавиша, около 14 мс, без JSON-конфига.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/ru/karabiner-alternative">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/karabiner-alternative">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/karabiner-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/karabiner-alternative">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/ru/karabiner-alternative">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Альтернатива Karabiner-Elements для переключения раскладки">
+  <meta property="og:description" content="Одна клавиша, около 14 мс, без JSON-конфига. Та самая часть Karabiner про смену раскладки — отдельным приложением.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Альтернатива Karabiner-Elements для переключения раскладки">
+  <meta name="twitter:description" content="Одна клавиша, около 14 мс, без JSON-конфига.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/ru/"},
+    {"@type":"ListItem","position":2,"name":"Альтернатива Karabiner-Elements","item":"https://getzwitch.app/ru/karabiner-alternative"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ru","mainEntity":[
+    {"@type":"Question","name":"Заменит ли Zwitch моё правило переключения раскладки в Karabiner-Elements?","acceptedAnswer":{"@type":"Answer","text":"Да, для самого частого случая — одна клавиша, которая переключает раскладку. Zwitch жмёт одну клавишу (Fn / Globe, Caps Lock или правый Command) и перебирает раскладки, уже добавленные в macOS, примерно за 14 мс, без JSON-конфига."}},
+    {"@type":"Question","name":"Что умеет Karabiner-Elements, чего нет в Zwitch?","acceptedAnswer":{"@type":"Answer","text":"Karabiner ремапит любую клавишу и может прыгнуть на конкретный язык. Zwitch только перебирает раскладки по кругу. С двумя раскладками это одно и то же; с тремя и более Karabiner может выбрать одну напрямую, а Zwitch идёт по порядку."}},
+    {"@type":"Question","name":"Нужно ли удалять Karabiner-Elements, чтобы поставить Zwitch?","acceptedAnswer":{"@type":"Answer","text":"Нет, они уживаются. Просто отключи своё правило переключения раскладки в Karabiner, чтобы одна клавиша не срабатывала дважды."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/ru/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn" href="/karabiner-alternative" hreflang="en">EN</a><a class="langbtn on" href="/ru/karabiner-alternative" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Альтернатива Karabiner</span>
+  <h1>Переключение раскладки —<br>единственное, ради чего ты<br>держал <span class="g">Karabiner.</span></h1>
+  <p class="lede">Большинство ставит Karabiner-Elements ради одного: нажал клавишу — сменилась раскладка. <b>Zwitch — это та самая функция</b>, только без JSON-конфига, папки complex_modifications и переустановки драйвера после каждого крупного обновления macOS.</p>
+
+  <h2>Правило, которое ты написал один раз и забыл</h2>
+  <p>Типичное правило переключения раскладки в Karabiner живёт в <code>~/.config/karabiner/karabiner.json</code> и выглядит примерно так:</p>
+  <pre><code>{
+  "description": "Right Command → switch input source",
+  "manipulators": [
+    {
+      "type": "basic",
+      "from": { "key_code": "right_command" },
+      "to": [ { "select_input_source": { "language": "^ru$" } } ]
+    }
+  ]
+}</code></pre>
+  <p>Оно работает. Но ты тащишь JSON-файл, заново выдаёшь права драйверу после больших апдейтов macOS, а переключение «туда-обратно» между двумя языками (а не выбор одного) требует переменных и условий. Zwitch заставляет ту же клавишу делать очевидное — чекбоксом вместо конфига.</p>
+
+  <h2>Что переносится один в один</h2>
+  <ul>
+    <li><b>Одна клавиша, мгновенно.</b> Zwitch выставляет активную раскладку напрямую через системный API ввода macOS — около 14 мс от отпускания клавиши, без анимации переключения.</li>
+    <li><b>Твоя клавиша — твой выбор.</b> Fn / 🌐 (Globe), Caps Lock или правый ⌘ — выбираешь одну, как выбрал бы <code>from.key_code</code> в Karabiner.</li>
+    <li><b>Твои текущие раскладки.</b> Zwitch перебирает источники ввода, уже включённые в Системных настройках, в их порядке. Добавил или убрал язык там — Zwitch подхватил, никаких правок правила.</li>
+    <li><b>Один доступ, а не драйвер.</b> Zwitch нужен системный Универсальный доступ (Accessibility), выдаётся один раз. Никакого виртуального устройства клавиатуры и расширения ядра/драйвера.</li>
+  </ul>
+
+  <h2>Где Karabiner всё ещё выигрывает — честно</h2>
+  <p>Zwitch уже намеренно. Если ты вешаешь несколько клавиш на несколько конкретных языков или ремапишь клавиши под что-то кроме источника ввода — оставайся на Karabiner, это правильный инструмент. Единственное отличие именно для переключения: Zwitch <b>перебирает по кругу</b>, а <code>select_input_source</code> в Karabiner может <b>прыгнуть на названный язык</b>. С двумя раскладками это одно и то же; с тремя и более Karabiner выбирает одну напрямую.</p>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Настройка</th><th>Переключение</th><th>Скорость</th></tr></thead>
+      <tbody>
+        <tr><td>Правило Karabiner</td><td>JSON + драйвер</td><td>по кругу или прыжок на язык</td><td>быстро</td></tr>
+        <tr class="me"><td>Zwitch</td><td>один доступ</td><td>по кругу</td><td>~14&nbsp;мс</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">Уже есть правило переключения раскладки в Karabiner? <b>Отключи его</b> перед тем, как назначить ту же клавишу в Zwitch, иначе сработают оба и раскладка переключится дважды.</div>
+
+  <div class="cta">
+    <h2>Выброси конфиг</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать для macOS</a>
+      <a class="guide" href="/ru/install">Гайд по установке →</a>
+    </div>
+    <div class="dl-meta">Бесплатно · нотаризовано Apple · macOS 14+ · Apple Silicon и Intel · 0.6 МБ</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Заменит ли Zwitch моё правило переключения в Karabiner?</summary><p>Да, для частого случая — одна клавиша, которая переключает раскладку. Zwitch жмёт одну клавишу (Fn / Globe, Caps Lock или правый Command) и перебирает раскладки, уже добавленные в macOS, примерно за 14 мс, без JSON-конфига.</p></details>
+    <details><summary>Что умеет Karabiner, чего нет в Zwitch?</summary><p>Karabiner ремапит любую клавишу и может прыгнуть на названный язык. Zwitch только перебирает раскладки по кругу. С двумя раскладками это одно и то же; с тремя и более Karabiner выбирает одну напрямую.</p></details>
+    <details><summary>Обязательно ли удалять Karabiner?</summary><p>Нет — они уживаются. Просто отключи правило переключения раскладки в Karabiner, чтобы одна клавиша не срабатывала дважды.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — мгновенное переключение раскладки для Mac</span>
+  <span><a href="/ru/">Главная</a> · <a href="/ru/install">Установка</a> · <a href="/ru/switch-layout-caps-lock">Caps Lock</a> · <a href="/ru/switch-layout-globe-key">Клавиша Globe</a></span>
+</footer>
+</body>
+</html>

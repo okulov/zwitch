@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Переключение раскладки по Caps Lock на Mac — без задержки — Zwitch</title>
+  <meta name="description" content="macOS умеет переключать язык по Caps Lock, но удерживает клавишу для распознавания — отсюда задержка. Zwitch использует Caps Lock без дебаунса: раскладка меняется примерно за 14 мс.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/ru/switch-layout-caps-lock">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/switch-layout-caps-lock">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/switch-layout-caps-lock">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/switch-layout-caps-lock">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/ru/switch-layout-caps-lock">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Переключение раскладки по Caps Lock на Mac — без задержки">
+  <meta property="og:description" content="Нативный Caps Lock удерживает клавишу для распознавания. Zwitch использует Caps Lock без дебаунса — около 14 мс.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Переключение раскладки по Caps Lock на Mac — без задержки">
+  <meta name="twitter:description" content="Переключение раскладки по Caps Lock без дебаунса — около 14 мс.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/ru/"},
+    {"@type":"ListItem","position":2,"name":"Переключение раскладки по Caps Lock","item":"https://getzwitch.app/ru/switch-layout-caps-lock"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ru","mainEntity":[
+    {"@type":"Question","name":"Почему встроенное переключение по Caps Lock тормозит?","acceptedAnswer":{"@type":"Answer","text":"macOS должна отличить настоящее включение Caps Lock от смены раскладки, поэтому ждёт короткого удержания, прежде чем сработать. Этот намеренный дебаунс и есть задержка — примерно 200 мс до смены раскладки."}},
+    {"@type":"Question","name":"Чем Zwitch быстрее на той же клавише?","acceptedAnswer":{"@type":"Answer","text":"Zwitch считает нажатие Caps Lock самим переключением и выставляет раскладку напрямую через системный API ввода macOS — около 14 мс от отпускания клавиши, без удержания и без анимации."}},
+    {"@type":"Question","name":"Потеряю ли я обычную функцию Caps Lock?","acceptedAnswer":{"@type":"Answer","text":"Если назначишь Caps Lock триггером Zwitch, эта клавиша станет переключателем раскладки. Выбери другой триггер — Fn / Globe или правый Command — если Caps Lock всё ещё нужен для заглавных."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/ru/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn" href="/switch-layout-caps-lock" hreflang="en">EN</a><a class="langbtn on" href="/ru/switch-layout-caps-lock" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Переключение по Caps Lock</span>
+  <h1>Переключай раскладку по Caps Lock —<br><span class="g">без задержки.</span></h1>
+  <p class="lede">macOS и так умеет переключать язык по Caps Lock. Просто это ощущается медленно — иначе нельзя. <b>Zwitch использует ту же клавишу без дебаунса</b>, и раскладка меняется в тот же миг, как ты нажал.</p>
+
+  <h2>Почему встроенный Caps Lock тормозит</h2>
+  <p>Одна физическая клавиша должна значить две вещи: переключить Caps Lock или сменить раскладку. macOS различает их <b>ожиданием</b> — ты коротко удерживаешь клавишу, и только тогда меняется раскладка. Эта намеренная пауза и есть задержка. На практике это около 200 мс до того, как новая раскладка станет активной, и так каждый раз.</p>
+
+  <h2>Как Zwitch её убирает</h2>
+  <p>Zwitch считает <b>нажатие</b> Caps Lock самим переключением — никакого удержания и ожидания распознавания. Он выставляет активную раскладку напрямую через системный API ввода macOS, и раскладка меняется примерно за <b>14 мс</b> от отпускания клавиши, без анимации.</p>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Жест</th><th>Анимация</th><th>Скорость</th></tr></thead>
+      <tbody>
+        <tr><td>Caps Lock (нативно)</td><td>удержание для распознавания</td><td>—</td><td>~200&nbsp;мс</td></tr>
+        <tr class="me"><td>Caps Lock (Zwitch)</td><td>одно нажатие</td><td>нет</td><td>~14&nbsp;мс</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Настройка в два шага</h2>
+  <ol>
+    <li><b>Отключи нативное переключение по Caps Lock.</b> Системные настройки → Клавиатура → Источники ввода (и Сочетания клавиш), чтобы macOS не пыталась переключать тоже — иначе сработают оба и раскладка сменится дважды.</li>
+    <li><b>Выбери Caps Lock триггером Zwitch</b> и выдай Универсальный доступ один раз. Нажимай, чтобы перебирать раскладки, уже добавленные в macOS, в их порядке.</li>
+  </ol>
+
+  <div class="note"><b>Нужно, чтобы Caps Lock всё ещё делал заглавные?</b> Тогда оставь ему одну работу. Назначь Zwitch на Fn / 🌐 или правый ⌘, а Caps Lock не трогай.</div>
+
+  <div class="cta">
+    <h2>Та же клавиша — без ожидания</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать для macOS</a>
+      <a class="guide" href="/ru/install">Гайд по установке →</a>
+    </div>
+    <div class="dl-meta">Бесплатно · нотаризовано Apple · macOS 14+ · Apple Silicon и Intel · 0.6 МБ</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Почему встроенный Caps Lock тормозит?</summary><p>macOS должна отличить настоящее включение Caps Lock от смены раскладки, поэтому ждёт короткого удержания. Этот намеренный дебаунс и есть задержка — примерно 200 мс до смены раскладки.</p></details>
+    <details><summary>Чем Zwitch быстрее на той же клавише?</summary><p>Zwitch считает нажатие Caps Lock самим переключением и выставляет раскладку напрямую — около 14 мс от отпускания клавиши, без удержания и анимации.</p></details>
+    <details><summary>Потеряю ли я обычную функцию Caps Lock?</summary><p>Если назначишь Caps Lock триггером, эта клавиша станет переключателем раскладки. Выбери Fn / Globe или правый Command, если Caps Lock нужен для заглавных.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — мгновенное переключение раскладки для Mac</span>
+  <span><a href="/ru/">Главная</a> · <a href="/ru/install">Установка</a> · <a href="/ru/karabiner-alternative">vs Karabiner</a> · <a href="/ru/switch-layout-globe-key">Клавиша Globe</a></span>
+</footer>
+</body>
+</html>

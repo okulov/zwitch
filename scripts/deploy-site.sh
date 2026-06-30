@@ -10,6 +10,10 @@ set -a; . ./.env; set +a
 
 PROJECT="${1:-zwitch}"
 
+# Регенерируем русскую версию (/ru/) из index.html, чтобы EN и RU не разъезжались.
+echo "▸ регенерирую RU-версию (site/ru/) из index.html"
+python3 scripts/build-ru.py
+
 # Пинуем версию wrangler (не @latest): иначе под экспортированным CLOUDFLARE_API_TOKEN
 # выполнялась бы live-резолвленная версия пакета — supply-chain риск. Бампить осознанно.
 WRANGLER="wrangler@${WRANGLER_VERSION:-4.105.0}"

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use the Globe (Fn) key to switch keyboard layout on Mac — Zwitch</title>
+  <meta name="description" content="The Globe / Fn key is the natural place to switch language on a Mac. Zwitch makes it instant — about 14 ms, no switch animation. Here's how to set it up cleanly.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/switch-layout-globe-key">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/switch-layout-globe-key">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/switch-layout-globe-key">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/switch-layout-globe-key">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/switch-layout-globe-key">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="Use the Globe (Fn) key to switch keyboard layout on Mac">
+  <meta property="og:description" content="The Globe / Fn key, made instant — about 14 ms, no switch animation. Clean setup, no double switching.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Use the Globe (Fn) key to switch keyboard layout on Mac">
+  <meta name="twitter:description" content="The Globe / Fn key, made instant — about 14 ms, no animation.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/"},
+    {"@type":"ListItem","position":2,"name":"Switch layout with the Globe key","item":"https://getzwitch.app/switch-layout-globe-key"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"Can the Globe / Fn key switch keyboard layout on a Mac?","acceptedAnswer":{"@type":"Answer","text":"Yes. macOS can map the Globe key to switching input sources, but it plays a switch animation. With Zwitch the Globe key sets the layout directly in about 14 ms, with no animation."}},
+    {"@type":"Question","name":"Why do I have to set the Globe key to Do Nothing first?","acceptedAnswer":{"@type":"Answer","text":"If macOS still owns the Globe key, both macOS and Zwitch react and you switch twice. Setting Press Globe key to Do Nothing in System Settings frees the key for Zwitch. Zwitch opens the right pane and shows you exactly what to change."}},
+    {"@type":"Question","name":"What if I leave the Globe key on its default?","acceptedAnswer":{"@type":"Answer","text":"Zwitch detects that the Globe key is still taken and stays out of the way rather than fighting macOS, so you won't get double switching. Free the key to let Zwitch use it, or pick Caps Lock or right Command instead."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn on" href="/switch-layout-globe-key" hreflang="en">EN</a><a class="langbtn" href="/ru/switch-layout-globe-key" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Globe / Fn key</span>
+  <h1>The 🌐 key is built for this.<br><span class="g">Make it instant.</span></h1>
+  <p class="lede">On modern Macs the Globe (Fn) key is the obvious place to switch language. macOS can do it — but it plays an animation. <b>Zwitch makes the same key flip the layout in about 14 ms</b>, with nothing on screen.</p>
+
+  <h2>The catch: one key, two owners</h2>
+  <p>If macOS still has the Globe key assigned to switching, and Zwitch also listens to it, <b>both react</b> — and you switch twice. So the key has to belong to exactly one of them. The fix is a one-time setting, and Zwitch walks you to it.</p>
+
+  <h2>Set it up cleanly</h2>
+  <ol>
+    <li><b>Free the Globe key.</b> System Settings → Keyboard → <code>Press 🌐 key to</code> → <b>Do Nothing</b>. This is something only you can change — Zwitch can't flip it for you, so it opens the exact pane and shows you what to switch.</li>
+    <li><b>Pick Fn / 🌐 as your Zwitch trigger</b> and grant Accessibility once.</li>
+    <li><b>Tap it.</b> Zwitch cycles the layouts you already enabled in macOS, in their order — directly through the system input-source API, no animation.</li>
+  </ol>
+
+  <div class="note"><b>Haven't freed the key yet?</b> Zwitch notices the Globe key is still taken and deliberately stays out of the way, so macOS keeps working and you won't double-switch. Free it when you're ready — or use Caps Lock / right ⌘ instead.</div>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Setup</th><th>Animation</th><th>Speed</th></tr></thead>
+      <tbody>
+        <tr><td>Globe key (native)</td><td>built-in</td><td>yes</td><td>slow</td></tr>
+        <tr class="me"><td>Globe key (Zwitch)</td><td>set Globe → Do Nothing</td><td>none</td><td>~14&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cta">
+    <h2>Put the Globe key to work</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download for macOS</a>
+      <a class="guide" href="/install">Install guide →</a>
+    </div>
+    <div class="dl-meta">Free · notarized by Apple · macOS 14+ · Apple Silicon &amp; Intel · 0.6 MB</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Can the Globe / Fn key switch layout on a Mac?</summary><p>Yes. macOS can map the Globe key to switching input sources, but it plays an animation. With Zwitch the Globe key sets the layout directly in about 14 ms, with no animation.</p></details>
+    <details><summary>Why set the Globe key to Do Nothing first?</summary><p>If macOS still owns the key, both macOS and Zwitch react and you switch twice. Setting <code>Press 🌐 key to</code> → Do Nothing frees it for Zwitch, which opens the right pane and shows you what to change.</p></details>
+    <details><summary>What if I leave the Globe key on its default?</summary><p>Zwitch detects the key is still taken and stays out of the way, so you won't get double switching. Free the key to let Zwitch use it, or pick Caps Lock or right Command instead.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — instant layout switching for Mac</span>
+  <span><a href="/">Home</a> · <a href="/install">Install</a> · <a href="/karabiner-alternative">vs Karabiner</a> · <a href="/switch-layout-caps-lock">Caps Lock</a></span>
+</footer>
+</body>
+</html>

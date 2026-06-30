@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switch keyboard layout with Caps Lock on Mac — without the lag — Zwitch</title>
+  <meta name="description" content="macOS can switch language with Caps Lock, but it holds the key to disambiguate, so it feels laggy. Zwitch uses Caps Lock with no debounce — the layout flips in about 14 ms.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/switch-layout-caps-lock">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/switch-layout-caps-lock">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/switch-layout-caps-lock">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/switch-layout-caps-lock">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/switch-layout-caps-lock">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="Switch keyboard layout with Caps Lock on Mac — without the lag">
+  <meta property="og:description" content="The native Caps Lock switch holds the key to disambiguate. Zwitch uses Caps Lock with no debounce — about 14 ms.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Switch keyboard layout with Caps Lock on Mac — without the lag">
+  <meta name="twitter:description" content="Caps Lock language switching, with no debounce — about 14 ms.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/"},
+    {"@type":"ListItem","position":2,"name":"Switch layout with Caps Lock","item":"https://getzwitch.app/switch-layout-caps-lock"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"Why does the built-in Caps Lock language switch feel slow?","acceptedAnswer":{"@type":"Answer","text":"macOS has to tell a real Caps Lock toggle apart from a layout switch, so it waits for a brief hold before acting. That deliberate debounce is the lag you feel — roughly 200 ms before the layout changes."}},
+    {"@type":"Question","name":"How is Zwitch faster on the same key?","acceptedAnswer":{"@type":"Answer","text":"Zwitch treats a Caps Lock tap as the switch itself and sets the input source directly through the macOS Text Input Source API — about 14 ms from key release, with no hold and no animation."}},
+    {"@type":"Question","name":"Will I lose the actual Caps Lock function?","acceptedAnswer":{"@type":"Answer","text":"If you assign Caps Lock as the Zwitch trigger, that key becomes your layout switch. Pick a different trigger — Fn / Globe or right Command — if you still need Caps Lock to capitalize."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn on" href="/switch-layout-caps-lock" hreflang="en">EN</a><a class="langbtn" href="/ru/switch-layout-caps-lock" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Caps Lock switching</span>
+  <h1>Switch layout with Caps Lock —<br><span class="g">without the lag.</span></h1>
+  <p class="lede">macOS can already switch languages with Caps Lock. It just feels slow — because it has to be. <b>Zwitch uses the same key with no debounce</b>, so the layout flips the instant you tap it.</p>
+
+  <h2>Why the built-in Caps Lock switch drags</h2>
+  <p>One physical key has to mean two things: toggle Caps Lock, or switch input source. macOS tells them apart by <b>waiting</b> — you hold the key briefly and only then does the layout change. That deliberate pause is the lag. In practice it's around 200 ms before the new layout is live, every single switch.</p>
+
+  <h2>How Zwitch removes it</h2>
+  <p>Zwitch treats a Caps Lock <b>tap</b> as the switch itself — no hold, no waiting to disambiguate. It sets the active input source directly through the macOS Text Input Source API, so the layout changes in about <b>14 ms</b> from key release, with no animation.</p>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Gesture</th><th>Animation</th><th>Speed</th></tr></thead>
+      <tbody>
+        <tr><td>Caps Lock (native)</td><td>hold to disambiguate</td><td>—</td><td>~200&nbsp;ms</td></tr>
+        <tr class="me"><td>Caps Lock (Zwitch)</td><td>single tap</td><td>none</td><td>~14&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Set it up in two steps</h2>
+  <ol>
+    <li><b>Turn off the native Caps Lock switch.</b> System Settings → Keyboard → Input Sources (and Shortcuts), so macOS doesn't also try to switch — otherwise both fire and you switch twice.</li>
+    <li><b>Pick Caps Lock as your Zwitch trigger</b> and grant Accessibility once. Tap it to cycle the layouts you already use in macOS, in their order.</li>
+  </ol>
+
+  <div class="note"><b>Need Caps Lock to still capitalize?</b> Then use it for one job only. Assign Zwitch to Fn / 🌐 or right ⌘ instead and leave Caps Lock alone.</div>
+
+  <div class="cta">
+    <h2>Same key, none of the wait</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download for macOS</a>
+      <a class="guide" href="/install">Install guide →</a>
+    </div>
+    <div class="dl-meta">Free · notarized by Apple · macOS 14+ · Apple Silicon &amp; Intel · 0.6 MB</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Why does the built-in Caps Lock switch feel slow?</summary><p>macOS has to tell a real Caps Lock toggle apart from a layout switch, so it waits for a brief hold before acting. That deliberate debounce is the lag — roughly 200 ms before the layout changes.</p></details>
+    <details><summary>How is Zwitch faster on the same key?</summary><p>Zwitch treats a Caps Lock tap as the switch itself and sets the input source directly — about 14 ms from key release, with no hold and no animation.</p></details>
+    <details><summary>Will I lose the actual Caps Lock function?</summary><p>If you assign Caps Lock as the trigger, that key becomes your layout switch. Pick Fn / Globe or right Command instead if you still need Caps Lock to capitalize.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — instant layout switching for Mac</span>
+  <span><a href="/">Home</a> · <a href="/install">Install</a> · <a href="/karabiner-alternative">vs Karabiner</a> · <a href="/switch-layout-globe-key">Globe key</a></span>
+</footer>
+</body>
+</html>

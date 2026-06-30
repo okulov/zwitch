@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Переключение раскладки клавишей Globe (Fn) на Mac — Zwitch</title>
+  <meta name="description" content="Клавиша Globe / Fn — естественное место для смены языка на Mac. Zwitch делает это мгновенным — около 14 мс, без анимации. Как настроить чисто, без двойного переключения.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/ru/switch-layout-globe-key">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/switch-layout-globe-key">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/switch-layout-globe-key">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/switch-layout-globe-key">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/ru/switch-layout-globe-key">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Переключение раскладки клавишей Globe (Fn) на Mac">
+  <meta property="og:description" content="Клавиша Globe / Fn, сделанная мгновенной — около 14 мс, без анимации. Чистая настройка без двойного переключения.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Переключение раскладки клавишей Globe (Fn) на Mac">
+  <meta name="twitter:description" content="Клавиша Globe / Fn, сделанная мгновенной — около 14 мс, без анимации.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/ru/"},
+    {"@type":"ListItem","position":2,"name":"Переключение раскладки клавишей Globe","item":"https://getzwitch.app/ru/switch-layout-globe-key"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ru","mainEntity":[
+    {"@type":"Question","name":"Может ли клавиша Globe / Fn переключать раскладку на Mac?","acceptedAnswer":{"@type":"Answer","text":"Да. macOS умеет назначить клавишу Globe на переключение источников ввода, но проигрывает анимацию. С Zwitch клавиша Globe выставляет раскладку напрямую примерно за 14 мс, без анимации."}},
+    {"@type":"Question","name":"Почему сначала нужно поставить клавишу Globe в «Do Nothing»?","acceptedAnswer":{"@type":"Answer","text":"Если клавишей Globe всё ещё владеет macOS, реагируют и macOS, и Zwitch — раскладка переключается дважды. Установка «Press Globe key to» → Do Nothing в Системных настройках освобождает клавишу для Zwitch. Zwitch открывает нужную панель и показывает, что именно изменить."}},
+    {"@type":"Question","name":"Что будет, если оставить клавишу Globe по умолчанию?","acceptedAnswer":{"@type":"Answer","text":"Zwitch определяет, что клавиша Globe ещё занята, и не вмешивается, чтобы не конфликтовать с macOS — двойного переключения не будет. Освободи клавишу, чтобы Zwitch ею пользовался, или выбери Caps Lock либо правый Command."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/ru/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn" href="/switch-layout-globe-key" hreflang="en">EN</a><a class="langbtn on" href="/ru/switch-layout-globe-key" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Клавиша Globe / Fn</span>
+  <h1>Клавиша 🌐 создана для этого.<br><span class="g">Сделай её мгновенной.</span></h1>
+  <p class="lede">На современных Mac клавиша Globe (Fn) — очевидное место для смены языка. macOS это умеет, но проигрывает анимацию. <b>Zwitch заставляет ту же клавишу менять раскладку примерно за 14 мс</b>, без анимации на экране.</p>
+
+  <h2>Загвоздка: одна клавиша, два хозяина</h2>
+  <p>Если клавиша Globe всё ещё назначена в macOS на переключение, а Zwitch тоже её слушает, <b>реагируют оба</b> — и раскладка переключается дважды. Значит, клавиша должна принадлежать ровно одному из них. Лечится разовой настройкой, и Zwitch проводит тебя к ней.</p>
+
+  <h2>Настрой чисто</h2>
+  <ol>
+    <li><b>Освободи клавишу Globe.</b> Системные настройки → Клавиатура → <code>Press 🌐 key to</code> → <b>Do Nothing</b>. Это может изменить только ты — Zwitch не переключит это за тебя, поэтому открывает нужную панель и показывает, что переключить.</li>
+    <li><b>Выбери Fn / 🌐 триггером Zwitch</b> и выдай Универсальный доступ один раз.</li>
+    <li><b>Нажимай.</b> Zwitch перебирает раскладки, уже добавленные в macOS, в их порядке — напрямую через системный API ввода, без анимации.</li>
+  </ol>
+
+  <div class="note"><b>Ещё не освободил клавишу?</b> Zwitch заметит, что Globe всё ещё занята, и намеренно не вмешается — macOS продолжит работать, двойного переключения не будет. Освободи, когда будешь готов, — или используй Caps Lock / правый ⌘.</div>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Настройка</th><th>Анимация</th><th>Скорость</th></tr></thead>
+      <tbody>
+        <tr><td>Globe (нативно)</td><td>встроено</td><td>да</td><td>медленно</td></tr>
+        <tr class="me"><td>Globe (Zwitch)</td><td>Globe → Do Nothing</td><td>нет</td><td>~14&nbsp;мс</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cta">
+    <h2>Дай клавише Globe работу</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать для macOS</a>
+      <a class="guide" href="/ru/install">Гайд по установке →</a>
+    </div>
+    <div class="dl-meta">Бесплатно · нотаризовано Apple · macOS 14+ · Apple Silicon и Intel · 0.6 МБ</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Может ли клавиша Globe / Fn переключать раскладку на Mac?</summary><p>Да. macOS умеет назначить Globe на переключение источников ввода, но проигрывает анимацию. С Zwitch клавиша Globe выставляет раскладку напрямую примерно за 14 мс, без анимации.</p></details>
+    <details><summary>Почему сначала поставить Globe в «Do Nothing»?</summary><p>Если клавишей владеет macOS, реагируют и macOS, и Zwitch — переключение происходит дважды. Установка <code>Press 🌐 key to</code> → Do Nothing освобождает клавишу для Zwitch, который открывает нужную панель и показывает, что изменить.</p></details>
+    <details><summary>Что если оставить Globe по умолчанию?</summary><p>Zwitch определяет, что клавиша занята, и не вмешивается — двойного переключения не будет. Освободи клавишу, чтобы Zwitch ею пользовался, или выбери Caps Lock либо правый Command.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — мгновенное переключение раскладки для Mac</span>
+  <span><a href="/ru/">Главная</a> · <a href="/ru/install">Установка</a> · <a href="/ru/karabiner-alternative">vs Karabiner</a> · <a href="/ru/switch-layout-caps-lock">Caps Lock</a></span>
+</footer>
+</body>
+</html>

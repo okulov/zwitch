@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Karabiner-Elements alternative for switching keyboard language on Mac — Zwitch</title>
+  <meta name="description" content="Switching input sources is the one thing most people install Karabiner-Elements for. Zwitch does just that — one key, about 14 ms, no JSON config file to maintain.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/karabiner-alternative">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/karabiner-alternative">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/karabiner-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/karabiner-alternative">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/karabiner-alternative">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="A Karabiner-Elements alternative for switching keyboard language">
+  <meta property="og:description" content="One key, about 14 ms, no JSON config to maintain. The language-switch part of Karabiner, as a focused app.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A Karabiner-Elements alternative for switching keyboard language">
+  <meta name="twitter:description" content="One key, about 14 ms, no JSON config to maintain.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/"},
+    {"@type":"ListItem","position":2,"name":"Karabiner-Elements alternative","item":"https://getzwitch.app/karabiner-alternative"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"Can Zwitch replace my Karabiner-Elements language-switch rule?","acceptedAnswer":{"@type":"Answer","text":"Yes, for the common case: a single key that switches input source. Zwitch taps one key — Fn / Globe, Caps Lock, or right Command — and cycles the layouts you already enabled in macOS, in about 14 ms, with no JSON config file."}},
+    {"@type":"Question","name":"What can Karabiner-Elements do that Zwitch does not?","acceptedAnswer":{"@type":"Answer","text":"Karabiner remaps any key and can jump to a specific named language. Zwitch only cycles input sources in order. With two layouts that is identical; with three or more, Karabiner can target one directly while Zwitch steps through them."}},
+    {"@type":"Question","name":"Do I need to uninstall Karabiner-Elements to use Zwitch?","acceptedAnswer":{"@type":"Answer","text":"No. They can coexist. Just remove or disable your Karabiner input-source rule so the same key does not fire twice."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn on" href="/karabiner-alternative" hreflang="en">EN</a><a class="langbtn" href="/ru/karabiner-alternative" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Karabiner alternative</span>
+  <h1>The language switch is the one thing<br>you kept <span class="g">Karabiner for.</span></h1>
+  <p class="lede">Most people install Karabiner-Elements to do one thing: tap a key and flip the input source. <b>Zwitch is that single feature</b> — without the JSON config file, the complex_modifications folder, or the upgrade dance every macOS release.</p>
+
+  <h2>The rule you wrote once and never touched again</h2>
+  <p>A typical Karabiner language-switch rule lives in <code>~/.config/karabiner/karabiner.json</code> and looks roughly like this:</p>
+  <pre><code>{
+  "description": "Right Command → switch input source",
+  "manipulators": [
+    {
+      "type": "basic",
+      "from": { "key_code": "right_command" },
+      "to": [ { "select_input_source": { "language": "^ru$" } } ]
+    }
+  ]
+}</code></pre>
+  <p>It works. But you maintain a JSON file, you re-grant the driver after big macOS updates, and toggling between two languages (rather than always selecting one) means variables and conditions. Zwitch makes the same key do the obvious thing with a checkbox instead of a config file.</p>
+
+  <h2>What carries over, one to one</h2>
+  <ul>
+    <li><b>One key, instant.</b> Zwitch sets the active input source directly through the macOS Text Input Source API — about 14 ms from key release, no switch animation.</li>
+    <li><b>Your key, your choice.</b> Fn / 🌐 (Globe), Caps Lock, or right ⌘ — pick one, the way you'd pick a <code>from.key_code</code> in Karabiner.</li>
+    <li><b>Your existing layouts.</b> Zwitch cycles the input sources you already enabled in System Settings, in their order. Add or remove a language there and Zwitch follows — no rule to edit.</li>
+    <li><b>One permission, not a driver.</b> Zwitch needs macOS Accessibility, granted once. No virtual keyboard device, no kernel/driver extension to approve.</li>
+  </ul>
+
+  <h2>Where Karabiner still wins — honestly</h2>
+  <p>Zwitch is narrower on purpose. If you map several keys to several specific languages, or you remap keys for anything beyond input source, keep Karabiner — it's the right tool. The one place they differ for switching: Zwitch <b>cycles in order</b>, while Karabiner's <code>select_input_source</code> can <b>jump to a named language</b>. With two layouts that's the same thing; with three or more, Karabiner can target one directly.</p>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Setup</th><th>Switch</th><th>Speed</th></tr></thead>
+      <tbody>
+        <tr><td>Karabiner rule</td><td>JSON + driver</td><td>cycle or jump-to-language</td><td>fast</td></tr>
+        <tr class="me"><td>Zwitch</td><td>one permission</td><td>cycle in order</td><td>~14&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">Already have a Karabiner input-source rule? <b>Disable it</b> before using the same trigger key in Zwitch, or both will fire and you'll switch twice.</div>
+
+  <div class="cta">
+    <h2>Drop the config file</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download for macOS</a>
+      <a class="guide" href="/install">Install guide →</a>
+    </div>
+    <div class="dl-meta">Free · notarized by Apple · macOS 14+ · Apple Silicon &amp; Intel · 0.6 MB</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Can Zwitch replace my Karabiner language-switch rule?</summary><p>Yes, for the common case — a single key that switches input source. Zwitch taps one key (Fn / Globe, Caps Lock, or right Command) and cycles the layouts you already enabled in macOS, in about 14 ms, with no JSON config.</p></details>
+    <details><summary>What can Karabiner do that Zwitch can't?</summary><p>Karabiner remaps any key and can jump straight to a named language. Zwitch only cycles input sources in order. With two layouts that's identical; with three or more, Karabiner can target one directly while Zwitch steps through them.</p></details>
+    <details><summary>Do I have to uninstall Karabiner?</summary><p>No — they coexist fine. Just disable your Karabiner input-source rule so the same key doesn't fire twice.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — instant layout switching for Mac</span>
+  <span><a href="/">Home</a> · <a href="/install">Install</a> · <a href="/switch-layout-caps-lock">Caps Lock</a> · <a href="/switch-layout-globe-key">Globe key</a></span>
+</footer>
+</body>
+</html>
