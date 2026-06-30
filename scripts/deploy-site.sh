@@ -10,11 +10,15 @@ set -a; . ./.env; set +a
 
 PROJECT="${1:-zwitch}"
 
-echo "▸ создаю проект Pages '$PROJECT' (если ещё нет)…"
-npx -y wrangler@latest pages project create "$PROJECT" --production-branch=main 2>/dev/null || true
+# Пинуем версию wrangler (не @latest): иначе под экспортированным CLOUDFLARE_API_TOKEN
+# выполнялась бы live-резолвленная версия пакета — supply-chain риск. Бампить осознанно.
+WRANGLER="wrangler@${WRANGLER_VERSION:-4.105.0}"
+
+echo "▸ создаю проект Pages '$PROJECT' (если ещё нет)… [$WRANGLER]"
+npx -y "$WRANGLER" pages project create "$PROJECT" --production-branch=main 2>/dev/null || true
 
 echo "▸ деплою ./site → Cloudflare Pages"
-npx -y wrangler@latest pages deploy site --project-name="$PROJECT" --branch=main --commit-dirty=true
+npx -y "$WRANGLER" pages deploy site --project-name="$PROJECT" --branch=main --commit-dirty=true
 
 echo "✔ готово. Превью-URL выше (*.pages.dev)."
 echo "  Кастомный домен getzwitch.app: dash → Workers & Pages → $PROJECT → Custom domains →"

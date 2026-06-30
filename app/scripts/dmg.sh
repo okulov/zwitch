@@ -44,11 +44,16 @@ if security find-identity -p codesigning -v 2>/dev/null | grep -q "Developer ID 
   xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
   echo "▸ stapler staple"
   xcrun stapler staple "$DMG"
-  echo "▸ проверка: stapler + Gatekeeper + подпись"
-  xcrun stapler validate "$DMG" || true
-  spctl --assess --type open --context context:primary-signature -vv "$DMG" || true
-  codesign -vvv --deep --strict "$DMG" 2>&1 | tail -2 || true
-  echo "✔ нотаризовано: ${DMG}"
+  echo "▸ проверка: stapler + Gatekeeper + подпись (БЛОКИРУЮЩАЯ)"
+  ok=1
+  xcrun stapler validate "$DMG" || ok=0
+  spctl --assess --type open --context context:primary-signature -vv "$DMG" || ok=0
+  codesign -vvv --deep --strict "$DMG" || ok=0
+  if [ "$ok" != 1 ]; then
+    echo "✗ ВЕРИФИКАЦИЯ НЕ ПРОЙДЕНА — артефакт НЕ публиковать. Разбери лог выше."
+    exit 1
+  fi
+  echo "✔ нотаризовано и проверено: ${DMG}"
 else
   echo "⚠ нет Developer ID или notary-профиля '${NOTARY_PROFILE}' — собран НЕ нотаризованный .dmg."
   echo "  Gatekeeper заблокирует (macOS 15+: System Settings → Privacy & Security → Open Anyway)."
