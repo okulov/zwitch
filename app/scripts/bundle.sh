@@ -1,30 +1,30 @@
 #!/bin/bash
-# Собирает Zwitch.app из SwiftPM executable (без Xcode).
-# TCC-права (Accessibility / Input Monitoring) привязаны к bundle id + подписи,
-# поэтому тестировать перехват нужно именно на этом бандле, НЕ на `swift run`.
+# Builds Zwitch.app from a SwiftPM executable (without Xcode).
+# TCC permissions (Accessibility / Input Monitoring) are bound to the bundle id + signature,
+# so interception must be tested on this bundle, NOT on `swift run`.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 APP_NAME="Zwitch"
 BUNDLE_ID="com.okulov.zwitch"
-EXEC="Zwitch"                 # имя SwiftPM executable-таргета (продукт = Zwitch)
+EXEC="Zwitch"                 # name of the SwiftPM executable target (product = Zwitch)
 OUT="build/${APP_NAME}.app"
 
-# Единый источник версии — файл VERSION в корне репо. Не хардкодить версию здесь и на сайте.
-# VERSION_OVERRIDE нужен для живого теста обновления (собрать «старую» версию без правки VERSION).
+# Single source of the version is the VERSION file at the repo root. Do not hardcode the version here or on the site.
+# VERSION_OVERRIDE is for live update testing (build an "old" version without editing VERSION).
 VERSION="${VERSION_OVERRIDE:-$(tr -d ' \n' < ../VERSION 2>/dev/null || echo 0.0.0)}"
 
-# Sparkle: адрес ленты (переопределяется для локального теста) и публичный EdDSA-ключ
-# (публичный, лежит в репо; приватный живёт только в keychain владельца).
+# Sparkle: feed URL (overridable for local testing) and the public EdDSA key
+# (public, kept in the repo; the private one lives only in the owner's keychain).
 SU_FEED_RELEASE="https://getzwitch.app/appcast.xml"
 SU_FEED_URL="${SU_FEED_URL:-$SU_FEED_RELEASE}"
 SU_KEY_FILE="Resources/SUPublicEDKey"
 SU_PUBLIC_KEY="$(tr -d ' \r\n' < "$SU_KEY_FILE" 2>/dev/null || true)"
-[ -n "$SU_PUBLIC_KEY" ] || { echo "✘ нет публичного ключа Sparkle: ${SU_KEY_FILE} отсутствует или пуст (generate_keys из поставки Sparkle)"; exit 1; }
+[ -n "$SU_PUBLIC_KEY" ] || { echo "✘ no Sparkle public key: ${SU_KEY_FILE} is missing or empty (generate_keys from the Sparkle distribution)"; exit 1; }
 
-# Архитектуры сборки (через пробел). По умолчанию universal: сайт обещает Apple Silicon и Intel.
-# Для быстрой локальной итерации: ARCHS="$(uname -m)" (так делает run-local.sh).
+# Build architectures (space-separated). Universal by default: the site promises Apple Silicon and Intel.
+# For fast local iteration: ARCHS="$(uname -m)" (run-local.sh does this).
 ARCHS="${ARCHS:-arm64 x86_64}"
 ARCH_ARGS=()
 for a in $ARCHS; do ARCH_ARGS+=(--arch "$a"); done
@@ -32,66 +32,66 @@ for a in $ARCHS; do ARCH_ARGS+=(--arch "$a"); done
 echo "▸ swift build -c release (${ARCHS})"
 swift build -c release "${ARCH_ARGS[@]}"
 
-# Каталог продуктов считаем один раз и с теми же аргументами: путь зависит от набора --arch.
+# Compute the products directory once and with the same arguments: the path depends on the --arch set.
 BIN_DIR="$(swift build -c release "${ARCH_ARGS[@]}" --show-bin-path)"
 BIN="${BIN_DIR}/${EXEC}"
-[ -f "$BIN" ] || { echo "Бинарь не найден: $BIN"; exit 1; }
+[ -f "$BIN" ] || { echo "Binary not found: $BIN"; exit 1; }
 
-echo "▸ собираю ${OUT}"
+echo "▸ building ${OUT}"
 rm -rf "$OUT"
 mkdir -p "${OUT}/Contents/MacOS" "${OUT}/Contents/Resources" "${OUT}/Contents/Frameworks"
 cp "$BIN" "${OUT}/Contents/MacOS/${APP_NAME}"
 
-# Гвард: в бинаре должны быть все запрошенные архитектуры (иначе на Intel-маке не запустится).
+# Guard: the binary must contain all requested architectures (otherwise it will not launch on an Intel Mac).
 HAVE_ARCHS="$(lipo -archs "${OUT}/Contents/MacOS/${APP_NAME}")"
 for a in $ARCHS; do
   case " $HAVE_ARCHS " in
     *" $a "*) ;;
-    *) echo "✘ в ${OUT}/Contents/MacOS/${APP_NAME} нет архитектуры ${a} (есть: ${HAVE_ARCHS})"; exit 1 ;;
+    *) echo "✘ ${OUT}/Contents/MacOS/${APP_NAME} lacks architecture ${a} (has: ${HAVE_ARCHS})"; exit 1 ;;
   esac
 done
 
-# Sparkle.framework: из bin-path сборки, иначе из артефакта SPM.
+# Sparkle.framework: from the build bin-path, otherwise from the SPM artifact.
 SPARKLE_SRC="${BIN_DIR}/Sparkle.framework"
 if [ ! -d "$SPARKLE_SRC" ]; then
   SPARKLE_SRC="$(ls -d .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-*/Sparkle.framework 2>/dev/null | head -1)"
 fi
-[ -d "${SPARKLE_SRC:-}" ] || { echo "✘ Sparkle.framework не найден"; exit 1; }
+[ -d "${SPARKLE_SRC:-}" ] || { echo "✘ Sparkle.framework not found"; exit 1; }
 ditto "$SPARKLE_SRC" "${OUT}/Contents/Frameworks/Sparkle.framework"
-# XPC-сервисы нужны только песочнице (sparkle-project.org/documentation/sandboxing);
-# Zwitch не в песочнице (системный перехват клавиш), поэтому выкидываем.
+# XPC services are only needed by the sandbox (sparkle-project.org/documentation/sandboxing);
+# Zwitch is not sandboxed (system-wide key interception), so we drop them.
 rm -rf "${OUT}/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" \
        "${OUT}/Contents/Frameworks/Sparkle.framework/XPCServices"
 
-# Бинарь ищет фреймворк через @rpath: добавить rpath, если SwiftPM его не прописал.
+# The binary finds the framework via @rpath: add an rpath if SwiftPM did not set it.
 if ! otool -l "${OUT}/Contents/MacOS/${APP_NAME}" | grep -q "@executable_path/../Frameworks"; then
   install_name_tool -add_rpath "@executable_path/../Frameworks" "${OUT}/Contents/MacOS/${APP_NAME}"
 fi
 
-# иконка приложения
+# app icon
 if [ -f Resources/Zwitch.icns ]; then
   cp Resources/Zwitch.icns "${OUT}/Contents/Resources/Zwitch.icns"
 fi
 
-# Политика обновлений Sparkle (её применяет к СЛЕДУЮЩЕМУ обновлению каждая установленная копия):
-# - SURequireSignedFeed: лента обязана быть подписана EdDSA (sign_update встраивает подпись в
-#   appcast.xml), иначе Sparkle её отвергает. Без ключа подпись ленты не проверяется вообще.
-# - SUVerifyUpdateBeforeExtraction: подпись DMG проверяется ДО монтирования. Sparkle требует
-#   его вместе с SURequireSignedFeed, иначе апдейтер не стартует (SPUUpdater.m).
-# - SUAllowsAutomaticUpdates=false: только мягкие напоминания, окно Sparkle не предлагает
-#   «ставить автоматически» (тихая установка без бейджа).
+# Sparkle update policy (applied to the NEXT update by every installed copy):
+# - SURequireSignedFeed: the feed must be EdDSA-signed (sign_update embeds the signature in
+#   appcast.xml), otherwise Sparkle rejects it. Without the key the feed signature is not checked at all.
+# - SUVerifyUpdateBeforeExtraction: the DMG signature is checked BEFORE mounting. Sparkle requires
+#   it together with SURequireSignedFeed, otherwise the updater does not start (SPUUpdater.m).
+# - SUAllowsAutomaticUpdates=false: gentle reminders only, the Sparkle window does not offer
+#   "install automatically" (silent install without a badge).
 #
-# Локальная тестовая лента (http://127.0.0.1 / localhost): с macOS 14 ATS по умолчанию не пускает
-# на IP-адреса, Sparkle не скачает ни ленту, ни DMG. Исключение NSAllowsLocalNetworking ставится
-# ТОЛЬКО для такой ленты; сборка с релизной лентой его не получает никогда.
+# Local test feed (http://127.0.0.1 / localhost): since macOS 14 ATS by default does not allow
+# IP addresses, so Sparkle would download neither the feed nor the DMG. The NSAllowsLocalNetworking exception is set
+# ONLY for such a feed; a build with the release feed never gets it.
 ATS_LOCAL=""
 if [ "$SU_FEED_URL" != "$SU_FEED_RELEASE" ]; then
-  echo "⚠ НЕ релизная лента: ${SU_FEED_URL} - такую сборку не раздавать"
+  echo "⚠ NOT the release feed: ${SU_FEED_URL} - do not distribute such a build"
   case "$SU_FEED_URL" in
     http://127.0.0.1:*|http://127.0.0.1/*|http://localhost:*|http://localhost/*)
       ATS_LOCAL='<key>NSAppTransportSecurity</key>
     <dict><key>NSAllowsLocalNetworking</key><true/></dict>'
-      echo "⚠ тестовая сборка: ATS пускает в локальную сеть (NSAllowsLocalNetworking)"
+      echo "⚠ test build: ATS allows the local network (NSAllowsLocalNetworking)"
       ;;
   esac
 fi
@@ -126,21 +126,21 @@ cat > "${OUT}/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# Info.plist собран подстановкой переменных (SU_FEED_URL, ключ) без XML-экранирования:
-# невалидный plist ломает запуск, поэтому проверяем до подписи.
+# The Info.plist is assembled by variable substitution (SU_FEED_URL, key) without XML escaping:
+# an invalid plist breaks launch, so we check before signing.
 if ! LINT="$(plutil -lint "${OUT}/Contents/Info.plist" 2>&1)"; then
-  echo "✘ Info.plist невалиден - проверь SU_FEED_URL и SUPublicEDKey на спецсимволы XML (& < >):"
+  echo "✘ Info.plist is invalid - check SU_FEED_URL and SUPublicEDKey for XML special characters (& < >):"
   echo "  ${LINT}"
   exit 1
 fi
 
-# Стабильная подпись важна для TCC: ad-hoc даёт designated requirement = cdhash,
-# который меняется на КАЖДОЙ пересборке → права Input Monitoring/Accessibility слетают.
-# Создай разово self-signed Code Signing cert в Keychain Access (Certificate Assistant →
-# Create a Certificate → "Zwitch Dev", type: Code Signing) и запускай:
+# A stable signature matters for TCC: ad-hoc gives designated requirement = cdhash,
+# which changes on EVERY rebuild → Input Monitoring/Accessibility permissions are lost.
+# Create a self-signed Code Signing cert once in Keychain Access (Certificate Assistant →
+# Create a Certificate → "Zwitch Dev", type: Code Signing) and run:
 #   SIGN_IDENTITY="Zwitch Dev" ./scripts/bundle.sh
-# Выбор identity: Developer ID (для нотаризации/раздачи) > Zwitch Dev (стабильная dev,
-# TCC-гранты не слетают) > ad-hoc. Для Developer ID добавляем hardened runtime + timestamp.
+# Identity choice: Developer ID (for notarization/distribution) > Zwitch Dev (stable dev,
+# TCC grants persist) > ad-hoc. For Developer ID we add hardened runtime + timestamp.
 HARDENED=""
 if [ -z "${SIGN_IDENTITY:-}" ]; then
   if security find-identity -p codesigning -v 2>/dev/null | grep -q "Developer ID Application"; then
@@ -152,10 +152,10 @@ if [ -z "${SIGN_IDENTITY:-}" ]; then
     SIGN_IDENTITY="-"
   fi
 fi
-echo "▸ подпись identity='${SIGN_IDENTITY}' ${HARDENED}"
-# Изнутри наружу, без --deep (он перетирает подписи вложенного кода и ломает нотаризацию).
-# Тот же identity для всех слоёв → designated requirement приложения не меняется,
-# TCC-гранты переживают обновление.
+echo "▸ signing identity='${SIGN_IDENTITY}' ${HARDENED}"
+# Inside out, without --deep (it overwrites signatures of nested code and breaks notarization).
+# The same identity for all layers → the app's designated requirement does not change,
+# TCC grants survive an update.
 SPK="${OUT}/Contents/Frameworks/Sparkle.framework"
 for part in "${SPK}/Versions/B/Autoupdate" "${SPK}/Versions/B/Updater.app" "$SPK"; do
   codesign --force --sign "$SIGN_IDENTITY" $HARDENED "$part"
@@ -163,10 +163,10 @@ done
 codesign --force --sign "$SIGN_IDENTITY" $HARDENED "$OUT"
 
 if [ "$SIGN_IDENTITY" = "-" ]; then
-  echo "⚠ ad-hoc подпись: TCC-гранты (Accessibility/Input Monitoring) СЛЕТЯТ при следующей"
-  echo "  пересборке. Для нормальной итерации задай стабильную identity:"
+  echo "⚠ ad-hoc signature: TCC grants (Accessibility/Input Monitoring) will be LOST on the next"
+  echo "  rebuild. For normal iteration set up a stable identity:"
   echo "    SIGN_IDENTITY=\"Zwitch Dev\" ./scripts/bundle.sh"
 fi
-echo "✔ готово: ${OUT}"
+echo "✔ done: ${OUT}"
 echo "  designated requirement:"; codesign -d -r- "$OUT" 2>&1 | sed 's/^/    /'
-echo "  Перенеси в /Applications, открой, выдай Accessibility + Input Monitoring."
+echo "  Move it to /Applications, open it, grant Accessibility + Input Monitoring."

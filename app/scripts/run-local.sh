@@ -1,25 +1,25 @@
 #!/bin/bash
-# Локальная итерация: собрать со стабильной подписью «Zwitch Dev», поставить в /Applications,
-# перезапустить. Стабильный designated requirement → TCC-гранты (Accessibility) НЕ слетают
-# между сборками: разрешаешь один раз, дальше просто пересобираешь этим скриптом.
+# Local iteration: build with the stable "Zwitch Dev" signature, install into /Applications,
+# restart. A stable designated requirement → TCC grants (Accessibility) are NOT lost
+# between builds: grant once, then just rebuild with this script.
 set -euo pipefail
 cd "$(dirname "$0")/.."   # → app/
 
 APP="/Applications/Zwitch.app"
 
-echo "▸ закрываю запущенный экземпляр"
+echo "▸ closing the running instance"
 pkill -f "Zwitch.app/Contents/MacOS/Zwitch" 2>/dev/null || true
 sleep 0.3
 
-# bundle.sh сам выберет «Zwitch Dev», если нет Developer ID.
-# Только нативная архитектура: локальная сборка быстрее, universal нужен лишь релизу (dmg.sh).
+# bundle.sh will pick "Zwitch Dev" itself if there is no Developer ID.
+# Native architecture only: a local build is faster, universal is only needed for a release (dmg.sh).
 ARCHS="$(uname -m)" ./scripts/bundle.sh
 
-echo "▸ ставлю в $APP"
+echo "▸ installing to $APP"
 rm -rf "$APP"
 ditto build/Zwitch.app "$APP"
 
-echo "▸ запускаю"
+echo "▸ launching"
 open "$APP"
-echo "✔ готово. Подпись Zwitch Dev → гранты сохраняются между пересборками."
-echo "  (Первый раз после перехода с ad-hoc нужно выдать Accessibility ещё раз — потом стабильно.)"
+echo "✔ done. Zwitch Dev signature → grants persist between rebuilds."
+echo "  (The first time after moving from ad-hoc you need to grant Accessibility once more - stable after that.)"

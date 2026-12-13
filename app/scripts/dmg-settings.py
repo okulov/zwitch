@@ -1,6 +1,6 @@
-# dmgbuild settings — оформленное окно DMG (фон + раскладка иконок).
-# Пишет layout напрямую в .DS_Store, без Finder/AppleScript (значит, без TCC-промптов).
-# Вызывается: dmgbuild -s scripts/dmg-settings.py -D app=build/Zwitch.app -D bg=Resources/dmg-bg.png "Zwitch" build/Zwitch.dmg
+# dmgbuild settings - styled DMG window (background + icon layout).
+# Writes the layout directly into .DS_Store, without Finder/AppleScript (so no TCC prompts).
+# Invoked as: dmgbuild -s scripts/dmg-settings.py -D app=build/Zwitch.app -D bg=Resources/dmg-bg.png "Zwitch" build/Zwitch.dmg
 import os.path
 
 app = defines.get('app', 'build/Zwitch.app')
@@ -10,7 +10,7 @@ format = defines.get('format', 'UDZO')
 files = [app]
 symlinks = {'Applications': '/Applications'}
 
-# окно 600×400 pt; иконки: Zwitch слева, Applications справа (совпадает со стрелкой в фоне)
+# window 600×400 pt; icons: Zwitch on the left, Applications on the right (matches the arrow in the background)
 window_rect = ((220, 140), (600, 400))
 default_view = 'icon-view'
 icon_size = 128
@@ -22,7 +22,7 @@ icon_locations = {
 
 background = defines.get('bg', 'Resources/dmg-bg.png')
 
-# чистое окно: без тулбара/сайдбара/статус-бара
+# clean window: no toolbar/sidebar/status bar
 show_status_bar = False
 show_tab_view = False
 show_toolbar = False

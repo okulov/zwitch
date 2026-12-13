@@ -9,7 +9,7 @@ func drawZmono(_ px: CGFloat) -> Data? {
     img.lockFocus()
     NSGraphicsContext.current?.imageInterpolation = .high
     let rect = NSRect(x: 0, y: 0, width: px, height: px)
-    let r = rect.insetBy(dx: px * 0.07, dy: px * 0.07)   // лёгкие поля под macOS-сетку
+    let r = rect.insetBy(dx: px * 0.07, dy: px * 0.07)   // slight margins for the macOS grid
     let path = NSBezierPath(roundedRect: r, xRadius: r.width * 0.225, yRadius: r.height * 0.225)
     path.addClip()
     NSGradient(starting: NSColor(srgbRed: 0.0, green: 0.78, blue: 0.62, alpha: 1),
