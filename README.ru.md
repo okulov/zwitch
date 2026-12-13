@@ -1,5 +1,10 @@
 # Zwitch
 
+[![CI](https://github.com/okulov/zwitch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/okulov/zwitch/actions/workflows/ci.yml?query=branch%3Amain)
+[![Latest release](https://img.shields.io/github/v/release/okulov/zwitch)](https://github.com/okulov/zwitch/releases/latest)
+[![License](https://img.shields.io/github/license/okulov/zwitch)](LICENSE)
+![Platform: macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
+
 [English version](README.md)
 
 Переключение раскладки на Mac одной клавишей: Fn / 🌐, Caps Lock или правый ⌘.
