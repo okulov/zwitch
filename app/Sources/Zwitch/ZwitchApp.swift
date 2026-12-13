@@ -32,6 +32,11 @@ struct MenuContent: View {
         Text(statusLine)
             .onAppear { controller.reconcile() }   // мгновенно освежить (фоновый поллинг и так держит свежим)
 
+        if let v = controller.updatePending {
+            Divider()
+            Button(s.updateAvailable(v)) { controller.checkForUpdates() }
+        }
+
         let a = controller.actions
         if controller.isProblem {
             Divider()
@@ -52,6 +57,7 @@ struct MenuContent: View {
         Text(s.triggerLabel(triggerName))
 
         Divider()
+        Button(s.checkForUpdatesEllipsis) { controller.checkForUpdates() }
         Button(s.settingsEllipsis) { controller.showSettings() }
         Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
         Button(s.quit) { NSApplication.shared.terminate(nil) }

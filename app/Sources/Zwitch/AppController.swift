@@ -127,7 +127,10 @@ final class AppController: ObservableObject {
     }
 
     func checkForUpdates() { updater.checkForUpdates() }
-    var autoCheckUpdates: Bool { updater.automaticallyChecks }
+    var autoCheckUpdates: Bool {
+        get { updater.automaticallyChecks }
+        set { updater.automaticallyChecks = newValue }
+    }
 
     /// @Published шлёт objectWillChange на КАЖДОЕ присвоение, даже того же значения, и SwiftUI
     /// пересобирает MenuBarExtra → AppKit перерисовывает снимки иконки меню-бара. Из тика раз
@@ -228,13 +231,15 @@ final class AppController: ObservableObject {
     // MARK: - settings
 
     /// Применить новый конфиг: сохранить, пересчитать раскладки, перезапустить движок.
-    /// Применить настройки из окна (staged): триггер, язык, автозапуск — одним «Готово».
-    func apply(trigger: TriggerKind, language: AppLanguage, launchAtLogin: Bool, showMenuBarIcon: Bool) {
+    /// Применить настройки из окна (staged): триггер, язык, автозапуск, автопроверка обновлений — одним «Готово».
+    func apply(trigger: TriggerKind, language: AppLanguage, launchAtLogin: Bool, showMenuBarIcon: Bool,
+               autoCheckUpdates: Bool) {
         config.trigger = trigger
         config.language = language
         config.showMenuBarIcon = showMenuBarIcon
         store.save(config)
         if launchAtLogin != LaunchAtLogin.isEnabled { setLaunchAtLogin(launchAtLogin) }
+        if autoCheckUpdates != self.autoCheckUpdates { self.autoCheckUpdates = autoCheckUpdates }   // пишем только изменение
         applyLayouts()
         if userEnabled { startEngine() } else { stopEngine() }   // уважаем ручное выкл.
     }

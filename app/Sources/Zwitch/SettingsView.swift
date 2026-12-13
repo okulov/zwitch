@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var lang: AppLanguage = .en
     @State private var launch: Bool = false
     @State private var showIcon: Bool = true
+    @State private var autoUpdates: Bool = true
 
     private var s: Strings { controller.strings }
     private var appVersion: String {
@@ -33,6 +34,8 @@ struct SettingsView: View {
                 Divider()
                 preferencesSection
                 Divider()
+                updatesSection
+                Divider()
                 keyTesterSection
             }
             .padding(20)
@@ -45,7 +48,7 @@ struct SettingsView: View {
                 Spacer()
                 Button(s.done) {
                     controller.apply(trigger: trigger, language: lang, launchAtLogin: launch,
-                                     showMenuBarIcon: showIcon)
+                                     showMenuBarIcon: showIcon, autoCheckUpdates: autoUpdates)
                     onClose()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -62,6 +65,7 @@ struct SettingsView: View {
             lang = controller.config.language
             launch = controller.launchAtLoginEnabled
             showIcon = controller.config.showMenuBarIcon
+            autoUpdates = controller.autoCheckUpdates
         }
         .onDisappear {
             controller.stopKeyTest()
@@ -134,6 +138,16 @@ struct SettingsView: View {
             if !showIcon {
                 Text(s.showMenuBarIconHint).font(.caption).foregroundColor(.secondary)
             }
+        }
+    }
+
+    private var updatesSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(s.updatesHeader).font(.headline)
+            Toggle(s.checkAutomatically, isOn: $autoUpdates)
+            Button(s.checkNow) { controller.checkForUpdates() }   // сразу, не staged
+                .buttonStyle(.bordered)
+                .controlSize(.small)
         }
     }
 
