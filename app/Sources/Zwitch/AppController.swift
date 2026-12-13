@@ -269,8 +269,11 @@ final class AppController: ObservableObject {
         if tester.start() { keyTester = tester; isTesting = true; lastTestedKey = "" }
     }
 
+    /// Безопасно звать без активного теста: @Published не трогаем, если ничего не менялось.
     func stopKeyTest() {
-        keyTester?.stop(); keyTester = nil; isTesting = false; lastTestedKey = ""
+        keyTester?.stop(); keyTester = nil
+        setIfChanged(\.isTesting, false)
+        setIfChanged(\.lastTestedKey, "")
     }
 
     private func open(_ s: String) { if let u = URL(string: s) { NSWorkspace.shared.open(u) } }
@@ -329,6 +332,8 @@ final class AppController: ObservableObject {
         win.isReleasedWhenClosed = false
         win.center()
         let delegate = WindowCloseDelegate { [weak self] in
+            // Тест клавиш не должен пережить окно: onDisappear у NSHostingController при закрытии ненадёжен.
+            self?.stopKeyTest()
             self?.settingsWindow = nil
             self?.settingsWindowDelegate = nil
             self?.restoreAccessoryPolicyIfNoWindows()
