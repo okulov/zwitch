@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Build and test (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Toolchain
+        run: swift --version
+      - name: Build and test
+        run: cd app && swift build && swift test
+
+  site:
+    name: Russian pages are up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install lxml
+        # scripts/build-ru.py needs lxml; pinned so the generated HTML matches the committed pages.
+        run: python3 -m pip install "lxml==6.0.2"
+      - name: Regenerate site/ru
+        run: python3 scripts/build-ru.py
+      - name: Fail if site/ru is stale
+        run: git diff --exit-code -- site/ru

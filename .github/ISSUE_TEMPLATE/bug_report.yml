@@ -1,0 +1,84 @@
+name: Bug report
+description: Zwitch doesn't switch, switches twice, or does something unexpected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Setup questions (Accessibility, the Globe key) are usually answered by the [install guide](https://getzwitch.app/install).
+        For a security problem, don't open an issue: see [SECURITY.md](https://github.com/okulov/zwitch/blob/main/SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Set the trigger to ...
+        2. Open ...
+        3. Press ...
+    validations:
+      required: false
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      description: Apple menu → About This Mac.
+      placeholder: "e.g. 15.5"
+    validations:
+      required: true
+  - type: input
+    id: zwitch-version
+    attributes:
+      label: Zwitch version
+      description: Shown next to the title in Zwitch Settings.
+      placeholder: "e.g. 0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: trigger
+    attributes:
+      label: Trigger key
+      options:
+        - Fn / Globe
+        - Caps Lock
+        - Right Command
+    validations:
+      required: true
+  - type: input
+    id: keyboard
+    attributes:
+      label: Keyboard
+      description: Built-in, Apple Magic Keyboard, or the make and model of a third-party keyboard, and how it is connected.
+      placeholder: "e.g. built-in MacBook keyboard / Keychron K2 over Bluetooth"
+    validations:
+      required: true
+  - type: input
+    id: layouts
+    attributes:
+      label: Enabled layouts
+      description: The input sources enabled in System Settings → Keyboard, in order.
+      placeholder: "e.g. ABC, Russian – PC"
+    validations:
+      required: true
+  - type: input
+    id: status
+    attributes:
+      label: Status line
+      description: The first line of the Zwitch menu.
+      placeholder: "e.g. Active"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Optional. Output of: log show --last 10m --predicate 'process == \"Zwitch\"'"
+      render: shell
+    validations:
+      required: false
