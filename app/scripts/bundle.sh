@@ -12,7 +12,15 @@ EXEC="Zwitch"                 # имя SwiftPM executable-таргета (про
 OUT="build/${APP_NAME}.app"
 
 # Единый источник версии — файл VERSION в корне репо. Не хардкодить версию здесь и на сайте.
-VERSION="$(tr -d ' \n' < ../VERSION 2>/dev/null || echo 0.0.0)"
+# VERSION_OVERRIDE нужен для живого теста обновления (собрать «старую» версию без правки VERSION).
+VERSION="${VERSION_OVERRIDE:-$(tr -d ' \n' < ../VERSION 2>/dev/null || echo 0.0.0)}"
+
+# Sparkle: адрес ленты (переопределяется для локального теста) и публичный EdDSA-ключ
+# (публичный, лежит в репо; приватный живёт только в keychain владельца).
+SU_FEED_URL="${SU_FEED_URL:-https://getzwitch.app/appcast.xml}"
+SU_KEY_FILE="Resources/SUPublicEDKey"
+SU_PUBLIC_KEY="$(tr -d ' \r\n' < "$SU_KEY_FILE" 2>/dev/null || true)"
+[ -n "$SU_PUBLIC_KEY" ] || { echo "✘ нет публичного ключа Sparkle: ${SU_KEY_FILE} отсутствует или пуст (generate_keys из поставки Sparkle)"; exit 1; }
 
 echo "▸ swift build -c release"
 swift build -c release
@@ -22,8 +30,26 @@ BIN="$(swift build -c release --show-bin-path)/${EXEC}"
 
 echo "▸ собираю ${OUT}"
 rm -rf "$OUT"
-mkdir -p "${OUT}/Contents/MacOS" "${OUT}/Contents/Resources"
+mkdir -p "${OUT}/Contents/MacOS" "${OUT}/Contents/Resources" "${OUT}/Contents/Frameworks"
 cp "$BIN" "${OUT}/Contents/MacOS/${APP_NAME}"
+
+# Sparkle.framework: из bin-path сборки, иначе из артефакта SPM.
+BIN_DIR="$(swift build -c release --show-bin-path)"
+SPARKLE_SRC="${BIN_DIR}/Sparkle.framework"
+if [ ! -d "$SPARKLE_SRC" ]; then
+  SPARKLE_SRC="$(ls -d .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-*/Sparkle.framework 2>/dev/null | head -1)"
+fi
+[ -d "${SPARKLE_SRC:-}" ] || { echo "✘ Sparkle.framework не найден"; exit 1; }
+ditto "$SPARKLE_SRC" "${OUT}/Contents/Frameworks/Sparkle.framework"
+# XPC-сервисы нужны только песочнице (sparkle-project.org/documentation/sandboxing);
+# Zwitch не в песочнице (системный перехват клавиш), поэтому выкидываем.
+rm -rf "${OUT}/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" \
+       "${OUT}/Contents/Frameworks/Sparkle.framework/XPCServices"
+
+# Бинарь ищет фреймворк через @rpath: добавить rpath, если SwiftPM его не прописал.
+if ! otool -l "${OUT}/Contents/MacOS/${APP_NAME}" | grep -q "@executable_path/../Frameworks"; then
+  install_name_tool -add_rpath "@executable_path/../Frameworks" "${OUT}/Contents/MacOS/${APP_NAME}"
+fi
 
 # иконка приложения
 if [ -f Resources/Zwitch.icns ]; then
@@ -46,6 +72,12 @@ cat > "${OUT}/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key>  <string>14.0</string>
     <key>LSUIElement</key>             <true/>
     <key>NSHumanReadableCopyright</key> <string>Zwitch</string>
+    <key>SUFeedURL</key>               <string>${SU_FEED_URL}</string>
+    <key>SUPublicEDKey</key>           <string>${SU_PUBLIC_KEY}</string>
+    <key>SUEnableAutomaticChecks</key> <true/>
+    <key>SUScheduledCheckInterval</key> <integer>86400</integer>
+    <key>CFBundleLocalizations</key>
+    <array><string>en</string><string>ru</string></array>
 </dict>
 </plist>
 PLIST
@@ -69,7 +101,14 @@ if [ -z "${SIGN_IDENTITY:-}" ]; then
   fi
 fi
 echo "▸ подпись identity='${SIGN_IDENTITY}' ${HARDENED}"
-codesign --force --deep --sign "$SIGN_IDENTITY" $HARDENED "$OUT"
+# Изнутри наружу, без --deep (он перетирает подписи вложенного кода и ломает нотаризацию).
+# Тот же identity для всех слоёв → designated requirement приложения не меняется,
+# TCC-гранты переживают обновление.
+SPK="${OUT}/Contents/Frameworks/Sparkle.framework"
+for part in "${SPK}/Versions/B/Autoupdate" "${SPK}/Versions/B/Updater.app" "$SPK"; do
+  codesign --force --sign "$SIGN_IDENTITY" $HARDENED "$part"
+done
+codesign --force --sign "$SIGN_IDENTITY" $HARDENED "$OUT"
 
 if [ "$SIGN_IDENTITY" = "-" ]; then
   echo "⚠ ad-hoc подпись: TCC-гранты (Accessibility/Input Monitoring) СЛЕТЯТ при следующей"

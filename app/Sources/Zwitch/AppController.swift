@@ -58,9 +58,16 @@ final class AppController: ObservableObject {
     private var onboardingWindowDelegate: WindowCloseDelegate?
     private var settingsWindow: NSWindow?
     private var settingsWindowDelegate: WindowCloseDelegate?
+    /// Sparkle живёт весь процесс (плановые проверки раз в сутки).
+    private var updater: UpdaterService!
 
     init() {
         self.config = store.load()
+        updater = UpdaterService { [weak self] version in
+            guard let self else { return }
+            self.setIfChanged(\.updatePending, version)
+            if version == nil { self.restoreAccessoryPolicyIfNoWindows() }
+        }
         applyLayouts()
         refreshGlobe()
         startEngine()
@@ -118,6 +125,9 @@ final class AppController: ObservableObject {
     private func applyLayouts() {
         setIfChanged(\.layouts, enabledSourceIDs())   // все системные включённые раскладки
     }
+
+    func checkForUpdates() { updater.checkForUpdates() }
+    var autoCheckUpdates: Bool { updater.automaticallyChecks }
 
     /// @Published шлёт objectWillChange на КАЖДОЕ присвоение, даже того же значения, и SwiftUI
     /// пересобирает MenuBarExtra → AppKit перерисовывает снимки иконки меню-бара. Из тика раз
