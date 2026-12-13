@@ -181,8 +181,10 @@ The MIT license lets you fork Zwitch and ship your own builds. If you do:
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately, as described in
-[SECURITY.md](SECURITY.md).
+Issues are welcome: bug reports, keyboard compatibility reports and feature ideas. Pull
+requests from outside the project are not accepted; if you have a fix, describe it in an issue
+or link to it in your fork. Details: [CONTRIBUTING.md](CONTRIBUTING.md). Report security
+issues privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

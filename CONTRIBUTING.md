@@ -1,8 +1,14 @@
 # Contributing to Zwitch
 
-Thanks for helping. Zwitch is small on purpose: one trigger key, one job. Bug fixes, keyboard
-compatibility reports and careful improvements are the most welcome contributions. For a new
-feature, open an issue first so we can agree on the scope before you write code.
+Thanks for helping. Zwitch is small on purpose: one trigger key, one job.
+
+**Contributions go through issues.** Bug reports, keyboard compatibility reports and feature
+ideas are welcome. Pull requests from outside the project are not accepted: on this
+repository only collaborators can open them. If you have a fix, describe it in an issue or
+link to it in your fork, and the maintainer applies it (see [How to help](#how-to-help)).
+
+The development notes below are for anyone who builds Zwitch: to prepare a fix in a fork, to
+maintain a fork, or to understand the code.
 
 ## Development setup
 
@@ -54,8 +60,8 @@ The app is split into three SwiftPM modules (details in [docs/ARCHITECTURE.md](d
 ### What can't be tested automatically
 
 The event tap, TIS, HID remap, permissions and Sparkle only work in a real login session, so
-these need a person at a Mac. Say in your pull request which of them you checked, on which
-macOS version and keyboard:
+these need a person at a Mac. The maintainer checks the ones a change touches by hand before it
+ships. If you propose a fix, say which of them you checked, on which macOS version and keyboard:
 
 - Each trigger you touched: Fn / 🌐, Caps Lock, right ⌘. Tap switches exactly once; hold and
   key combinations (right ⌘ + C, Fn + arrow) don't switch.
@@ -91,10 +97,24 @@ log show --last 10m --predicate 'process == "Zwitch"'
 
 Security issues: please don't open a public issue, see [SECURITY.md](SECURITY.md).
 
-## Pull requests
+## How to help
 
-- Keep a pull request focused on one change. No unrelated reformatting.
-- Explain what changed and why, link the issue, and list the live checks you ran.
+Everything goes through issues:
+
+- **Bugs and keyboard compatibility:** open an issue with the bug report form and the details
+  listed in [Reporting a bug](#reporting-a-bug).
+- **Feature ideas:** open an issue with the feature request form. Start with the problem you
+  want solved; ideas that keep Zwitch to one key and one job have the best chance.
+- **Fixes:** describe the fix in the issue, or push it to a branch in your fork and link the
+  commit from the issue. Say why it's needed and which live checks you ran. The maintainer
+  reviews it and applies the change in this repository.
+
+## Change guidelines
+
+The rules every change in this repository follows. They also apply to a fix you prepare in a
+fork, so it can be applied as is:
+
+- One focused change. No unrelated reformatting.
 - `swift test` passes; new Core logic has tests.
 - If behavior changes, update the docs (README, README.ru, docs/ARCHITECTURE.md) and add a
   line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
@@ -120,9 +140,10 @@ docs: explain the HID remap cleanup
 
 Release builds are signed with a Developer ID, notarized by Apple and published by the
 maintainer. The signing certificate and the Sparkle EdDSA private key that signs the update
-feed are not in this repository, and contributors don't need them: local builds use your own
+feed are not in this repository, and you don't need them: local builds use your own
 "Zwitch Dev" certificate.
 
 ## License
 
-By contributing you agree that your contributions are licensed under the [MIT License](LICENSE).
+By proposing a change, in an issue or from your fork, you agree that it is licensed under the
+[MIT License](LICENSE).

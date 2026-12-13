@@ -4,7 +4,7 @@
 
 Please report vulnerabilities privately through GitHub private vulnerability reporting: open
 the repository's **Security** tab and click **Report a vulnerability**. Don't open a public
-issue, pull request or discussion for a security problem.
+issue or discussion for a security problem.
 
 Include what you found, the affected version, the macOS version, and steps or a proof of
 concept to reproduce it. Please give the maintainer reasonable time to ship a fix before
