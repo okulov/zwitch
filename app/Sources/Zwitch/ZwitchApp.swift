@@ -5,6 +5,7 @@ import ZwitchCore
 /// Zwitch — меню-бар приложение (LSUIElement).
 @main
 struct ZwitchApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var controller = AppController.shared
 
     var body: some Scene {

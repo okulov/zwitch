@@ -27,6 +27,7 @@ final class AppController: ObservableObject {
     private var keyTester: KeyTester?
     private let globe = GlobeKeyManager()
     private let store = ConfigStore()
+    private let remapper = KeyRemapper()   // Caps Lock → F18, живёт только пока движок запущен с триггером Caps Lock
 
     var triggerKind: TriggerKind { config.trigger }
     var strings: Strings { Strings(config.language) }
@@ -159,6 +160,9 @@ final class AppController: ObservableObject {
         do {
             try engine.start()
             isRunning = true
+            if CapsLockRemap.shouldBeActive(trigger: triggerKind, engineRunning: isRunning) {
+                remapper.applyCapsLockRemap()
+            }
         } catch {
             NSLog("Zwitch[app] startEngine failed: \(error)")
             self.engine = nil; self.switchController = nil; isRunning = false
@@ -168,6 +172,9 @@ final class AppController: ObservableObject {
 
     func stopEngine() {
         engine?.stop(); engine = nil; switchController = nil; isRunning = false
+        // Безусловно: startEngine() начинается со stopEngine(), поэтому назначение, оставшееся
+        // после краша, снимается при старте — в том числе когда движок заблокирован.
+        remapper.removeCapsLockRemap()
         recomputeHealth()
     }
 
