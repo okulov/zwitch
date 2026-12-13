@@ -10,7 +10,7 @@ Zwitch is for people who type in more than one language on a Mac and want layout
 - Trigger key options: Fn / 🌐 (Globe), Caps Lock, or right ⌘ (Command) — you choose one.
 - Latency: about 14 ms p95 from key release to active input source, versus about 200 ms for the Caps Lock approach. Measured on a built-in keyboard.
 - Permission required: macOS Accessibility, granted once, so Zwitch can see the trigger key.
-- Privacy: Zwitch does not log or transmit keystrokes — only which trigger key fired and when, never what you type. No network access.
+- Privacy: Zwitch does not log or transmit keystrokes — only which trigger key fired and when, never what you type. Checks getzwitch.app for updates once a day; this can be turned off in Settings.
 - Distribution: direct download (.dmg), notarized by Apple. Not on the Mac App Store, because system-wide key interception is incompatible with the App Store sandbox.
 - App size: about 0.6 MB.
 
