@@ -22,9 +22,12 @@ struct MenuBarIconTests {
         #expect(MenuBarIcon.symbolName(for: .disabled, updatePending: true) == "keyboard.badge.ellipsis")
     }
 
-    @Test("проблема важнее обновления")
+    @Test("проблема и Secure Input важнее обновления: треугольник, а не бейдж")
     func problemBeatsUpdate() {
-        #expect(MenuBarIcon.symbolName(for: .noAccessibility, updatePending: true) == "exclamationmark.triangle.fill")
+        for h in EngineHealth.allCases where h != .active && h != .disabled {
+            #expect(MenuBarIcon.symbolName(for: h, updatePending: true) == "exclamationmark.triangle.fill",
+                    "\(h) с ожидающим обновлением должен показать треугольник")
+        }
         #expect(MenuBarIcon.symbolName(for: .secureInput, updatePending: true) == "exclamationmark.triangle.fill")
     }
 }

@@ -59,9 +59,11 @@ struct PresentationTests {
         }
     }
 
-    @Test("скрытая иконка: найденное обновление показывает")
+    @Test("скрытая иконка: найденное обновление показывает при любом состоянии движка, включая Secure Input")
     func hiddenIconUpdateShows() {
-        #expect(hidden(.active, pending: true))
+        for h in EngineHealth.allCases {
+            #expect(hidden(h, pending: true), "\(h) с ожидающим обновлением должен показать иконку")
+        }
     }
 
     @Test("включённая иконка видна всегда")

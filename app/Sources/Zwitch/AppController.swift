@@ -363,10 +363,10 @@ final class AppController: ObservableObject {
         settingsWindow?.close()   // windowWillClose → делегат сбросит ссылки и policy
     }
 
-    /// .accessory (нет Dock-иконки) только когда закрыты ОБА окна: иначе закрытие одного
-    /// спрятало бы Zwitch из Dock/Cmd+Tab при открытом другом.
+    /// .accessory (нет Dock-иконки) только когда закрыты ОБА окна и Sparkle не показывает своё:
+    /// иначе закрытие одного спрятало бы Zwitch из Dock/Cmd+Tab при открытом другом.
     func restoreAccessoryPolicyIfNoWindows() {
-        guard settingsWindow == nil, onboardingWindow == nil else { return }
+        guard settingsWindow == nil, onboardingWindow == nil, updater?.isShowingUI != true else { return }
         NSApp.setActivationPolicy(.accessory)
     }
 
