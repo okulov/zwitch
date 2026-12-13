@@ -25,7 +25,8 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             }
         }
         /// keyCode конкретной физической клавиши — различаем L/R модификаторы и
-        /// не путаем с другими клавишами на flagsChanged.
+        /// не путаем с другими клавишами на flagsChanged. Только для tap-vs-hold (Fn, правый ⌘);
+        /// Caps Lock идёт через CapsTrigger и эти значения не использует.
         var keyCode: Int64 {
             switch self {
             case .fn: return 63
@@ -43,8 +44,6 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             case .rightCommand: return 0x10                          // NX_DEVICERCMDKEYMASK
             }
         }
-        /// Caps Lock — латч (toggle), а не momentary: tap-vs-hold не применим, каждый тап = свитч.
-        var isLatch: Bool { self == .capsLock }
     }
 
     public enum Suppress: Sendable { case none, tap }
@@ -201,14 +200,23 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             return Unmanaged.passUnretained(event)
         }
 
-        // Caps Lock — латч: каждый flagsChanged по клавише Caps = свитч, и глотаем событие,
-        // чтобы Caps Lock не переключал свой LED/состояние. tap-vs-hold к латчу не применим.
-        if trigger.isLatch {
-            if type == .flagsChanged,
-               event.getIntegerValueField(.keyboardEventKeycode) == trigger.keyCode {
-                delegate?.engineDidFire()   // engineDidFire сам делает hop на main (TIS-safe)
-                return nil   // подавляем, чтобы Caps Lock не залипал
+        // Caps Lock: пока движок работает, KeyRemapper переназначает его на F18, и сюда
+        // приходят чистые keyDown/keyUp. Решение (стрелять/глотать) — в CapsTrigger (Core, под тестами).
+        // tap-vs-hold к этой ветке не применим.
+        if trigger == .capsLock {
+            let kind: KeyEventKind
+            switch type {
+            case .keyDown: kind = .keyDown
+            case .keyUp: kind = .keyUp
+            case .flagsChanged: kind = .flagsChanged
+            default: kind = .other
             }
+            let decision = CapsTrigger.decide(
+                kind: kind,
+                keyCode: event.getIntegerValueField(.keyboardEventKeycode),
+                isAutorepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0)
+            if decision.fire { delegate?.engineDidFire() }   // engineDidFire сам делает hop на main (TIS-safe)
+            if decision.suppress && suppress == .tap { return nil }
             return Unmanaged.passUnretained(event)
         }
 
