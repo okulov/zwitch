@@ -1,5 +1,5 @@
 /// Pure tap-vs-hold logic for the trigger key (Fn / Caps / Right Cmd).
-/// Originally prototyped in a spike harness, unchanged since - covered by tests.
+/// Covered by tests.
 
 public enum TriggerEvent: Equatable, Sendable {
     case triggerDown

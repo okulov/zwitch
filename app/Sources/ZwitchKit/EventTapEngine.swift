@@ -6,7 +6,7 @@ import ZwitchCore
 
 /// Production interception engine on CGEventTap.
 ///
-/// Design (Codex review):
+/// Design:
 ///  - the tap runs on a DEDICATED thread/run loop, not on main;
 ///  - the callback does ONLY classification → state machine transition → suppress decision;
 ///  - fire goes outward asynchronously (delegate.engineDidFire);

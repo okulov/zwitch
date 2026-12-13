@@ -1,5 +1,5 @@
 /// Swappable interception engine. v1 is EventTapEngine (CGEventTap, in the app target).
-/// v2 (if the Fn spike fails) would be DriverEngine (DriverKit), without rewriting the rest.
+/// v2 (if Fn interception via the event tap turns out unreliable) would be DriverEngine (DriverKit), without rewriting the rest.
 ///
 /// The engine only supplies discrete TriggerEvents and passes the fire decision outward;
 /// all tap-vs-hold logic lives in TriggerStateMachine, switching lives in the delegate.

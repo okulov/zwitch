@@ -5,7 +5,7 @@ import Carbon.HIToolbox
 
 /// Checking and REQUESTING TCC permissions.
 ///
-/// IMPORTANT (Codex diagnosis): for CGEventTap the right API is CoreGraphics
+/// IMPORTANT: for CGEventTap the right API is CoreGraphics
 /// CGPreflightListenEventAccess / CGRequestListenEventAccess, NOT IOHIDRequestAccess
 /// (that one is for IOHIDManager/IOHIDDevice). It is CGRequestListenEventAccess that registers
 /// the app in the Input Monitoring list and shows the system prompt.

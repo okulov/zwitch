@@ -4,7 +4,7 @@ import ZwitchCore
 
 /// Layout switching via TISSelectInputSource with verification of the ACTUAL
 /// result (we do not trust status). The target is chosen from the real current source
-/// via LayoutCycler (not from an internal index - per Codex review).
+/// via LayoutCycler (not from an internal index).
 public final class InputSourceSwitcher: @unchecked Sendable {
     public struct Result: Sendable, Equatable {
         public let requested: String?
