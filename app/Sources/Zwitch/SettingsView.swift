@@ -145,7 +145,12 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(s.updatesHeader).font(.headline)
             Toggle(s.checkAutomatically, isOn: $autoUpdates)
-            Button(s.checkNow) { controller.checkForUpdates() }   // сразу, не staged
+            if let pending = controller.updatePending {
+                Text(s.updateReady(pending, installed: appVersion)).font(.caption).foregroundColor(.secondary)
+            }
+            Button(controller.updatePending == nil ? s.checkNow : s.installUpdateEllipsis) {
+                controller.checkForUpdates()   // сразу, не staged; при найденном обновлении выводит окно Sparkle
+            }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
         }

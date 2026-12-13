@@ -67,6 +67,10 @@ public struct Strings: Sendable {
     public func updateAvailable(_ version: String) -> String {
         s("Update available: \(version)…", "Доступно обновление \(version)…")
     }
+    public func updateReady(_ version: String, installed: String) -> String {
+        s("Version \(version) is available (you have \(installed))", "Доступна версия \(version), установлена \(installed)")
+    }
+    public var installUpdateEllipsis: String  { s("Install…", "Установить…") }
 
     // key tester
     public var keyTester: String              { s("Key tester", "Тест клавиш") }
