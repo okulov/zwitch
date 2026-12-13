@@ -164,6 +164,11 @@ def build(cfg):
         set_inner_html(el, el.get("data-ru"))
         del el.attrib["data-ru"]
 
+    # 1b) data-ru-<attr> → <attr> (e.g. data-ru-aria-label), remove the data-ru-* attribute
+    for el in doc.iter():
+        for k in [k for k in el.attrib if k.startswith("data-ru-")]:
+            el.set(k[len("data-ru-"):], el.attrib.pop(k))
+
     # 2) lang
     doc.set("lang", "ru")
 
