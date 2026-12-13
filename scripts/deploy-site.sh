@@ -3,6 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Гард до всего остального: лента подписана, DMG последней версии и Zwitch.dmg на месте.
+# Версионные DMG не в git, деплой без них сломал бы обновление у всех установленных копий.
+python3 scripts/check-appcast.py || { echo "✘ деплой отменён (см. выше)"; exit 1; }
+
 [ -f .env ] || { echo "Нет .env — заполни по .env.example"; exit 1; }
 set -a; . ./.env; set +a
 : "${CLOUDFLARE_ACCOUNT_ID:?заполни CLOUDFLARE_ACCOUNT_ID в .env}"

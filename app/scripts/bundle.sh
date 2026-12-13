@@ -17,7 +17,8 @@ VERSION="${VERSION_OVERRIDE:-$(tr -d ' \n' < ../VERSION 2>/dev/null || echo 0.0.
 
 # Sparkle: адрес ленты (переопределяется для локального теста) и публичный EdDSA-ключ
 # (публичный, лежит в репо; приватный живёт только в keychain владельца).
-SU_FEED_URL="${SU_FEED_URL:-https://getzwitch.app/appcast.xml}"
+SU_FEED_RELEASE="https://getzwitch.app/appcast.xml"
+SU_FEED_URL="${SU_FEED_URL:-$SU_FEED_RELEASE}"
 SU_KEY_FILE="Resources/SUPublicEDKey"
 SU_PUBLIC_KEY="$(tr -d ' \r\n' < "$SU_KEY_FILE" 2>/dev/null || true)"
 [ -n "$SU_PUBLIC_KEY" ] || { echo "✘ нет публичного ключа Sparkle: ${SU_KEY_FILE} отсутствует или пуст (generate_keys из поставки Sparkle)"; exit 1; }
@@ -56,6 +57,29 @@ if [ -f Resources/Zwitch.icns ]; then
   cp Resources/Zwitch.icns "${OUT}/Contents/Resources/Zwitch.icns"
 fi
 
+# Политика обновлений Sparkle (её применяет к СЛЕДУЮЩЕМУ обновлению каждая установленная копия):
+# - SURequireSignedFeed: лента обязана быть подписана EdDSA (sign_update встраивает подпись в
+#   appcast.xml), иначе Sparkle её отвергает. Без ключа подпись ленты не проверяется вообще.
+# - SUVerifyUpdateBeforeExtraction: подпись DMG проверяется ДО монтирования. Sparkle требует
+#   его вместе с SURequireSignedFeed, иначе апдейтер не стартует (SPUUpdater.m).
+# - SUAllowsAutomaticUpdates=false: только мягкие напоминания, окно Sparkle не предлагает
+#   «ставить автоматически» (тихая установка без бейджа).
+#
+# Локальная тестовая лента (http://127.0.0.1 / localhost): с macOS 14 ATS по умолчанию не пускает
+# на IP-адреса, Sparkle не скачает ни ленту, ни DMG. Исключение NSAllowsLocalNetworking ставится
+# ТОЛЬКО для такой ленты; сборка с релизной лентой его не получает никогда.
+ATS_LOCAL=""
+if [ "$SU_FEED_URL" != "$SU_FEED_RELEASE" ]; then
+  echo "⚠ НЕ релизная лента: ${SU_FEED_URL} - такую сборку не раздавать"
+  case "$SU_FEED_URL" in
+    http://127.0.0.1:*|http://127.0.0.1/*|http://localhost:*|http://localhost/*)
+      ATS_LOCAL='<key>NSAppTransportSecurity</key>
+    <dict><key>NSAllowsLocalNetworking</key><true/></dict>'
+      echo "⚠ тестовая сборка: ATS пускает в локальную сеть (NSAllowsLocalNetworking)"
+      ;;
+  esac
+fi
+
 cat > "${OUT}/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -76,11 +100,23 @@ cat > "${OUT}/Contents/Info.plist" <<PLIST
     <key>SUPublicEDKey</key>           <string>${SU_PUBLIC_KEY}</string>
     <key>SUEnableAutomaticChecks</key> <true/>
     <key>SUScheduledCheckInterval</key> <integer>86400</integer>
+    <key>SURequireSignedFeed</key>     <true/>
+    <key>SUVerifyUpdateBeforeExtraction</key> <true/>
+    <key>SUAllowsAutomaticUpdates</key> <false/>
+    ${ATS_LOCAL}
     <key>CFBundleLocalizations</key>
     <array><string>en</string><string>ru</string></array>
 </dict>
 </plist>
 PLIST
+
+# Info.plist собран подстановкой переменных (SU_FEED_URL, ключ) без XML-экранирования:
+# невалидный plist ломает запуск, поэтому проверяем до подписи.
+if ! LINT="$(plutil -lint "${OUT}/Contents/Info.plist" 2>&1)"; then
+  echo "✘ Info.plist невалиден - проверь SU_FEED_URL и SUPublicEDKey на спецсимволы XML (& < >):"
+  echo "  ${LINT}"
+  exit 1
+fi
 
 # Стабильная подпись важна для TCC: ad-hoc даёт designated requirement = cdhash,
 # который меняется на КАЖДОЙ пересборке → права Input Monitoring/Accessibility слетают.
