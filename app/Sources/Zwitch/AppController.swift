@@ -14,7 +14,8 @@ final class AppController: ObservableObject {
     @Published var health: EngineHealth = .disabled
     @Published var isRunning = false
     @Published var globeFree = true
-    @Published var lastSwitch = "—"
+    /// НЕ @Published: ни одна вьюха его не читает, а publish на каждом свитче перерисовывал иконку меню-бара.
+    var lastSwitch = "—"
     @Published var layouts: [String] = []      // системные включённые раскладки
     @Published var config: ZwitchConfig
     @Published var isTesting = false
@@ -103,7 +104,17 @@ final class AppController: ObservableObject {
     func enabledSourceIDs() -> [String] { InputSourceSwitcher.enabledSelectableSourceIDs() }
 
     private func applyLayouts() {
-        layouts = enabledSourceIDs()   // все системные включённые раскладки
+        setIfChanged(\.layouts, enabledSourceIDs())   // все системные включённые раскладки
+    }
+
+    /// @Published шлёт objectWillChange на КАЖДОЕ присвоение, даже того же значения, и SwiftUI
+    /// пересобирает MenuBarExtra → AppKit перерисовывает снимки иконки меню-бара. Из тика раз
+    /// в 3 с это стоило ~0.8% CPU в простое (замер 2026-12-13). Поэтому поля, которые
+    /// обновляются по опросу, присваиваем только при реальном изменении.
+    /// Безопасно для вьюх, читающих права напрямую (hasAccessibility, actions): смена
+    /// Accessibility всегда меняет health (.noAccessibility — первый приоритет в EngineState).
+    private func setIfChanged<T: Equatable>(_ keyPath: ReferenceWritableKeyPath<AppController, T>, _ value: T) {
+        if self[keyPath: keyPath] != value { self[keyPath: keyPath] = value }
     }
 
     // MARK: - health (авторитетная композиция)
@@ -120,9 +131,9 @@ final class AppController: ObservableObject {
                      secureInput: Permissions.isSecureInputActive)
     }
 
-    func recomputeHealth() { health = EngineState.health(engineInputs) }
+    func recomputeHealth() { setIfChanged(\.health, EngineState.health(engineInputs)) }
 
-    func refreshGlobe() { globeFree = globe.isGlobeFree() }
+    func refreshGlobe() { setIfChanged(\.globeFree, globe.isGlobeFree()) }
     func refresh() { applyLayouts(); refreshGlobe(); recomputeHealth() }
 
     // MARK: - lifecycle
