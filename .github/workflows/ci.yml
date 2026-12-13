@@ -41,3 +41,6 @@ jobs:
             git diff -- site/ru
             exit 1
           fi
+      - name: Fail if page.css links are stale
+        # content pages must link /page.css?v=<hash> (Cloudflare caches page.css for 4 hours)
+        run: python3 scripts/stamp-css.py

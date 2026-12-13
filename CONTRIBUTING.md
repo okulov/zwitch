@@ -124,6 +124,8 @@ fork, so it can be applied as is:
   Russian pages with `python3 scripts/build-ru.py` (needs lxml 6.0.2, the CI pin); CI fails if
   `site/ru` is out of date. Never edit `site/ru/index.html` or `site/ru/install.html` by hand, and never edit
   `site/appcast.xml`: it is signed, and any change breaks updates for every installed copy.
+  After editing `site/page.css`, run `python3 scripts/stamp-css.py --write`: it stamps the content pages
+  with `/page.css?v=<hash>` so cached CSS is not served with new HTML; CI fails if the hashes are stale.
 - Write code comments, docs and commit messages in English.
 
 ### Commit messages
