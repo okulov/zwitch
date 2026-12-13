@@ -1,46 +1,49 @@
 # Changelog
 
-Все заметные изменения Zwitch. Версия — единый источник в файле `VERSION`
-(бамп через `scripts/bump-version.sh`). Формат — [Keep a Changelog](https://keepachangelog.com).
+All notable changes to Zwitch. The version has a single source, the `VERSION` file
+(bumped with `scripts/bump-version.sh`). Format: [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
+### Added
+- MIT license, public README (English and Russian), contributing guide, architecture notes,
+  security policy, GitHub issue forms and CI.
+- Site: a GitHub link in the footer of every page.
 
 ## [0.2.0] - 2026-12-13
 ### Added
-- Бинарь приложения universal (arm64 + x86_64): нативно работает на Intel-маках.
-- Автообновление через Sparkle: проверка раз в сутки (отключается в Settings → Updates), мягкое напоминание - плановая проверка не открывает окно, а показывает бейдж на иконке и пункт меню.
-- Settings → Updates показывает найденное обновление (версия новая и установленная) и кнопку «Установить…».
-- Скрытие иконки меню-бара: вернуть её можно повторным запуском Zwitch (открывает настройки); проблема (нет прав, Globe занят, tap не работает) или ожидающее обновление показывают иконку автоматически.
-- Сайт: текст о приватности упоминает ежедневную проверку обновлений на getzwitch.app.
-- Окно онбординга на первом запуске: пошаговая настройка (Accessibility / освобождение
-  Globe / ≥2 раскладок) с live-обновлением статуса.
-- Фоновый поллинг состояния (3с) — статус в меню и движок всегда свежие.
-- Лендинг `getzwitch.app`: SEO (JSON-LD SoftwareApplication + FAQPage, OG/Twitter, sitemap,
-  robots) и GEO (`llms.txt`, AI-краулеры), сравнительная таблица, honest-секция установки.
-- Единый источник версии: файл `VERSION` + `scripts/bump-version.sh`.
-- Репозиторный `CLAUDE.md` (точка входа для агента) + `docs/RELEASE.md` (distribution runbook).
-- Оформленное окно DMG: фон со стрелкой «Zwitch → Applications» + раскладка иконок
-  (`dmgbuild` + `render-dmg-bg.swift`, layout в `.DS_Store` без Finder/AppleScript).
-- Страница `site/install.html` (`/install`): пошаговый гайд установки (EN/RU) с мокапами
-  окна DMG и онбординга. Кнопки Download на главной стартуют загрузку и открывают `/install`
-  с баннером «Download started»; ссылки «Install guide →».
+- The app binary is universal (arm64 + x86_64): runs natively on Intel Macs.
+- Automatic updates through Sparkle: a check once a day (can be turned off in Settings → Updates), with gentle reminders: a scheduled check doesn't open a window but shows a badge on the icon and a menu item.
+- Settings → Updates shows a found update (the new and the installed version) and an "Install…" button.
+- The menu-bar icon can be hidden: launching Zwitch again brings it back (opens Settings); a problem (no permission, Globe key occupied, tap not working) or a pending update shows the icon automatically.
+- Site: the privacy text mentions the daily update check on getzwitch.app.
+- Onboarding window on first launch: step-by-step setup (Accessibility / freeing the
+  Globe key / at least 2 layouts) with live status updates.
+- Background state polling (3 s): the menu status and the engine are always up to date.
+- Landing page `getzwitch.app`: SEO (JSON-LD SoftwareApplication + FAQPage, OG/Twitter, sitemap,
+  robots) and GEO (`llms.txt`, AI crawlers), a comparison table, an honest install section.
+- Single source of the version: the `VERSION` file + `scripts/bump-version.sh`.
+- Styled DMG window: a background with a "Zwitch → Applications" arrow and an icon layout
+  (`dmgbuild` + `render-dmg-bg.swift`, layout in `.DS_Store` without Finder/AppleScript).
+- `site/install.html` page (`/install`): a step-by-step install guide (EN/RU) with mockups
+  of the DMG window and the onboarding. The Download buttons on the home page start the download and open `/install`
+  with a "Download started" banner; "Install guide →" links.
 
 ### Changed
-- Освобождение Globe — только через System Settings (программная запись не применяется live).
-- Флоу установки на сайте под macOS 15+/26 (Privacy & Security → «Open Anyway»).
+- Freeing the Globe key only through System Settings (a programmatic write doesn't apply live).
+- Install flow on the site for macOS 15+/26 (Privacy & Security → "Open Anyway").
 
 ### Fixed
-- Caps Lock-триггер переключал непредсказуемо (на зажатии, иногда дважды или не переключал) из-за конфликта с системным «Caps Lock → ABC» и неверной модели событий. Теперь Caps Lock переназначается на F18, пока Zwitch работает, и переключение происходит ровно один раз на нажатие.
-- Невидимая иконка меню-бара (невалидный SF Symbol) + регресс-тест символов.
-- Утечка ссылки на онбординг-окно при закрытии крестиком.
-- Stale-чтение `AppleFnUsageType` (добавлен `CFPreferencesAppSynchronize`).
-- CPU в простое ~0.8% → ~0.02%: фоновый поллинг переприсваивал `@Published` теми же
-  значениями, и SwiftUI каждые 3 с перерисовывал иконку меню-бара. Теперь присваиваем
-  только при изменении; `lastSwitch` больше не `@Published` (перерисовка на каждом свитче).
+- The Caps Lock trigger switched unpredictably (on hold, sometimes twice or not at all) because of a conflict with the system "Caps Lock → ABC" option and a wrong event model. Caps Lock is now remapped to F18 while Zwitch runs, and the layout switches exactly once per press.
+- Invisible menu-bar icon (invalid SF Symbol) + a regression test for the symbols.
+- Leaked reference to the onboarding window when it was closed with the close button.
+- Stale reads of `AppleFnUsageType` (added `CFPreferencesAppSynchronize`).
+- Idle CPU ~0.8% → ~0.02%: background polling reassigned `@Published` properties with the same
+  values, and SwiftUI redrew the menu-bar icon every 3 s. Values are now assigned only when they
+  change; `lastSwitch` is no longer `@Published` (it caused a redraw on every switch).
 
-## [0.1.0] — 2026-06-26
+## [0.1.0] - 2026-06-26
 ### Added
-- Первая сборка: мгновенное переключение раскладки по триггеру (Fn / 🌐, Caps Lock,
-  правый ⌘) через `TISSelectInputSource`, меню-бар UI, Settings, key-tester.
-- Спайк `fnspike`: подтверждён lean-to-go на built-in клаве при Globe=Do Nothing
-  (latency p95≈12–17 мс, 0 double-fire).
+- First build: instant layout switching on a trigger key (Fn / 🌐, Caps Lock,
+  right ⌘) through `TISSelectInputSource`, menu-bar UI, Settings, key tester.
+- Feasibility prototype: confirmed the approach on the built-in keyboard with Globe set to
+  Do Nothing (latency p95 about 12–17 ms, no double switching).

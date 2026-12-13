@@ -8,5 +8,8 @@ DerivedData/
 # secrets
 .env
 
-# test build (не коммитим бинарь)
+# DMG builds (not committed)
 site/*.dmg
+
+# IDE
+.idea/

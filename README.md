@@ -1,43 +1,177 @@
 # Zwitch
 
-> **Агент, начни с [`CLAUDE.md`](CLAUDE.md)** — там точка входа: архитектура, команды,
-> «выстраданные факты», статус. Этот README — короткий обзор для человека.
+[Русская версия](README.ru.md)
 
-**Zwitch** — macOS-приложение в меню-баре для мгновенного переключения раскладки
-клавиатуры по выделенной клавише-триггеру (Fn / 🌐, Caps Lock или правый ⌘). Меняет
-активный input source напрямую через `TISSelectInputSource` за ~14 мс — без системной
-анимации и без дебаунса Caps Lock.
+Switch your Mac's keyboard layout with one key: Fn / 🌐, Caps Lock or right ⌘.
 
-Bundle id `com.okulov.zwitch`. Сайт: **getzwitch.app**. Дистрибуция: direct-download
-(.dmg) + нотаризация, **не** App Store (системный перехват несовместим с песочницей).
+![Zwitch: instant layout switching for Mac](site/og.jpg)
 
-**Честно:** это не «замена Karabiner без оговорок», а instant language switcher. Для
-триггера Fn требует, чтобы системный Globe был свободен (`AppleFnUsageType = Do Nothing`).
+Zwitch is a free menu-bar app for macOS. Tap the trigger key and Zwitch selects the next
+keyboard layout itself, through the macOS Text Input Source API: no input-source switch
+animation and no Caps Lock hold delay.
 
-## Структура
+## Features
 
-- [`CLAUDE.md`](CLAUDE.md) — точка входа для агента (как собрать/подписать/задеплоить, карта модулей, факты)
-- [`docs/plans/2026-06-25-langswitch-design.md`](docs/plans/2026-06-25-langswitch-design.md) — дизайн-документ
-- [`docs/RELEASE.md`](docs/RELEASE.md) — distribution runbook (Developer ID, нотаризация)
-- `spike/` — Шаг 0: харнес `fnspike` + `RUNBOOK.md` / `RESULTS.md` (гейт-метрики)
-- `app/` — приложение: `ZwitchCore` (чистая логика, 38 тестов) + `ZwitchKit`
-  (CGEventTap / TIS / CFPreferences) + `Zwitch` (меню-бар UI, Settings, онбординг)
-- `site/` — лендинг `getzwitch.app`: `index.html`, `install.html` (гайд установки),
-  `llms.txt`, `robots.txt`, `sitemap.xml`
-- `VERSION` / `CHANGELOG.md` — единый источник версии (бамп: `scripts/bump-version.sh`)
+- **One trigger key, your choice:** Fn / 🌐 (Globe), Caps Lock or right ⌘. Fn is the default;
+  change it in Settings.
+- **Direct switching.** Zwitch selects the input source itself instead of going through the
+  Globe key or the input menu. Measured on a built-in keyboard, a switch takes about 14 ms
+  (p95, from key release until the new input source is active).
+- **Uses the layouts you already have.** Zwitch cycles through the keyboard layouts enabled in
+  macOS, in their order, and follows changes you make in System Settings. Input methods such
+  as Chinese or Japanese IMEs are not part of the cycle.
+- **Tap, not hold** (Fn and right ⌘). A short tap switches. Holding the key for more than
+  300 ms, or pressing another key while holding it (right ⌘ + C, Fn + an arrow), does not
+  switch, so the key still works as a modifier.
+- **Caps Lock switches on press, once per press.** While Zwitch runs with this trigger, Caps
+  Lock no longer types capitals (use Shift). When Zwitch is disabled or quit, Caps Lock works
+  as before.
+- **Steps aside when it can't work.** Without Accessibility access, with fewer than two
+  layouts, or with the Fn trigger while the Globe key still has a system action, Zwitch
+  intercepts nothing and native switching works as usual.
+- **Status in the menu bar** and a setup window that shows what is missing and opens the right
+  System Settings pane.
+- **Key tester** in Settings: shows whether macOS sees a key at all (useful for the Fn key on
+  external keyboards).
+- Launch at login, a menu-bar icon you can hide, English or Russian interface, update checks
+  you can turn off.
 
-## Статус
+## Download
 
-- Спайк: **lean-to-go** на built-in клаве при Globe=Do Nothing. Приложение + UI
-  валидированы вживую (`ABC ⇄ RussianWin`).
-- Сайт живой, DMG раздаётся (пока **ad-hoc**, не нотаризован — ждём верификацию Apple).
-- Финальный go блокируют незакрытые пункты в `spike/RESULTS.md` (объём 1000+, матрица
-  железа, Secure Input, sleep/wake) — требуют живого человека у Mac.
+- [getzwitch.app](https://getzwitch.app) or [GitHub Releases](https://github.com/okulov/zwitch/releases).
+- Notarized by Apple.
+- macOS 14 (Sonoma) or later. Universal app: Apple Silicon (arm64) and Intel (x86_64).
+- Free. Not on the Mac App Store: intercepting a key system-wide is not possible inside the
+  App Store sandbox.
 
-## Быстрый старт (разработка)
+Step-by-step install guide: [getzwitch.app/install](https://getzwitch.app/install).
+
+## First launch and permissions
+
+1. Open the DMG, drag Zwitch to Applications and open it from there. On the one-time
+   "downloaded from the Internet" prompt, click **Open**.
+2. A setup window lists what is still needed and updates as you go:
+   - **Accessibility** (System Settings → Privacy & Security → Accessibility). Zwitch needs it
+     to see the trigger key. If Zwitch isn't in the list, click **+** and add it.
+   - **The Globe key, for the Fn trigger** (the default). In System Settings → Keyboard, set
+     **Press 🌐 key to** → **Do Nothing**. Zwitch can't change this setting for you: it only
+     reads it and opens the Keyboard pane. Until it is set, Zwitch leaves Fn alone, so the
+     key never switches twice.
+   - **At least two keyboard layouts** enabled in macOS.
+3. To use Caps Lock or right ⌘ instead, click the menu-bar icon → **Settings…** →
+   **Trigger key**. Neither needs any macOS setting changed.
+
+macOS may also list Zwitch under Privacy & Security → Input Monitoring, because creating a
+keyboard event tap registers the app there. If Accessibility is granted but the menu keeps
+showing "Tap disabled by system", check that Zwitch is turned on in that list too.
+
+## How it works
+
+- **Event tap.** A `CGEventTap` on its own thread watches key-down, key-up and modifier
+  events. For Fn and right ⌘ a small state machine tells a tap from a hold; when it sees a
+  tap, the release event is swallowed and a switch is requested.
+- **Switching.** On the main thread, Zwitch picks the enabled keyboard layout after the
+  current one, selects it with `TISSelectInputSource` and reads back which source is
+  actually active.
+- **Caps Lock.** Its key events report changes of the lock state, not presses: they can
+  arrive on press, on release or not at all, and the macOS option to switch to ABC with Caps
+  Lock fires alongside. So while Zwitch runs with the Caps Lock trigger, it remaps Caps Lock
+  to F18 at the HID level (the `UserKeyMapping` property that `hidutil` also sets; no root
+  needed) and switches on the F18 key-down. Zwitch removes the remap when you disable it,
+  pick another trigger or quit, when it is terminated normally (logout, `kill`), and, within
+  a few seconds, while Secure Input is on, so Caps Lock is never dead in a password field.
+  It removes only the mapping it added and leaves other key mappings alone. A crash or a
+  force-kill (`kill -9`) leaves the remap in place until Zwitch starts again, which removes
+  it, or until the Mac restarts.
+- **Globe key.** Zwitch reads the "Press 🌐 key to" setting but never writes it: a value
+  written by an app is not applied until you log out and back in, and in the meantime both
+  macOS and Zwitch would switch on Fn.
+- **Secure Input.** While a password field (or another app) has Secure Input on, macOS
+  doesn't deliver keystrokes to event taps, so Zwitch can't switch. The menu shows "Secure
+  Input active" until it ends.
+- **Updates** come through [Sparkle](https://sparkle-project.org) from a feed signed with an
+  EdDSA key. The app rejects an unsigned or modified feed and checks the update's signature
+  before unpacking it. A scheduled check never opens a window: a found update shows up as a
+  badge on the menu-bar icon and an item in the menu.
+
+More detail for contributors: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Privacy
+
+- No analytics, no telemetry, no crash reporting, no account.
+- Zwitch doesn't record or send what you type. The event tap looks at key events only to
+  recognize the trigger key and whether another key was pressed with it; nothing is stored
+  or transmitted.
+- The only network traffic is the Sparkle update check: one request a day to
+  `https://getzwitch.app/appcast.xml`, the same request when you click **Check for Updates…**
+  or **Check Now**, and the download of an update you choose to install. Turn the daily check off in
+  **Settings → Updates** ("Check for updates automatically"). Sparkle's optional system
+  profile reporting is not enabled.
+- Settings are stored locally, in the app's preferences.
+
+## Build from source
+
+Requirements: macOS 14 or later, Xcode 16 or later (Swift 6 toolchain). Swift Package Manager
+fetches [Sparkle](https://github.com/sparkle-project/Sparkle) on the first build.
 
 ```bash
-cd app && swift build && swift test     # 38 тестов
-cd app && ./scripts/run-local.sh        # собрать + поставить в /Applications + запустить
-./scripts/deploy-site.sh                # деплой сайта (нужен .env)
+git clone https://github.com/okulov/zwitch.git
+cd zwitch/app
+swift build && swift test     # build and run the unit tests
+./scripts/run-local.sh        # build for this Mac's architecture, sign, install to /Applications, launch
+./scripts/bundle.sh           # build app/build/Zwitch.app, universal (arm64 + x86_64) by default
 ```
+
+- Test the event tap with the bundled app, not `swift run`: macOS ties the Accessibility
+  permission to the bundle id and the code signature.
+- `run-local.sh` quits a running Zwitch and replaces `/Applications/Zwitch.app`. Local builds
+  use the same bundle id as the release app, so they share its settings and its Accessibility
+  entry.
+- `ARCHS="arm64" ./scripts/bundle.sh` builds a single architecture.
+
+### Keep the Accessibility permission between rebuilds
+
+macOS remembers the Accessibility grant by the app's code signature. An ad-hoc signature is
+derived from the binary's hash, which changes on every build, so each rebuild looks like a new
+app and the grant stops applying. Fix this once with a stable self-signed certificate named
+**Zwitch Dev**, which `bundle.sh` (and therefore `run-local.sh`) picks up automatically:
+
+1. Open **Keychain Access** and choose **Keychain Access → Certificate Assistant → Create a
+   Certificate…** in the menu bar.
+2. Name: `Zwitch Dev` (exactly). Identity Type: **Self Signed Root**. Certificate Type:
+   **Code Signing**. Click **Create**; keep it in the login keychain.
+3. Check: `security find-identity -p codesigning | grep "Zwitch Dev"`. The certificate is
+   not trusted, so it doesn't show up with `-v`; that's fine for signing local builds.
+4. Run `./scripts/run-local.sh` and grant Accessibility once more (remove the old Zwitch
+   entry first if there is one). After that, rebuilds keep the grant.
+
+`bundle.sh` picks the signing identity in this order: `SIGN_IDENTITY` if set, a
+"Developer ID Application" certificate if your keychain has one, "Zwitch Dev", then ad-hoc.
+To force the dev certificate: `SIGN_IDENTITY="Zwitch Dev" ./scripts/bundle.sh`.
+
+## Forks and redistribution
+
+The MIT license lets you fork Zwitch and ship your own builds. If you do:
+
+- **Please use a different name and icon** for redistributed builds, so users can tell them
+  from the official app. The name is `APP_NAME` in `app/scripts/bundle.sh` plus the strings in
+  `app/Sources/ZwitchCore/Strings.swift`; the icon is `app/Resources/Zwitch.icns`; the DMG
+  background (`app/Resources/dmg-bg.png`, drawn by `app/scripts/render-dmg-bg.swift`) shows
+  the getzwitch.app address.
+- **Change the bundle id:** `BUNDLE_ID` in `app/scripts/bundle.sh`. Otherwise your build shares
+  settings and the Accessibility entry with the official app.
+- **Use your own update feed and key:** `SU_FEED_RELEASE` (written to `SUFeedURL`) in
+  `app/scripts/bundle.sh`, and replace `app/Resources/SUPublicEDKey` with the public key from
+  your own Sparkle key pair (`generate_keys`, in `app/.build/artifacts/sparkle/Sparkle/bin/`
+  after a build). With the defaults left in place, your build checks the official feed, and
+  installing an update from it replaces your build with the official release.
+- The release scripts in `scripts/` and the website in `site/` are specific to getzwitch.app.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately, as described in
+[SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Vladimir Okulov.
