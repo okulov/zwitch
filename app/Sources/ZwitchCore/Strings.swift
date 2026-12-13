@@ -54,8 +54,19 @@ public struct Strings: Sendable {
     public var done: String                   { s("Done", "Готово") }
     public var language: String               { s("Language", "Язык") }
     public var launchAtLogin: String          { s("Launch at login", "Запускать при входе") }
+    public var showMenuBarIcon: String        { s("Show icon in menu bar", "Показывать иконку в меню-баре") }
+    public var showMenuBarIconHint: String    { s("To bring it back, open Zwitch again.", "Чтобы вернуть иконку, снова откройте Zwitch.") }
     public var status: String                 { s("Status", "Статус") }
     public var permissions: String            { s("Permissions", "Доступы") }
+
+    // обновления
+    public var updatesHeader: String          { s("Updates", "Обновления") }
+    public var checkAutomatically: String     { s("Check for updates automatically", "Проверять обновления автоматически") }
+    public var checkNow: String               { s("Check Now", "Проверить сейчас") }
+    public var checkForUpdatesEllipsis: String { s("Check for Updates…", "Проверить обновления…") }
+    public func updateAvailable(_ version: String) -> String {
+        s("Update available: \(version)…", "Доступно обновление \(version)…")
+    }
 
     // key tester
     public var keyTester: String              { s("Key tester", "Тест клавиш") }

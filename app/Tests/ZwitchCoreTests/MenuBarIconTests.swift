@@ -8,9 +8,23 @@ struct MenuBarIconTests {
     @Test("каждый health-кейс мапится на существующий SF Symbol")
     func everyHealthMapsToValidSymbol() {
         for health in EngineHealth.allCases {
-            let name = MenuBarIcon.symbolName(for: health)
-            let img = NSImage(systemSymbolName: name, accessibilityDescription: nil)
-            #expect(img != nil, "SF Symbol '\(name)' для \(health) не существует — иконка будет невидимой")
+            for pending in [false, true] {
+                let name = MenuBarIcon.symbolName(for: health, updatePending: pending)
+                let img = NSImage(systemSymbolName: name, accessibilityDescription: nil)
+                #expect(img != nil, "SF Symbol '\(name)' для \(health), updatePending=\(pending) не существует — иконка будет невидимой")
+            }
         }
+    }
+
+    @Test("обновление без проблемы → клавиатура с бейджем")
+    func updateBadge() {
+        #expect(MenuBarIcon.symbolName(for: .active, updatePending: true) == "keyboard.badge.ellipsis")
+        #expect(MenuBarIcon.symbolName(for: .disabled, updatePending: true) == "keyboard.badge.ellipsis")
+    }
+
+    @Test("проблема важнее обновления")
+    func problemBeatsUpdate() {
+        #expect(MenuBarIcon.symbolName(for: .noAccessibility, updatePending: true) == "exclamationmark.triangle.fill")
+        #expect(MenuBarIcon.symbolName(for: .secureInput, updatePending: true) == "exclamationmark.triangle.fill")
     }
 }

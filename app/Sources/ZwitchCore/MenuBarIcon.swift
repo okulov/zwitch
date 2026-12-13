@@ -3,12 +3,14 @@
 /// иконку меню-бара невидимой («ничего не происходит»), поэтому каждое имя
 /// обязано существовать в системном каталоге SF Symbols.
 public enum MenuBarIcon {
-    public static func symbolName(for health: EngineHealth) -> String {
+    /// `updatePending` — найдено обновление: на спокойных состояниях (.active/.disabled)
+    /// показываем клавиатуру с бейджем; проблема (в т.ч. secureInput) важнее обновления.
+    public static func symbolName(for health: EngineHealth, updatePending: Bool = false) -> String {
         switch health {
         case .active:
-            return "keyboard.fill"
+            return updatePending ? "keyboard.badge.ellipsis" : "keyboard.fill"
         case .disabled:
-            return "keyboard"                        // нейтрально: выключено пользователем
+            return updatePending ? "keyboard.badge.ellipsis" : "keyboard"   // нейтрально: выключено пользователем
         default:
             return "exclamationmark.triangle.fill"   // валидный символ-предупреждение
         }

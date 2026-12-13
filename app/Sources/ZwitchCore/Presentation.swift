@@ -18,6 +18,15 @@ public enum Presentation {
         }
     }
 
+    /// Видна ли иконка меню-бара. Скрытая иконка всё равно появляется при проблеме
+    /// (чтобы пользователь увидел, что движок сломан) и при найденном обновлении.
+    /// Secure Input — не проблема (транзиентно), иконку не показывает.
+    public static func isMenuBarIconVisible(showIcon: Bool,
+                                            health: EngineHealth,
+                                            updatePending: Bool) -> Bool {
+        showIcon || isProblem(health) || updatePending
+    }
+
     public static func actions(health: EngineHealth,
                                hasInputMonitoring: Bool,
                                hasAccessibility: Bool) -> UIActions {
