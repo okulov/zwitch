@@ -12,7 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for sig in [SIGTERM, SIGINT, SIGHUP] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
-            source.setEventHandler { NSApplication.shared.terminate(nil) }
+            source.setEventHandler { MainActor.assumeIsolated { NSApplication.shared.terminate(nil) } }
             source.resume()
             signalSources.append(source)
         }

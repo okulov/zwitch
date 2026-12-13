@@ -14,11 +14,11 @@ public struct KeyMappingPair: Codable, Equatable, Sendable {
 
 /// Запись о том, что нашу пару поставили мы (хранится между запусками).
 public struct RemapOwnership: Codable, Equatable, Sendable {
-    public var bootTime: Int64              // UserKeyMapping не переживает перезагрузку → владение только в пределах загрузки
+    public var bootSession: String          // UUID загрузки (kern.bootsessionuuid): UserKeyMapping не переживает перезагрузку → владение только в пределах загрузки
     public var replaced: KeyMappingPair?    // чужая пара с тем же Src, которую мы заменили; вернуть при снятии
 
-    public init(bootTime: Int64, replaced: KeyMappingPair?) {
-        self.bootTime = bootTime
+    public init(bootSession: String, replaced: KeyMappingPair?) {
+        self.bootSession = bootSession
         self.replaced = replaced
     }
 }
@@ -43,17 +43,17 @@ public enum CapsLockRemap {
     }
 
     /// Что записать при включении. `nil` — писать нечего: такая же пара уже стоит (чужая, не наша).
-    public static func planApply(existing: [KeyMappingPair], bootTime: Int64)
+    public static func planApply(existing: [KeyMappingPair], bootSession: String)
         -> (mappings: [KeyMappingPair], ownership: RemapOwnership)? {
         guard !existing.contains(pair) else { return nil }
         let replaced = existing.first { $0.src == capsLockUsage }
-        return (adding(to: existing), RemapOwnership(bootTime: bootTime, replaced: replaced))
+        return (adding(to: existing), RemapOwnership(bootSession: bootSession, replaced: replaced))
     }
 
     /// Что записать при снятии. `nil` — не писать: владения нет, оно от другой загрузки или нашей пары уже нет.
-    public static func planRemove(existing: [KeyMappingPair], ownership: RemapOwnership?, bootTime: Int64)
+    public static func planRemove(existing: [KeyMappingPair], ownership: RemapOwnership?, bootSession: String)
         -> [KeyMappingPair]? {
-        guard let ownership, ownership.bootTime == bootTime, existing.contains(pair) else { return nil }
+        guard let ownership, ownership.bootSession == bootSession, existing.contains(pair) else { return nil }
         var result = removing(from: existing)
         if let replaced = ownership.replaced, !result.contains(where: { $0.src == replaced.src }) {
             result.append(replaced)

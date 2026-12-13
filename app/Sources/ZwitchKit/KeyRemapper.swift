@@ -17,6 +17,8 @@ public final class KeyRemapper: @unchecked Sendable {
     private static let dstKey = "HIDKeyboardModifierMappingDst"
 
     private let client: IOHIDEventSystemClient
+    /// Серия неудач apply: лог один раз, пока не будет успеха (тик зовёт apply каждые 3 с).
+    private var applyFailing = false
 
     public init() {
         client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
@@ -39,19 +41,34 @@ public final class KeyRemapper: @unchecked Sendable {
     /// Включает Caps Lock → F18, сохраняя чужие пары; запоминает, что пара наша.
     @discardableResult
     public func applyCapsLockRemap() -> Bool {
+        let ok = applyOnce()
+        if ok { applyFailing = false }
+        return ok
+    }
+
+    private func logApplyFailure(_ message: String) {
+        guard !applyFailing else { return }
+        applyFailing = true
+        NSLog("%@", message)
+    }
+
+    private func applyOnce() -> Bool {
         guard let existing = currentMappings() else {
-            NSLog("Zwitch[remap] apply skipped: UserKeyMapping unreadable")
+            logApplyFailure("Zwitch[remap] apply skipped: UserKeyMapping unreadable")
             return false
         }
-        let boot = Self.bootTime()
-        if let o = loadOwnership(), o.bootTime == boot, existing.contains(CapsLockRemap.pair) { return true }
+        guard let boot = Self.bootSession() else {
+            logApplyFailure("Zwitch[remap] apply skipped: boot session unreadable")
+            return false
+        }
+        if let o = loadOwnership(), o.bootSession == boot, existing.contains(CapsLockRemap.pair) { return true }
         // Чужая идентичная пара уже делает нужное — владение не записываем, снимать её не будем.
-        guard let plan = CapsLockRemap.planApply(existing: existing, bootTime: boot) else { return true }
+        guard let plan = CapsLockRemap.planApply(existing: existing, bootSession: boot) else { return true }
         // Владение — ДО записи: крэш между ними оставит запись без пары, это безвредно.
         saveOwnership(plan.ownership)
         guard write(plan.mappings) else {
             saveOwnership(nil)
-            NSLog("Zwitch[remap] apply failed")
+            logApplyFailure("Zwitch[remap] apply failed")
             return false
         }
         clearCapsLockState()
@@ -65,8 +82,12 @@ public final class KeyRemapper: @unchecked Sendable {
             NSLog("Zwitch[remap] remove skipped: UserKeyMapping unreadable")
             return false
         }
+        guard let boot = Self.bootSession() else {
+            NSLog("Zwitch[remap] remove skipped: boot session unreadable")
+            return false
+        }
         guard let mappings = CapsLockRemap.planRemove(existing: existing, ownership: loadOwnership(),
-                                                      bootTime: Self.bootTime()) else {
+                                                      bootSession: boot) else {
             saveOwnership(nil)
             return true
         }
@@ -80,7 +101,7 @@ public final class KeyRemapper: @unchecked Sendable {
 
     // MARK: - владение
 
-    private static let ownershipKey = "CapsLockRemap.ownership.v1"
+    private static let ownershipKey = "CapsLockRemap.ownership.v2"
 
     private func loadOwnership() -> RemapOwnership? {
         guard let data = UserDefaults.standard.data(forKey: Self.ownershipKey) else { return nil }
@@ -95,12 +116,14 @@ public final class KeyRemapper: @unchecked Sendable {
         }
     }
 
-    /// Время загрузки системы (`kern.boottime`, секунды).
-    private static func bootTime() -> Int64 {
-        var tv = timeval()
-        var size = MemoryLayout<timeval>.stride
-        guard sysctlbyname("kern.boottime", &tv, &size, nil, 0) == 0 else { return 0 }
-        return Int64(tv.tv_sec)
+    /// Идентификатор текущей загрузки (`kern.bootsessionuuid`). В отличие от `kern.boottime`
+    /// не сдвигается при подводке часов. Не прочитали → `nil` (fail closed).
+    private static func bootSession() -> String? {
+        var size = 0
+        guard sysctlbyname("kern.bootsessionuuid", nil, &size, nil, 0) == 0, size > 1 else { return nil }
+        var buffer = [CChar](repeating: 0, count: size)
+        guard sysctlbyname("kern.bootsessionuuid", &buffer, &size, nil, 0) == 0 else { return nil }
+        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
     }
 
     /// Сбрасывает замок Caps Lock: пока клавиша шлёт F18, выключить его нечем,
