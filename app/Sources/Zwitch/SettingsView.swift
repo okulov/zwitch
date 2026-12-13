@@ -4,12 +4,13 @@ import ZwitchCore
 
 struct SettingsView: View {
     @ObservedObject var controller: AppController
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
 
     // staged: применяются по «Готово», откатываются «Отменой»
     @State private var trigger: TriggerKind = .fn
     @State private var lang: AppLanguage = .en
     @State private var launch: Bool = false
+    @State private var showIcon: Bool = true
 
     private var s: Strings { controller.strings }
     private var appVersion: String {
@@ -40,11 +41,12 @@ struct SettingsView: View {
             Divider()
             // футер с кнопками — всегда виден
             HStack {
-                Button(s.cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(s.cancel) { onClose() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(s.done) {
-                    controller.apply(trigger: trigger, language: lang, launchAtLogin: launch)
-                    dismiss()
+                    controller.apply(trigger: trigger, language: lang, launchAtLogin: launch,
+                                     showMenuBarIcon: showIcon)
+                    onClose()
                 }
                 .keyboardShortcut(.defaultAction)
             }
@@ -55,16 +57,14 @@ struct SettingsView: View {
         .fixedSize(horizontal: false, vertical: true)
         .focusEffectDisabled()                 // убрать focus ring
         .onAppear {
-            NSApp.setActivationPolicy(.regular)  // показать в Dock/Cmd+Tab пока открыто
-            NSApp.activate(ignoringOtherApps: true)
             controller.reconcile()
             trigger = controller.config.trigger
             lang = controller.config.language
             launch = controller.launchAtLoginEnabled
+            showIcon = controller.config.showMenuBarIcon
         }
         .onDisappear {
             controller.stopKeyTest()
-            NSApp.setActivationPolicy(.accessory)
         }
     }
 
@@ -130,6 +130,10 @@ struct SettingsView: View {
                 .frame(width: 160)
             }
             Toggle(s.launchAtLogin, isOn: $launch)
+            Toggle(s.showMenuBarIcon, isOn: $showIcon)
+            if !showIcon {
+                Text(s.showMenuBarIconHint).font(.caption).foregroundColor(.secondary)
+            }
         }
     }
 

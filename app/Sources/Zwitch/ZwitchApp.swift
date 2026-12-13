@@ -9,20 +9,22 @@ struct ZwitchApp: App {
     @StateObject private var controller = AppController.shared
 
     var body: some Scene {
-        MenuBarExtra("Zwitch", systemImage: MenuBarIcon.symbolName(for: controller.health)) {
+        MenuBarExtra("Zwitch",
+                     systemImage: MenuBarIcon.symbolName(for: controller.health,
+                                                         updatePending: controller.updatePending != nil),
+                     isInserted: Binding(
+                        get: { controller.iconVisible },
+                        // Система снимает иконку только когда пользователь вытащил её ⌘-перетаскиванием.
+                        // true не пишем: видимостью управляют настройка и iconVisible.
+                        set: { if !$0 { controller.hideIconByUser() } })) {
             MenuContent(controller: controller)
         }
         .menuBarExtraStyle(.menu)
-
-        Settings {
-            SettingsView(controller: controller)
-        }
     }
 }
 
 struct MenuContent: View {
     @ObservedObject var controller: AppController
-    @Environment(\.openSettings) private var openSettings
 
     private var s: Strings { controller.strings }
 
@@ -50,7 +52,7 @@ struct MenuContent: View {
         Text(s.triggerLabel(triggerName))
 
         Divider()
-        Button(s.settingsEllipsis) { NSApp.activate(ignoringOtherApps: true); openSettings() }
+        Button(s.settingsEllipsis) { controller.showSettings() }
         Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
         Button(s.quit) { NSApplication.shared.terminate(nil) }
     }

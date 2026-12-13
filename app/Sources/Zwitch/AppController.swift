@@ -18,6 +18,8 @@ final class AppController: ObservableObject {
     var lastSwitch = "—"
     @Published var layouts: [String] = []      // системные включённые раскладки
     @Published var config: ZwitchConfig
+    /// Версия новой сборки, о которой сообщил апдейтер (nil — обновления нет). Значение ставит UpdaterService.
+    @Published private(set) var updatePending: String?
     @Published var isTesting = false
     @Published var lastTestedKey = ""
     private var userEnabled = true        // пользователь не выключал вручную
@@ -41,6 +43,11 @@ final class AppController: ObservableObject {
     var isProblem: Bool { Presentation.isProblem(health) }
     var hasAccessibility: Bool { Permissions.hasAccessibility }
     var launchAtLoginEnabled: Bool { LaunchAtLogin.isEnabled }
+    /// Иконка в меню-баре: настройка пользователя, но проблема движка или ожидающее обновление её возвращают.
+    var iconVisible: Bool {
+        Presentation.isMenuBarIconVisible(showIcon: config.showMenuBarIcon, health: health,
+                                          updatePending: updatePending != nil)
+    }
 
     /// Человекочитаемое имя раскладки (без кода) — для меню/статуса.
     func displayName(_ id: String) -> String { InputSourceSwitcher.displayName(for: id) }
@@ -48,7 +55,9 @@ final class AppController: ObservableObject {
     private var wakeTask: Task<Void, Never>?
     private var pollTask: Task<Void, Never>?
     private var onboardingWindow: NSWindow?
-    private var onboardingWindowDelegate: OnboardingWindowDelegate?
+    private var onboardingWindowDelegate: WindowCloseDelegate?
+    private var settingsWindow: NSWindow?
+    private var settingsWindowDelegate: WindowCloseDelegate?
 
     init() {
         self.config = store.load()
@@ -210,13 +219,22 @@ final class AppController: ObservableObject {
 
     /// Применить новый конфиг: сохранить, пересчитать раскладки, перезапустить движок.
     /// Применить настройки из окна (staged): триггер, язык, автозапуск — одним «Готово».
-    func apply(trigger: TriggerKind, language: AppLanguage, launchAtLogin: Bool) {
+    func apply(trigger: TriggerKind, language: AppLanguage, launchAtLogin: Bool, showMenuBarIcon: Bool) {
         config.trigger = trigger
         config.language = language
+        config.showMenuBarIcon = showMenuBarIcon
         store.save(config)
         if launchAtLogin != LaunchAtLogin.isEnabled { setLaunchAtLogin(launchAtLogin) }
         applyLayouts()
         if userEnabled { startEngine() } else { stopEngine() }   // уважаем ручное выкл.
+    }
+
+    /// Пользователь вытащил иконку из меню-бара (⌘-перетаскивание): запоминаем скрытие.
+    /// Идемпотентно — повторный вызов с уже скрытой иконкой ничего не пишет.
+    func hideIconByUser() {
+        guard config.showMenuBarIcon else { return }
+        config.showMenuBarIcon = false
+        store.save(config)
     }
 
     // MARK: - permissions / Globe
@@ -272,14 +290,12 @@ final class AppController: ObservableObject {
         win.styleMask = [.titled, .closable]
         win.isReleasedWhenClosed = false
         win.center()
-        // Закрытие крестиком не зовёт наш onClose — без делегата ссылка осталась бы != nil
-        // и заблокировала повторный показ окна.
         // Закрытие крестиком не зовёт наш onClose — делегат сбрасывает ссылку и возвращает
-        // activation policy в .accessory (иначе осталась бы иконка в Dock).
-        let delegate = OnboardingWindowDelegate { [weak self] in
+        // activation policy в .accessory, если другое окно не открыто (иначе осталась бы иконка в Dock).
+        let delegate = WindowCloseDelegate { [weak self] in
             self?.onboardingWindow = nil
             self?.onboardingWindowDelegate = nil
-            NSApp.setActivationPolicy(.accessory)
+            self?.restoreAccessoryPolicyIfNoWindows()
         }
         win.delegate = delegate
         onboardingWindowDelegate = delegate
@@ -295,12 +311,59 @@ final class AppController: ObservableObject {
     func closeOnboarding() {
         onboardingWindow?.close()   // дёрнет windowWillClose → делегат сбросит ссылки
     }
+
+    // MARK: - окно настроек
+
+    /// Показать настройки. Если окно уже есть — выводим его на фронт, второе не создаём
+    /// (так же работает повторный запуск приложения).
+    func showSettings() {
+        if let win = settingsWindow {
+            bringToFront(win)
+            return
+        }
+        let host = NSHostingController(rootView:
+            SettingsView(controller: self, onClose: { [weak self] in self?.closeSettings() }))
+        let win = NSWindow(contentViewController: host)
+        win.title = strings.settingsTitle
+        win.styleMask = [.titled, .closable]
+        win.isReleasedWhenClosed = false
+        win.center()
+        let delegate = WindowCloseDelegate { [weak self] in
+            self?.settingsWindow = nil
+            self?.settingsWindowDelegate = nil
+            self?.restoreAccessoryPolicyIfNoWindows()
+        }
+        win.delegate = delegate
+        settingsWindowDelegate = delegate
+        settingsWindow = win
+        bringToFront(win)
+    }
+
+    func closeSettings() {
+        settingsWindow?.close()   // windowWillClose → делегат сбросит ссылки и policy
+    }
+
+    /// .accessory (нет Dock-иконки) только когда закрыты ОБА окна: иначе закрытие одного
+    /// спрятало бы Zwitch из Dock/Cmd+Tab при открытом другом.
+    func restoreAccessoryPolicyIfNoWindows() {
+        guard settingsWindow == nil, onboardingWindow == nil else { return }
+        NSApp.setActivationPolicy(.accessory)
+    }
+
+    /// LSUIElement-приложение не выводит окно на фронт одним makeKeyAndOrderFront —
+    /// на время показа переключаемся в .regular.
+    private func bringToFront(_ win: NSWindow) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        win.makeKeyAndOrderFront(nil)
+        win.orderFrontRegardless()
+    }
 }
 
 /// Сбрасывает ссылку на окно при ЛЮБОМ закрытии (включая красную кнопку), иначе повторный
-/// показ онбординга был бы заблокирован висящей ссылкой.
+/// показ окна был бы заблокирован висящей ссылкой. Общий для онбординга и настроек.
 @MainActor
-final class OnboardingWindowDelegate: NSObject, NSWindowDelegate {
+final class WindowCloseDelegate: NSObject, NSWindowDelegate {
     private let onClose: () -> Void
     init(onClose: @escaping () -> Void) { self.onClose = onClose }
     nonisolated func windowWillClose(_ notification: Notification) {
