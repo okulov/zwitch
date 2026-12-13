@@ -13,6 +13,7 @@ Zwitch is for people who type in more than one language on a Mac and want layout
 - Privacy: Zwitch does not log or transmit keystrokes — only which trigger key fired and when, never what you type. Checks getzwitch.app for updates once a day; this can be turned off in Settings.
 - Distribution: direct download (.dmg), notarized by Apple. Not on the Mac App Store, because system-wide key interception is incompatible with the App Store sandbox.
 - App size: about 1.8 MB.
+- Source code: open source under the MIT License, https://github.com/okulov/zwitch
 
 ## Setup
 - Pick a trigger key: Fn / 🌐 (Globe), Caps Lock, or right ⌘.
