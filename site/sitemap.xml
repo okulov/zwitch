@@ -91,4 +91,40 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://getzwitch.app/caps-lock-uppercase-switch</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/caps-lock-uppercase-switch"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/caps-lock-uppercase-switch"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/caps-lock-uppercase-switch"/>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/ru/caps-lock-uppercase-switch</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/caps-lock-uppercase-switch"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/caps-lock-uppercase-switch"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/caps-lock-uppercase-switch"/>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/slow-layout-switch-mac</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/slow-layout-switch-mac"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/slow-layout-switch-mac"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/slow-layout-switch-mac"/>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getzwitch.app/ru/slow-layout-switch-mac</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://getzwitch.app/slow-layout-switch-mac"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/slow-layout-switch-mac"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://getzwitch.app/slow-layout-switch-mac"/>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

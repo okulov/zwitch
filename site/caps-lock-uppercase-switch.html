@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caps Lock switches language and turns on uppercase on Mac: why, and how to fix it — Zwitch</title>
+  <meta name="description" content="With the Caps Lock language switch on, one key does two jobs and macOS has to guess which one you meant. Why it misfires, what to try in macOS, and how Zwitch gives Caps Lock a single job.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/caps-lock-uppercase-switch">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/caps-lock-uppercase-switch">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/caps-lock-uppercase-switch">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/caps-lock-uppercase-switch">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/caps-lock-uppercase-switch">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="Caps Lock switches language and turns on uppercase on Mac: why, and how to fix it">
+  <meta property="og:description" content="One key, two jobs: why the Caps Lock language switch misfires, what to try in macOS, and how Zwitch gives the key a single job.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Caps Lock switches language and turns on uppercase on Mac: why, and how to fix it">
+  <meta name="twitter:description" content="Why the Caps Lock language switch on Mac turns on capitals, and how to fix it.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/"},
+    {"@type":"ListItem","position":2,"name":"Caps Lock switches language and turns on uppercase","item":"https://getzwitch.app/caps-lock-uppercase-switch"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"Why does Caps Lock turn on uppercase when I only want to switch language?","acceptedAnswer":{"@type":"Answer","text":"With the Caps Lock language switch on, a short press switches the layout and holding the key turns Caps Lock on. macOS decides by how long the key stays down, so a press that runs a little long can come out as capitals instead of a switch."}},
+    {"@type":"Question","name":"Where is the Caps Lock language switch setting on Mac?","acceptedAnswer":{"@type":"Answer","text":"System Settings → Keyboard → Text Input, then Edit… next to Input Sources. The checkbox is called Use the Caps Lock key to switch to and from ABC, with your Latin layout at the end of the name, and it only appears after you add a non-Latin input source."}},
+    {"@type":"Question","name":"Does Zwitch turn off Caps Lock?","acceptedAnswer":{"@type":"Answer","text":"While Zwitch runs with Caps Lock as its trigger, the key switches the layout instead of typing capitals, so use Shift for uppercase. The remap is removed when Zwitch stops or quits, and in password fields Caps Lock works as usual."}},
+    {"@type":"Question","name":"Do I need to turn off the built-in Caps Lock switch to use Zwitch?","acceptedAnswer":{"@type":"Answer","text":"No. While Zwitch runs, macOS no longer sees a Caps Lock press, so the built-in option has nothing to act on. When Zwitch is off, it works as before."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn on" href="/caps-lock-uppercase-switch" hreflang="en">EN</a><a class="langbtn" href="/ru/caps-lock-uppercase-switch" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Caps Lock + uppercase</span>
+  <h1>Caps Lock switches the language —<br><span class="g">and turns on uppercase too?</span></h1>
+  <p class="lede">macOS can switch input sources with Caps Lock, but the key keeps its old job of typing capitals. People often report getting capitals when they only wanted to switch, sometimes on top of the switch. The cause is simple: <b>one key has two jobs, and macOS has to guess which one you meant.</b></p>
+
+  <h2>How the built-in option works</h2>
+  <p>The setting is in System Settings → Keyboard → Text Input: click <b>Edit…</b> next to Input Sources and look for <code>Use the Caps Lock key to switch to and from ABC</code>. The end of the label names your Latin layout, so it may say U.S. or another layout instead of ABC. The checkbox only appears once you have added a non-Latin input source, such as Russian or Greek.</p>
+  <p>With it on, Caps Lock does both jobs: <b>a short press switches the layout, holding the key turns Caps Lock on.</b></p>
+
+  <h2>Why one key with two jobs misfires</h2>
+  <p>A short press and a hold begin exactly the same way. When the key goes down, macOS can't know yet which one you mean, so it decides by how long the key stays down. Press a little too long and you get Caps Lock instead of a new layout.</p>
+  <p>Caps Lock is also an awkward key to build on. It is a lock, and apps see it as a change of the lock state rather than as a key press: that event can arrive on press, on release, or not at all. It is a shaky signal to hang a second job on, and people report the opposite problem too: Caps Lock that sometimes doesn't switch the language at all.</p>
+
+  <h2>What you can try in macOS</h2>
+  <ul>
+    <li><b>Keep the two gestures far apart.</b> Tap Caps Lock quickly to switch, and type capitals with Shift instead of holding Caps Lock. macOS still has to guess, but your presses stay away from the borderline.</li>
+    <li><b>Give switching to another key.</b> Turn the checkbox off and Caps Lock goes back to being just Caps Lock. Switch with the Globe key instead (System Settings → Keyboard → <code>Press 🌐 key to</code> → Change Input Source) or with Control-Space (Keyboard Shortcuts… → Input Sources).</li>
+  </ul>
+  <p>Both alternatives have their own catches: the Globe key may show the system's input-source popup, and Control-Space is a two-key chord. More on that in <a class="ln" href="/slow-layout-switch-mac">why layout switching feels slow on a Mac</a>.</p>
+
+  <h2>How Zwitch fixes it: one key, one job</h2>
+  <p>Zwitch doesn't try to guess better. It takes the second job away. When you pick Caps Lock as the trigger, Zwitch remaps it to F18 at the HID level while it runs (the same mechanism Apple's <code>hidutil</code> uses, no root needed). macOS no longer sees a Caps Lock press, so there is no tap or hold to tell apart: Zwitch switches the layout <b>on key press, exactly once per press</b>, setting the input source directly through the macOS Text Input Source API, with no popup.</p>
+  <p>Why remap the key instead of just catching it? Because blocking the Caps Lock event in software doesn't undo the lock state in the keyboard driver, and the built-in Caps Lock switch still fires alongside. After the remap there is simply no Caps Lock press left to misfire.</p>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Short press</th><th>Long press</th><th>Capitals</th></tr></thead>
+      <tbody>
+        <tr><td>Caps Lock (macOS option)</td><td>switches layout</td><td>turns on Caps Lock</td><td>hold Caps Lock, or Shift</td></tr>
+        <tr class="me"><td>Caps Lock (Zwitch)</td><td>switches layout</td><td>switches layout, once</td><td>Shift</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What changes while Zwitch runs</h2>
+  <ul>
+    <li><b>Caps Lock no longer types capitals.</b> Use Shift for uppercase. Holding Caps Lock still switches the layout only once.</li>
+    <li><b>The built-in Caps Lock option stops mattering.</b> macOS doesn't see a Caps Lock press, so you can leave the checkbox as it is.</li>
+    <li><b>Password fields stay native.</b> When macOS turns on secure input, for example in a password field, Zwitch removes the remap and Caps Lock works the usual way there.</li>
+    <li><b>Quit Zwitch and Caps Lock is back.</b> The remap is removed when Zwitch stops or quits. If Zwitch crashes or is killed outright, the remap stays until Zwitch next starts.</li>
+  </ul>
+
+  <div class="note"><b>Still want Caps Lock for capitals?</b> Leave it alone and use Fn / 🌐 or right ⌘ as the Zwitch trigger. With those keys Zwitch switches on release, after a tap, so shortcuts with Fn or ⌘ keep working. The Fn trigger needs <code>Press 🌐 key to</code> set to Do Nothing in System Settings: Zwitch opens that pane, and you change the setting yourself.</div>
+
+  <div class="cta">
+    <h2>Give Caps Lock one job</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download for macOS</a>
+      <a class="guide" href="/install">Install guide →</a>
+    </div>
+    <div class="dl-meta">Free · notarized by Apple · macOS 14+ · Apple Silicon &amp; Intel · 1.8 MB</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Why does Caps Lock turn on uppercase when I only want to switch language?</summary><p>With the Caps Lock language switch on, a short press switches the layout and holding the key turns Caps Lock on. macOS decides by how long the key stays down, so a press that runs a little long can come out as capitals instead of a switch.</p></details>
+    <details><summary>Where is the Caps Lock language switch setting on Mac?</summary><p>System Settings → Keyboard → Text Input, then <b>Edit…</b> next to Input Sources. The checkbox is called <code>Use the Caps Lock key to switch to and from ABC</code>, with your Latin layout at the end of the name, and it only appears after you add a non-Latin input source.</p></details>
+    <details><summary>Does Zwitch turn off Caps Lock?</summary><p>While Zwitch runs with Caps Lock as its trigger, the key switches the layout instead of typing capitals, so use Shift for uppercase. The remap is removed when Zwitch stops or quits, and in password fields Caps Lock works as usual.</p></details>
+    <details><summary>Do I need to turn off the built-in Caps Lock switch to use Zwitch?</summary><p>No. While Zwitch runs, macOS no longer sees a Caps Lock press, so the built-in option has nothing to act on. When Zwitch is off, it works as before.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — instant layout switching for Mac</span>
+  <span><a href="/">Home</a> · <a href="/install">Install</a> · <a href="/karabiner-alternative">vs Karabiner</a> · <a href="/switch-layout-caps-lock">Caps Lock</a> · <a href="/switch-layout-globe-key">Globe key</a> · <a href="/slow-layout-switch-mac">Slow switching</a></span>
+</footer>
+</body>
+</html>

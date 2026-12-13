@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Раскладка на Mac переключается медленно: первые буквы печатаются не на том языке — Zwitch</title>
+  <meta name="description" content="Переключил язык, начал печатать, а первые буквы всё ещё на старой раскладке. Откуда берётся задержка у Caps Lock, клавиши Globe и Control-пробела в macOS и как её обходит Zwitch.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/ru/slow-layout-switch-mac">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/slow-layout-switch-mac">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/slow-layout-switch-mac">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/slow-layout-switch-mac">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/ru/slow-layout-switch-mac">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Раскладка на Mac переключается медленно: первые буквы печатаются не на том языке">
+  <meta property="og:description" content="Откуда берётся задержка у встроенных способов смены раскладки в macOS и как её обходит Zwitch.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Раскладка на Mac переключается медленно: первые буквы печатаются не на том языке">
+  <meta name="twitter:description" content="Почему после смены раскладки на Mac первые буквы печатаются на старом языке.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/ru/"},
+    {"@type":"ListItem","position":2,"name":"Медленное переключение раскладки на Mac","item":"https://getzwitch.app/ru/slow-layout-switch-mac"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ru","mainEntity":[
+    {"@type":"Question","name":"Почему после переключения первые буквы печатаются на старой раскладке?","acceptedAnswer":{"@type":"Answer","text":"Эти нажатия успели раньше, чем сменилась раскладка. Встроенному переключению по Caps Lock сначала нужно отличить короткое нажатие от удержания, Globe работает через системный переключатель и может показать всплывающее окно, а с Control-пробелом перед набором надо отпустить Control."}},
+    {"@type":"Question","name":"Как Zwitch обходит задержку?","acceptedAnswer":{"@type":"Answer","text":"Переключает одной клавишей и выставляет источник ввода напрямую через системный API macOS, без всплывающих окон. С триггером Caps Lock раскладка меняется по нажатию, с Fn или правым Command — по отпусканию после короткого нажатия, поэтому сочетания клавиш продолжают работать."}},
+    {"@type":"Question","name":"Нужно ли менять настройки macOS?","acceptedAnswer":{"@type":"Answer","text":"Только для триггера Fn: в Системных настройках поставь Press Globe key to → Do Nothing сам, Zwitch откроет нужную панель. Для Caps Lock и правого Command ничего менять не нужно. Один раз понадобится выдать Универсальный доступ."}},
+    {"@type":"Question","name":"Может ли Zwitch переключить сразу на нужный язык?","acceptedAnswer":{"@type":"Answer","text":"Нет, он перебирает раскладки, добавленные в macOS, по порядку. Если раскладки две, каждое нажатие просто переключает на другую."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/ru/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn" href="/slow-layout-switch-mac" hreflang="en">EN</a><a class="langbtn on" href="/ru/slow-layout-switch-mac" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Медленное переключение</span>
+  <h1>Раскладка переключается с опозданием?<br><span class="g">Разбираемся, откуда задержка.</span></h1>
+  <p class="lede">Переключил язык, начал печатать, а первая буква-другая всё ещё на старой раскладке. Эти нажатия просто успели раньше, чем сменилась раскладка. У каждого встроенного способа своя причина опаздывать, а <b>Zwitch устроен так, чтобы их обойти: одна клавиша, без всплывающих окон и без угадывания на Caps Lock.</b></p>
+
+  <h2>Откуда берётся задержка</h2>
+
+  <h3>Caps Lock: macOS отличает нажатие от удержания</h3>
+  <p>Если включён флажок <code>Use the Caps Lock key to switch to and from ABC</code>, короткое нажатие меняет раскладку, а удержание включает Caps Lock. Начинаются они одинаково, поэтому сразу действовать macOS не может: сначала ей нужно понять, что ты имел в виду. Начнёшь печатать в этот момент, и первые буквы уйдут на старой раскладке. Жалуются и на обратное, когда вместо смены языка включаются заглавные; <a class="ln" href="/ru/caps-lock-uppercase-switch">вот почему так бывает</a>.</p>
+
+  <h3>Globe / Fn: всплывающее окно и занятая клавиша</h3>
+  <p>Если в настройке <code>Press 🌐 key to</code> выбрано Change Input Source, Globe переключает раскладку через системный переключатель, и тот может показать на экране всплывающее окно. Но Globe — это ещё и Fn, её зажимают для сочетаний, поэтому одиночное нажатие можно обработать, только когда ясно, что сочетания не будет. А если эту клавишу слушает ещё какая-то программа, на одно нажатие могут отреагировать обе.</p>
+
+  <h3>Control-пробел и другие сочетания: две клавиши</h3>
+  <p>Сочетания задаются в Системных настройках → Клавиатура → Сочетания клавиш → Источники ввода: Control-пробел выбирает предыдущий источник ввода, Control-Option-пробел — следующий в меню ввода. Работает, но каждое переключение — аккорд из двух клавиш, и перед набором надо отпустить Control, иначе следующая буква превратится в сочетание с Control. К тому же Control-пробел заняли и некоторые программы, например под автодополнение во многих редакторах кода.</p>
+
+  <h2>Как Zwitch обходит задержку</h2>
+  <ul>
+    <li><b>Одна клавиша, а не аккорд.</b> Триггер на выбор: Fn / 🌐, Caps Lock или правый ⌘.</li>
+    <li><b>Caps Lock срабатывает по нажатию.</b> Пока Zwitch запущен, Caps Lock переназначен на F18 на уровне HID: macOS не видит нажатия Caps Lock, и отличать короткое от долгого нечего. Раскладка меняется в момент нажатия, ровно один раз на нажатие. Цена вопроса: пока Zwitch работает, Caps Lock не включает заглавные, для них есть Shift.</li>
+    <li><b>Fn и правый ⌘ срабатывают по отпусканию.</b> Эти клавиши нужны и для сочетаний, поэтому Zwitch переключает после короткого нажатия, когда ты отпускаешь клавишу, и не трогает раскладку, если клавиша ушла в сочетание. Сочетания с Fn и ⌘ продолжают работать.</li>
+    <li><b>Без всплывающих окон.</b> Zwitch выставляет источник ввода напрямую через системный API macOS (Text Input Source), минуя системный переключатель и его анимацию.</li>
+  </ul>
+
+  <h2>Честное сравнение</h2>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Клавиш</th><th>Что мешает</th></tr></thead>
+      <tbody>
+        <tr><td>Caps Lock (macOS)</td><td>1</td><td>надо отличить нажатие от удержания; долгое нажатие включает Caps Lock</td></tr>
+        <tr><td>Globe / Fn (macOS)</td><td>1</td><td>может появиться всплывающее окно; у клавиши есть и другие работы</td></tr>
+        <tr><td>Control-пробел (macOS)</td><td>2</td><td>перед набором надо отпустить Control; сочетание занято в некоторых программах</td></tr>
+        <tr class="me"><td>Zwitch на Caps Lock</td><td>1</td><td>меняет раскладку по нажатию; пока Zwitch работает, заглавные — только через Shift</td></tr>
+        <tr class="me"><td>Zwitch на Fn / правом ⌘</td><td>1</td><td>меняет раскладку по отпусканию после короткого нажатия; для Fn нужно поставить Globe в «Do Nothing»</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Чего Zwitch не делает</h2>
+  <p>Zwitch меняет то, как ты переключаешь раскладку, а не то, что уже набрано: буквы, напечатанные на старой раскладке, так и останутся. Он перебирает раскладки, добавленные в macOS, по порядку и не умеет прыгнуть сразу на конкретную; при двух раскладках разницы нет. Для работы ему один раз нужен Универсальный доступ.</p>
+
+  <div class="note"><b>Выбрал клавишу Fn / 🌐?</b> Поставь в Системных настройках <code>Press 🌐 key to</code> → Do Nothing, чтобы клавиша принадлежала только Zwitch; до тех пор Zwitch не вмешивается, чтобы раскладка не переключалась дважды. Сам Zwitch эту настройку поменять не может: он открывает нужную панель и показывает, что переключить. Подробнее в <a class="ln" href="/ru/switch-layout-globe-key">гайде по клавише Globe</a>.</div>
+
+  <div class="cta">
+    <h2>Переключай одной клавишей</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать для macOS</a>
+      <a class="guide" href="/ru/install">Гайд по установке →</a>
+    </div>
+    <div class="dl-meta">Бесплатно · нотаризовано Apple · macOS 14+ · Apple Silicon и Intel · 1.8 МБ</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Почему после переключения первые буквы печатаются на старой раскладке?</summary><p>Эти нажатия успели раньше, чем сменилась раскладка. Встроенному переключению по Caps Lock сначала нужно отличить короткое нажатие от удержания, Globe работает через системный переключатель и может показать всплывающее окно, а с Control-пробелом перед набором надо отпустить Control.</p></details>
+    <details><summary>Как Zwitch обходит задержку?</summary><p>Переключает одной клавишей и выставляет источник ввода напрямую через системный API macOS, без всплывающих окон. С триггером Caps Lock раскладка меняется по нажатию, с Fn или правым ⌘ — по отпусканию после короткого нажатия, поэтому сочетания клавиш продолжают работать.</p></details>
+    <details><summary>Нужно ли менять настройки macOS?</summary><p>Только для триггера Fn: в Системных настройках поставь <code>Press 🌐 key to</code> → Do Nothing сам, Zwitch откроет нужную панель. Для Caps Lock и правого ⌘ ничего менять не нужно. Один раз понадобится выдать Универсальный доступ.</p></details>
+    <details><summary>Может ли Zwitch переключить сразу на нужный язык?</summary><p>Нет, он перебирает раскладки, добавленные в macOS, по порядку. Если раскладки две, каждое нажатие просто переключает на другую.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — мгновенное переключение раскладки для Mac</span>
+  <span><a href="/ru/">Главная</a> · <a href="/ru/install">Установка</a> · <a href="/ru/karabiner-alternative">vs Karabiner</a> · <a href="/ru/switch-layout-caps-lock">Caps Lock</a> · <a href="/ru/switch-layout-globe-key">Клавиша Globe</a> · <a href="/ru/caps-lock-uppercase-switch">Caps Lock и заглавные</a></span>
+</footer>
+</body>
+</html>

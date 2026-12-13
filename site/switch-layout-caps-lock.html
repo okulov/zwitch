@@ -53,6 +53,7 @@
 
   <h2>Why the built-in Caps Lock switch drags</h2>
   <p>One physical key has to mean two things: toggle Caps Lock, or switch input source. macOS tells them apart by <b>waiting</b> — you hold the key briefly and only then does the layout change. That deliberate pause is the lag. In practice it's around 200 ms before the new layout is live, every single switch.</p>
+  <p>Caps Lock isn't the only built-in method with a catch: the Globe key and Control-Space have their own. If the first letters after a switch often land in the old layout, here's <a class="ln" href="/slow-layout-switch-mac">why layout switching feels slow on a Mac</a>.</p>
 
   <h2>How Zwitch removes it</h2>
   <p>Zwitch treats a Caps Lock <b>tap</b> as the switch itself — no hold, no waiting to disambiguate. It sets the active input source directly through the macOS Text Input Source API, so the layout changes in about <b>14 ms</b> from key press, with no animation.</p>
@@ -73,7 +74,7 @@
     <li><b>Pick Caps Lock as your Zwitch trigger</b> and grant Accessibility once. Tap it to cycle the layouts you already use in macOS, in their order.</li>
   </ol>
 
-  <div class="note"><b>Need Caps Lock to still capitalize?</b> Then use it for one job only. Assign Zwitch to Fn / 🌐 or right ⌘ instead and leave Caps Lock alone.</div>
+  <div class="note"><b>Need Caps Lock to still capitalize?</b> Then use it for one job only (<a class="ln" href="/caps-lock-uppercase-switch">here's why one key with two jobs misfires</a>). Assign Zwitch to Fn / 🌐 or right ⌘ instead and leave Caps Lock alone.</div>
 
   <div class="cta">
     <h2>Same key, none of the wait</h2>
@@ -94,7 +95,7 @@
 
 <footer class="wrap">
   <span>Zwitch — instant layout switching for Mac</span>
-  <span><a href="/">Home</a> · <a href="/install">Install</a> · <a href="/karabiner-alternative">vs Karabiner</a> · <a href="/switch-layout-globe-key">Globe key</a></span>
+  <span><a href="/">Home</a> · <a href="/install">Install</a> · <a href="/karabiner-alternative">vs Karabiner</a> · <a href="/switch-layout-globe-key">Globe key</a> · <a href="/caps-lock-uppercase-switch">Caps Lock + uppercase</a> · <a href="/slow-layout-switch-mac">Slow switching</a></span>
 </footer>
 </body>
 </html>

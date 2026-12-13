@@ -108,6 +108,8 @@ RU_LINK_MAP = {
     "/karabiner-alternative": "/ru/karabiner-alternative",
     "/switch-layout-caps-lock": "/ru/switch-layout-caps-lock",
     "/switch-layout-globe-key": "/ru/switch-layout-globe-key",
+    "/caps-lock-uppercase-switch": "/ru/caps-lock-uppercase-switch",
+    "/slow-layout-switch-mac": "/ru/slow-layout-switch-mac",
 }
 
 

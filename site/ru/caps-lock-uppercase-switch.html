@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caps Lock на Mac переключает язык и включает заглавные: почему и как исправить — Zwitch</title>
+  <meta name="description" content="Когда Caps Lock переключает раскладку, у одной клавиши две работы, и macOS приходится угадывать, какую ты имел в виду. Почему так выходит, что можно сделать в macOS и как Zwitch оставляет Caps Lock одну работу.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/ru/caps-lock-uppercase-switch">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/caps-lock-uppercase-switch">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/caps-lock-uppercase-switch">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/caps-lock-uppercase-switch">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/ru/caps-lock-uppercase-switch">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Caps Lock на Mac переключает язык и включает заглавные: почему и как исправить">
+  <meta property="og:description" content="Одна клавиша, две работы: почему переключение языка по Caps Lock включает заглавные, что можно сделать в macOS и как это решает Zwitch.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Caps Lock на Mac переключает язык и включает заглавные: почему и как исправить">
+  <meta name="twitter:description" content="Почему Caps Lock на Mac включает заглавные вместо смены языка и как это исправить.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/ru/"},
+    {"@type":"ListItem","position":2,"name":"Caps Lock переключает язык и включает заглавные","item":"https://getzwitch.app/ru/caps-lock-uppercase-switch"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ru","mainEntity":[
+    {"@type":"Question","name":"Почему Caps Lock включает заглавные, когда я хочу сменить язык?","acceptedAnswer":{"@type":"Answer","text":"Когда включено переключение языка по Caps Lock, короткое нажатие меняет раскладку, а удержание включает Caps Lock. macOS решает по тому, сколько клавиша пробыла нажатой, поэтому чуть затянутое нажатие может дать заглавные вместо смены языка."}},
+    {"@type":"Question","name":"Где на Mac настройка переключения языка по Caps Lock?","acceptedAnswer":{"@type":"Answer","text":"Системные настройки → Клавиатура → Ввод текста, кнопка «Изменить…» рядом с источниками ввода. Флажок называется Use the Caps Lock key to switch to and from ABC, в конце стоит твоя латинская раскладка. Он появляется, только когда добавлен нелатинский источник ввода."}},
+    {"@type":"Question","name":"Zwitch отключает Caps Lock?","acceptedAnswer":{"@type":"Answer","text":"Пока Zwitch запущен с триггером Caps Lock, клавиша переключает раскладку вместо заглавных, для них есть Shift. Переназначение снимается, когда Zwitch останавливается или завершает работу, а в полях паролей Caps Lock работает как обычно."}},
+    {"@type":"Question","name":"Нужно ли выключать встроенное переключение по Caps Lock?","acceptedAnswer":{"@type":"Answer","text":"Нет. Пока Zwitch работает, macOS не видит нажатия Caps Lock, и встроенной настройке не на что реагировать. Когда Zwitch выключен, всё работает как раньше."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/ru/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn" href="/caps-lock-uppercase-switch" hreflang="en">EN</a><a class="langbtn on" href="/ru/caps-lock-uppercase-switch" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Caps Lock и заглавные</span>
+  <h1>Caps Lock переключает язык —<br><span class="g">и заодно включает заглавные?</span></h1>
+  <p class="lede">В macOS раскладку можно переключать клавишей Caps Lock, но старая работа у клавиши никуда не делась: она по-прежнему включает заглавные. Часто жалуются, что вместо смены языка загорается Caps Lock, а то и всё сразу. Причина простая: <b>у одной клавиши две работы, и macOS приходится угадывать, какую из них ты имел в виду.</b></p>
+
+  <h2>Как устроена встроенная настройка</h2>
+  <p>Она лежит здесь: Системные настройки → Клавиатура → Ввод текста. Рядом с источниками ввода нажми <b>Изменить…</b> и найди флажок <code>Use the Caps Lock key to switch to and from ABC</code> (в русском интерфейсе смысл тот же: переключать клавишей Caps Lock на ABC и обратно). В конце названия стоит твоя латинская раскладка, так что вместо ABC может быть, например, U.S. Сам флажок появляется, только когда добавлен нелатинский источник ввода, скажем, русская раскладка.</p>
+  <p>Если он включён, Caps Lock работает на два фронта: <b>короткое нажатие меняет раскладку, удержание включает Caps Lock.</b></p>
+
+  <h2>Почему клавиша с двумя работами ошибается</h2>
+  <p>Короткое нажатие и удержание начинаются одинаково. В момент нажатия macOS ещё не знает, что ты задумал, и решает по тому, сколько клавиша пробыла нажатой. Чуть передержал — и вместо новой раскладки получаешь Caps Lock.</p>
+  <p>К тому же Caps Lock — неудобная опора. Это клавиша-фиксатор: приложения видят не само нажатие, а смену её состояния, и такое событие может прийти на нажатии, на отпускании или не прийти вовсе. Для второй работы сигнал так себе, и жалобы бывают обратные: Caps Lock иногда вообще не переключает язык.</p>
+
+  <h2>Что можно сделать средствами macOS</h2>
+  <ul>
+    <li><b>Разведи жесты подальше.</b> Для смены языка жми Caps Lock коротко, а заглавные набирай с Shift, не удерживая Caps Lock. Угадывать macOS всё равно придётся, но твои нажатия перестанут попадать в серую зону.</li>
+    <li><b>Отдай переключение другой клавише.</b> Сними флажок, и Caps Lock снова станет просто Caps Lock. Язык тогда переключай клавишей Globe (Системные настройки → Клавиатура → <code>Press 🌐 key to</code> → Change Input Source) или сочетанием Control-пробел (Клавиатура → Сочетания клавиш → Источники ввода).</li>
+  </ul>
+  <p>У обеих замен свои подвохи: Globe может показывать системное окно выбора источника ввода, а Control-пробел — это аккорд из двух клавиш. Подробнее о них — в разборе того, <a class="ln" href="/ru/slow-layout-switch-mac">почему раскладка на Mac переключается медленно</a>.</p>
+
+  <h2>Как это решает Zwitch: одна клавиша — одна работа</h2>
+  <p>Zwitch не пытается угадывать точнее, он просто забирает у клавиши вторую работу. Если выбрать Caps Lock триггером, то, пока Zwitch запущен, он переназначает её на F18 на уровне HID (тот же механизм, что у системной утилиты <code>hidutil</code>, root не нужен). macOS больше не видит нажатия Caps Lock, отличать короткое от долгого нечего: Zwitch меняет раскладку <b>по нажатию, ровно один раз на нажатие</b>. Источник ввода он выставляет напрямую через системный API macOS (Text Input Source), без всплывающих окон.</p>
+  <p>Почему переназначение, а не обычный перехват клавиши? Если заглушить событие Caps Lock программно, состояние фиксатора в драйвере клавиатуры от этого не откатится, а встроенное переключение по Caps Lock всё равно сработает параллельно. После переназначения нажатия Caps Lock просто нет, и ошибаться нечему.</p>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Короткое нажатие</th><th>Долгое нажатие</th><th>Заглавные</th></tr></thead>
+      <tbody>
+        <tr><td>Caps Lock (настройка macOS)</td><td>меняет раскладку</td><td>включает Caps Lock</td><td>удержание Caps Lock или Shift</td></tr>
+        <tr class="me"><td>Caps Lock (Zwitch)</td><td>меняет раскладку</td><td>меняет раскладку, один раз</td><td>Shift</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Что меняется, пока Zwitch запущен</h2>
+  <ul>
+    <li><b>Caps Lock больше не включает заглавные.</b> Для них есть Shift. Даже если держать Caps Lock, раскладка сменится один раз.</li>
+    <li><b>Встроенная настройка перестаёт влиять.</b> macOS не видит нажатия Caps Lock, так что флажок можно не трогать.</li>
+    <li><b>В полях паролей всё по-старому.</b> Когда macOS включает защищённый ввод (Secure Input), например в поле пароля, Zwitch снимает переназначение, и Caps Lock там работает как обычно.</li>
+    <li><b>Закрыл Zwitch — Caps Lock вернулся.</b> Переназначение снимается, когда Zwitch останавливается или завершает работу. Если Zwitch упал или его принудительно убили, переназначение останется до следующего запуска Zwitch.</li>
+  </ul>
+
+  <div class="note"><b>Caps Lock нужен для заглавных?</b> Не трогай его и назначь Zwitch на Fn / 🌐 или правый ⌘. С этими клавишами Zwitch переключает по отпусканию, после короткого нажатия, так что сочетания с Fn и ⌘ продолжают работать. Для Fn нужно поставить <code>Press 🌐 key to</code> → Do Nothing в Системных настройках: Zwitch откроет нужную панель, а переключишь ты сам.</div>
+
+  <div class="cta">
+    <h2>Одна клавиша — одна работа</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать для macOS</a>
+      <a class="guide" href="/ru/install">Гайд по установке →</a>
+    </div>
+    <div class="dl-meta">Бесплатно · нотаризовано Apple · macOS 14+ · Apple Silicon и Intel · 1.8 МБ</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Почему Caps Lock включает заглавные, когда я хочу сменить язык?</summary><p>Когда включено переключение языка по Caps Lock, короткое нажатие меняет раскладку, а удержание включает Caps Lock. macOS решает по тому, сколько клавиша пробыла нажатой, поэтому чуть затянутое нажатие может дать заглавные вместо смены языка.</p></details>
+    <details><summary>Где на Mac настройка переключения языка по Caps Lock?</summary><p>Системные настройки → Клавиатура → Ввод текста, кнопка <b>Изменить…</b> рядом с источниками ввода. Флажок называется <code>Use the Caps Lock key to switch to and from ABC</code>, в конце стоит твоя латинская раскладка. Он появляется, только когда добавлен нелатинский источник ввода.</p></details>
+    <details><summary>Zwitch отключает Caps Lock?</summary><p>Пока Zwitch запущен с триггером Caps Lock, клавиша переключает раскладку вместо заглавных, для них есть Shift. Переназначение снимается, когда Zwitch останавливается или завершает работу, а в полях паролей Caps Lock работает как обычно.</p></details>
+    <details><summary>Нужно ли выключать встроенное переключение по Caps Lock?</summary><p>Нет. Пока Zwitch работает, macOS не видит нажатия Caps Lock, и встроенной настройке не на что реагировать. Когда Zwitch выключен, всё работает как раньше.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — мгновенное переключение раскладки для Mac</span>
+  <span><a href="/ru/">Главная</a> · <a href="/ru/install">Установка</a> · <a href="/ru/karabiner-alternative">vs Karabiner</a> · <a href="/ru/switch-layout-caps-lock">Caps Lock</a> · <a href="/ru/switch-layout-globe-key">Клавиша Globe</a> · <a href="/ru/slow-layout-switch-mac">Медленное переключение</a></span>
+</footer>
+</body>
+</html>

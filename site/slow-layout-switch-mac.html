@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard layout switches slowly on Mac: the first letters come out in the wrong language — Zwitch</title>
+  <meta name="description" content="You switch, start typing, and the first letters still come out in the old language. Where the wait comes from in the Mac's Caps Lock, Globe key and Control-Space switching, and how Zwitch avoids it.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://getzwitch.app/slow-layout-switch-mac">
+  <link rel="alternate" hreflang="en" href="https://getzwitch.app/slow-layout-switch-mac">
+  <link rel="alternate" hreflang="ru" href="https://getzwitch.app/ru/slow-layout-switch-mac">
+  <link rel="alternate" hreflang="x-default" href="https://getzwitch.app/slow-layout-switch-mac">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Zwitch">
+  <meta property="og:url" content="https://getzwitch.app/slow-layout-switch-mac">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="Keyboard layout switches slowly on Mac: the first letters come out in the wrong language">
+  <meta property="og:description" content="Where the wait comes from in the Mac's built-in Caps Lock, Globe key and Control-Space switching, and how Zwitch avoids it.">
+  <meta property="og:image" content="https://getzwitch.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Keyboard layout switches slowly on Mac: the first letters come out in the wrong language">
+  <meta name="twitter:description" content="Why the first letters after a layout switch on Mac come out in the old language.">
+  <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
+  <link rel="stylesheet" href="/page.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Zwitch","item":"https://getzwitch.app/"},
+    {"@type":"ListItem","position":2,"name":"Slow keyboard layout switching on Mac","item":"https://getzwitch.app/slow-layout-switch-mac"}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"Why do the first letters come out in the old layout after I switch?","acceptedAnswer":{"@type":"Answer","text":"Those keystrokes got there before the new layout took effect. The built-in Caps Lock switch first has to tell a tap from a hold, the Globe key goes through the system switcher and may show a popup, and with Control-Space you have to let go of Control before you can type."}},
+    {"@type":"Question","name":"How does Zwitch avoid the wait?","acceptedAnswer":{"@type":"Answer","text":"It switches from a single key and sets the input source directly through the macOS Text Input Source API, with no popup. With Caps Lock as the trigger it switches on key press; with Fn or right Command it switches on release, after a tap, so shortcuts keep working."}},
+    {"@type":"Question","name":"Do I have to change macOS settings for Zwitch?","acceptedAnswer":{"@type":"Answer","text":"Only for the Fn trigger: set Press Globe key to Do Nothing in System Settings yourself, and Zwitch opens the right pane for you. Caps Lock and right Command need no changes. Zwitch asks for the Accessibility permission once."}},
+    {"@type":"Question","name":"Can Zwitch jump straight to a specific language?","acceptedAnswer":{"@type":"Answer","text":"No. It cycles through the layouts you have added in macOS, in their order. With two layouts, every press simply goes to the other one."}}
+  ]}
+  </script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/"><img src="/favicon-32.png" alt="">zwitch</a>
+  <div class="nav-right"><span class="langtoggle"><a class="langbtn on" href="/slow-layout-switch-mac" hreflang="en">EN</a><a class="langbtn" href="/ru/slow-layout-switch-mac" hreflang="ru">RU</a></span><a class="nav-dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download</a></div>
+</nav>
+
+<main class="article">
+  <span class="eyebrow">Slow switching</span>
+  <h1>Keyboard layout slow to switch on Mac?<br><span class="g">Here's where the wait comes from.</span></h1>
+  <p class="lede">You switch, start typing, and the first letter or two still come out in the old language. Those keystrokes simply got there before the new layout did. Each built-in way to switch has its own reason to be late, and <b>Zwitch is built around avoiding them: one key, no popup, no guessing on Caps Lock.</b></p>
+
+  <h2>Where the delay comes from</h2>
+
+  <h3>Caps Lock: macOS has to tell a tap from a hold</h3>
+  <p>With <code>Use the Caps Lock key to switch to and from ABC</code> turned on, a short press switches the layout and a hold turns Caps Lock on. Both start with the same key going down, so macOS can't act right away: it has to wait and see which one you meant. Start typing during that wait and the first letters land in the old layout. People also report the guess going the other way, with capitals instead of a switch; <a class="ln" href="/caps-lock-uppercase-switch">here's why Caps Lock turns on uppercase</a>.</p>
+
+  <h3>Globe / Fn: a popup and a key with other jobs</h3>
+  <p>Set <code>Press 🌐 key to</code> → Change Input Source and the Globe key switches layouts through the system's input-source switcher, which may show a popup on screen. The same key is also Fn, held down for shortcuts, so a lone press can only be acted on once it's clear you weren't starting a shortcut. And if another tool listens to the key as well, both can react to the same press.</p>
+
+  <h3>Control-Space and other shortcuts: two keys</h3>
+  <p>The shortcuts live in System Settings → Keyboard → Keyboard Shortcuts… → Input Sources: Control-Space selects the previous input source, Control-Option-Space the next one in the Input menu. They work, but every switch is a two-key chord, and you have to let go of Control before you type, or your next letter becomes a Control shortcut. Control-Space is also used by some apps for their own commands, such as autocomplete in many code editors.</p>
+
+  <h2>How Zwitch avoids the wait</h2>
+  <ul>
+    <li><b>One key, not a chord.</b> Pick Fn / 🌐, Caps Lock or right ⌘ as the trigger.</li>
+    <li><b>Caps Lock switches on press.</b> While Zwitch runs, Caps Lock is remapped to F18 at the HID level, so macOS sees no Caps Lock press and there is no tap or hold to tell apart. The layout switches when the key goes down, exactly once per press. The trade-off: Caps Lock doesn't type capitals while Zwitch runs, so you use Shift.</li>
+    <li><b>Fn and right ⌘ switch on release.</b> These keys are also used in shortcuts, so Zwitch switches after a tap, when you let go, and doesn't switch when you use the key in a shortcut. Your Fn and ⌘ shortcuts keep working.</li>
+    <li><b>No popup.</b> Zwitch sets the input source directly through the macOS Text Input Source API, without the system switcher or its animation.</li>
+  </ul>
+
+  <h2>An honest comparison</h2>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th>&nbsp;</th><th>Keys</th><th>What gets in the way</th></tr></thead>
+      <tbody>
+        <tr><td>Caps Lock (macOS)</td><td>1</td><td>has to tell a tap from a hold; a long press turns on Caps Lock</td></tr>
+        <tr><td>Globe / Fn (macOS)</td><td>1</td><td>may show a popup; the key also has other jobs</td></tr>
+        <tr><td>Control-Space (macOS)</td><td>2</td><td>let go of Control before typing; some apps use the same shortcut</td></tr>
+        <tr class="me"><td>Zwitch on Caps Lock</td><td>1</td><td>switches on press; no Caps Lock capitals while Zwitch runs, use Shift</td></tr>
+        <tr class="me"><td>Zwitch on Fn / right ⌘</td><td>1</td><td>switches on release, after a tap; Fn needs the Globe key set to Do Nothing</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What Zwitch doesn't do</h2>
+  <p>Zwitch changes how you switch, not what you've already typed: letters that came out in the old layout stay as they are. It cycles through the layouts you've added in macOS, in their order, and can't jump straight to a specific one; with two layouts that makes no difference. It needs the Accessibility permission, granted once.</p>
+
+  <div class="note"><b>Using the Fn / 🌐 key?</b> Set <code>Press 🌐 key to</code> → Do Nothing in System Settings so the key belongs to Zwitch alone; until you do, Zwitch stays out of the way rather than double-switching. Zwitch can't change this setting for you: it opens the right pane and shows you what to switch. More in <a class="ln" href="/switch-layout-globe-key">the Globe key guide</a>.</div>
+
+  <div class="cta">
+    <h2>Switch with one key</h2>
+    <div class="cta-row">
+      <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/install.html?dl=1'},200)">Download for macOS</a>
+      <a class="guide" href="/install">Install guide →</a>
+    </div>
+    <div class="dl-meta">Free · notarized by Apple · macOS 14+ · Apple Silicon &amp; Intel · 1.8 MB</div>
+  </div>
+
+  <section class="faq">
+    <h2>FAQ</h2>
+    <details><summary>Why do the first letters come out in the old layout after I switch?</summary><p>Those keystrokes got there before the new layout took effect. The built-in Caps Lock switch first has to tell a tap from a hold, the Globe key goes through the system switcher and may show a popup, and with Control-Space you have to let go of Control before you can type.</p></details>
+    <details><summary>How does Zwitch avoid the wait?</summary><p>It switches from a single key and sets the input source directly through the macOS Text Input Source API, with no popup. With Caps Lock as the trigger it switches on key press; with Fn or right ⌘ it switches on release, after a tap, so shortcuts keep working.</p></details>
+    <details><summary>Do I have to change macOS settings for Zwitch?</summary><p>Only for the Fn trigger: set <code>Press 🌐 key to</code> → Do Nothing in System Settings yourself, and Zwitch opens the right pane for you. Caps Lock and right ⌘ need no changes. Zwitch asks for the Accessibility permission once.</p></details>
+    <details><summary>Can Zwitch jump straight to a specific language?</summary><p>No. It cycles through the layouts you have added in macOS, in their order. With two layouts, every press simply goes to the other one.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Zwitch — instant layout switching for Mac</span>
+  <span><a href="/">Home</a> · <a href="/install">Install</a> · <a href="/karabiner-alternative">vs Karabiner</a> · <a href="/switch-layout-caps-lock">Caps Lock</a> · <a href="/switch-layout-globe-key">Globe key</a> · <a href="/caps-lock-uppercase-switch">Caps Lock + uppercase</a></span>
+</footer>
+</body>
+</html>
