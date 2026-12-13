@@ -26,10 +26,46 @@ struct CapsLockRemapTests {
     @Test("снятие без нашей пары ничего не меняет") func removeNoop() {
         #expect(CapsLockRemap.removing(from: [foreign, capsToEsc]) == [foreign, capsToEsc])
     }
-    @Test("активно только при Caps-триггере и запущенном движке") func shouldBeActive() {
-        #expect(CapsLockRemap.shouldBeActive(trigger: .capsLock, engineRunning: true))
-        #expect(!CapsLockRemap.shouldBeActive(trigger: .capsLock, engineRunning: false))
-        #expect(!CapsLockRemap.shouldBeActive(trigger: .fn, engineRunning: true))
-        #expect(!CapsLockRemap.shouldBeActive(trigger: .rightCommand, engineRunning: true))
+    @Test("активно только при Caps-триггере, запущенном движке и без Secure Input") func shouldBeActive() {
+        #expect(CapsLockRemap.shouldBeActive(trigger: .capsLock, engineRunning: true, secureInput: false))
+        #expect(!CapsLockRemap.shouldBeActive(trigger: .capsLock, engineRunning: true, secureInput: true))
+        #expect(!CapsLockRemap.shouldBeActive(trigger: .capsLock, engineRunning: false, secureInput: false))
+        #expect(!CapsLockRemap.shouldBeActive(trigger: .fn, engineRunning: true, secureInput: false))
+        #expect(!CapsLockRemap.shouldBeActive(trigger: .rightCommand, engineRunning: true, secureInput: false))
+    }
+
+    // MARK: владение (bootTime 100 = текущая загрузка, 200 = другая)
+
+    @Test("planApply на пустом списке: наша пара, ничего не заменено") func planApplyEmpty() throws {
+        let plan = try #require(CapsLockRemap.planApply(existing: [], bootTime: 100))
+        #expect(plan.mappings == [CapsLockRemap.pair])
+        #expect(plan.ownership == RemapOwnership(bootTime: 100, replaced: nil))
+    }
+    @Test("planApply: чужая идентичная пара — писать нечего") func planApplyForeignIdentical() {
+        #expect(CapsLockRemap.planApply(existing: [foreign, CapsLockRemap.pair], bootTime: 100) == nil)
+    }
+    @Test("planApply запоминает заменённую пару с тем же Src") func planApplyRemembersReplaced() throws {
+        let plan = try #require(CapsLockRemap.planApply(existing: [capsToEsc, foreign], bootTime: 100))
+        #expect(plan.mappings == [foreign, CapsLockRemap.pair])
+        #expect(plan.ownership.replaced == capsToEsc)
+    }
+    @Test("planRemove без владения не пишет") func planRemoveNoOwnership() {
+        #expect(CapsLockRemap.planRemove(existing: [CapsLockRemap.pair], ownership: nil, bootTime: 100) == nil)
+    }
+    @Test("planRemove с владением другой загрузки не пишет") func planRemoveOtherBoot() {
+        let o = RemapOwnership(bootTime: 200, replaced: nil)
+        #expect(CapsLockRemap.planRemove(existing: [CapsLockRemap.pair], ownership: o, bootTime: 100) == nil)
+    }
+    @Test("planRemove возвращает заменённую пару") func planRemoveRestoresReplaced() {
+        let o = RemapOwnership(bootTime: 100, replaced: capsToEsc)
+        #expect(CapsLockRemap.planRemove(existing: [foreign, CapsLockRemap.pair], ownership: o, bootTime: 100) == [foreign, capsToEsc])
+    }
+    @Test("planRemove без заменённой пары просто снимает нашу") func planRemoveNoReplaced() {
+        let o = RemapOwnership(bootTime: 100, replaced: nil)
+        #expect(CapsLockRemap.planRemove(existing: [foreign, CapsLockRemap.pair], ownership: o, bootTime: 100) == [foreign])
+    }
+    @Test("planRemove, когда нашей пары уже нет, не пишет") func planRemoveAbsent() {
+        let o = RemapOwnership(bootTime: 100, replaced: nil)
+        #expect(CapsLockRemap.planRemove(existing: [foreign], ownership: o, bootTime: 100) == nil)
     }
 }

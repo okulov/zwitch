@@ -22,33 +22,101 @@ public final class KeyRemapper: @unchecked Sendable {
         client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
     }
 
-    /// Текущие пары `UserKeyMapping`; `nil`/пустой массив → `[]`.
-    public func currentMappings() -> [KeyMappingPair] {
-        guard let raw = IOHIDEventSystemClientCopyProperty(client, Self.propertyKey as CFString),
-              let array = raw as? [[String: Any]] else { return [] }
-        return array.compactMap { dict in
+    /// Текущие пары `UserKeyMapping`. Свойство не задано → `[]`; прочитать не смогли → `nil`
+    /// (fail closed: список, который не поняли, не перезаписываем).
+    public func currentMappings() -> [KeyMappingPair]? {
+        guard let raw = IOHIDEventSystemClientCopyProperty(client, Self.propertyKey as CFString) else { return [] }
+        guard let array = raw as? [[String: Any]] else { return nil }
+        var result: [KeyMappingPair] = []
+        for dict in array {
             guard let src = (dict[Self.srcKey] as? NSNumber)?.uint64Value,
                   let dst = (dict[Self.dstKey] as? NSNumber)?.uint64Value else { return nil }
-            return KeyMappingPair(src: src, dst: dst)
+            result.append(KeyMappingPair(src: src, dst: dst))
+        }
+        return result
+    }
+
+    /// Включает Caps Lock → F18, сохраняя чужие пары; запоминает, что пара наша.
+    @discardableResult
+    public func applyCapsLockRemap() -> Bool {
+        guard let existing = currentMappings() else {
+            NSLog("Zwitch[remap] apply skipped: UserKeyMapping unreadable")
+            return false
+        }
+        let boot = Self.bootTime()
+        if let o = loadOwnership(), o.bootTime == boot, existing.contains(CapsLockRemap.pair) { return true }
+        // Чужая идентичная пара уже делает нужное — владение не записываем, снимать её не будем.
+        guard let plan = CapsLockRemap.planApply(existing: existing, bootTime: boot) else { return true }
+        // Владение — ДО записи: крэш между ними оставит запись без пары, это безвредно.
+        saveOwnership(plan.ownership)
+        guard write(plan.mappings) else {
+            saveOwnership(nil)
+            NSLog("Zwitch[remap] apply failed")
+            return false
+        }
+        clearCapsLockState()
+        return true
+    }
+
+    /// Снимает нашу пару (только если она наша). Нет владения — ничего не пишем.
+    @discardableResult
+    public func removeCapsLockRemap() -> Bool {
+        guard let existing = currentMappings() else {
+            NSLog("Zwitch[remap] remove skipped: UserKeyMapping unreadable")
+            return false
+        }
+        guard let mappings = CapsLockRemap.planRemove(existing: existing, ownership: loadOwnership(),
+                                                      bootTime: Self.bootTime()) else {
+            saveOwnership(nil)
+            return true
+        }
+        guard write(mappings) else {
+            NSLog("Zwitch[remap] remove failed")
+            return false
+        }
+        saveOwnership(nil)
+        return true
+    }
+
+    // MARK: - владение
+
+    private static let ownershipKey = "CapsLockRemap.ownership.v1"
+
+    private func loadOwnership() -> RemapOwnership? {
+        guard let data = UserDefaults.standard.data(forKey: Self.ownershipKey) else { return nil }
+        return try? JSONDecoder().decode(RemapOwnership.self, from: data)
+    }
+
+    private func saveOwnership(_ ownership: RemapOwnership?) {
+        if let ownership, let data = try? JSONEncoder().encode(ownership) {
+            UserDefaults.standard.set(data, forKey: Self.ownershipKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.ownershipKey)
         }
     }
 
-    /// Включает Caps Lock → F18, сохраняя чужие пары.
-    @discardableResult
-    public func applyCapsLockRemap() -> Bool {
-        let ok = write(CapsLockRemap.adding(to: currentMappings()))
-        if !ok { NSLog("Zwitch[remap] apply failed") }
-        return ok
+    /// Время загрузки системы (`kern.boottime`, секунды).
+    private static func bootTime() -> Int64 {
+        var tv = timeval()
+        var size = MemoryLayout<timeval>.stride
+        guard sysctlbyname("kern.boottime", &tv, &size, nil, 0) == 0 else { return 0 }
+        return Int64(tv.tv_sec)
     }
 
-    /// Снимает нашу пару. Если её нет — ничего не пишем.
-    @discardableResult
-    public func removeCapsLockRemap() -> Bool {
-        let current = currentMappings()
-        guard current.contains(CapsLockRemap.pair) else { return true }
-        let ok = write(CapsLockRemap.removing(from: current))
-        if !ok { NSLog("Zwitch[remap] remove failed") }
-        return ok
+    /// Сбрасывает замок Caps Lock: пока клавиша шлёт F18, выключить его нечем,
+    /// и горящий Caps остался бы горящим. Ошибки только в лог.
+    private func clearCapsLockState() {
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching(kIOHIDSystemClass))
+        guard service != 0 else { NSLog("Zwitch[remap] caps state: no HID system service"); return }
+        defer { IOObjectRelease(service) }
+        var connect: io_connect_t = 0
+        guard IOServiceOpen(service, mach_task_self_, UInt32(kIOHIDParamConnectType), &connect) == KERN_SUCCESS else {
+            NSLog("Zwitch[remap] caps state: IOServiceOpen failed"); return
+        }
+        defer { IOServiceClose(connect) }
+        if IOHIDSetModifierLockState(connect, Int32(kIOHIDCapsLockState), false) != KERN_SUCCESS {
+            NSLog("Zwitch[remap] caps state: set failed")
+        }
     }
 
     private func write(_ pairs: [KeyMappingPair]) -> Bool {

@@ -27,6 +27,7 @@ final class AppController: ObservableObject {
     private var keyTester: KeyTester?
     private let globe = GlobeKeyManager()
     private let store = ConfigStore()
+    private var capsRemapActive = false
     private let remapper = KeyRemapper()   // Caps Lock → F18, живёт только пока движок запущен с триггером Caps Lock
 
     var triggerKind: TriggerKind { config.trigger }
@@ -88,6 +89,7 @@ final class AppController: ObservableObject {
         else if !run, isRunning { stopEngine() }
         // tap вырублен насовсем (re-enable в движке не помог) → пересоздаём движок.
         else if isRunning, engine?.health == .tapDisabled { startEngine() }
+        syncCapsRemap()
     }
 
     /// После сна/пробуждения event tap часто умирает — пересоздаём движок на wake.
@@ -160,14 +162,25 @@ final class AppController: ObservableObject {
         do {
             try engine.start()
             isRunning = true
-            if CapsLockRemap.shouldBeActive(trigger: triggerKind, engineRunning: isRunning) {
-                remapper.applyCapsLockRemap()
-            }
         } catch {
             NSLog("Zwitch[app] startEngine failed: \(error)")
             self.engine = nil; self.switchController = nil; isRunning = false
         }
+        syncCapsRemap()
         recomputeHealth()
+    }
+
+    /// Согласует назначение Caps Lock → F18 с условием (триггер + движок + нет Secure Input).
+    /// Лаг до 3 с при старте/конце Secure Input допустим.
+    private func syncCapsRemap() {
+        let want = CapsLockRemap.shouldBeActive(trigger: triggerKind, engineRunning: isRunning,
+                                                secureInput: Permissions.isSecureInputActive)
+        if want, !capsRemapActive {
+            capsRemapActive = remapper.applyCapsLockRemap()
+        } else if !want, capsRemapActive {
+            remapper.removeCapsLockRemap()
+            capsRemapActive = false
+        }
     }
 
     func stopEngine() {
@@ -175,6 +188,7 @@ final class AppController: ObservableObject {
         // Безусловно: startEngine() начинается со stopEngine(), поэтому назначение, оставшееся
         // после краша, снимается при старте — в том числе когда движок заблокирован.
         remapper.removeCapsLockRemap()
+        capsRemapActive = false
         recomputeHealth()
     }
 

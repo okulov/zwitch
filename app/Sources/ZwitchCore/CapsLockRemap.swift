@@ -2,13 +2,24 @@
 /// Системный вызов живёт в ZwitchKit, здесь — только слияние пар и условие активности.
 
 /// Одна пара `UserKeyMapping`: HID usage источника и назначения.
-public struct KeyMappingPair: Equatable, Sendable {
+public struct KeyMappingPair: Codable, Equatable, Sendable {
     public let src: UInt64
     public let dst: UInt64
 
     public init(src: UInt64, dst: UInt64) {
         self.src = src
         self.dst = dst
+    }
+}
+
+/// Запись о том, что нашу пару поставили мы (хранится между запусками).
+public struct RemapOwnership: Codable, Equatable, Sendable {
+    public var bootTime: Int64              // UserKeyMapping не переживает перезагрузку → владение только в пределах загрузки
+    public var replaced: KeyMappingPair?    // чужая пара с тем же Src, которую мы заменили; вернуть при снятии
+
+    public init(bootTime: Int64, replaced: KeyMappingPair?) {
+        self.bootTime = bootTime
+        self.replaced = replaced
     }
 }
 
@@ -31,8 +42,28 @@ public enum CapsLockRemap {
         existing.filter { $0 != pair }
     }
 
-    /// Назначение нужно только пока движок реально запущен с триггером Caps Lock.
-    public static func shouldBeActive(trigger: TriggerKind, engineRunning: Bool) -> Bool {
-        trigger == .capsLock && engineRunning
+    /// Что записать при включении. `nil` — писать нечего: такая же пара уже стоит (чужая, не наша).
+    public static func planApply(existing: [KeyMappingPair], bootTime: Int64)
+        -> (mappings: [KeyMappingPair], ownership: RemapOwnership)? {
+        guard !existing.contains(pair) else { return nil }
+        let replaced = existing.first { $0.src == capsLockUsage }
+        return (adding(to: existing), RemapOwnership(bootTime: bootTime, replaced: replaced))
+    }
+
+    /// Что записать при снятии. `nil` — не писать: владения нет, оно от другой загрузки или нашей пары уже нет.
+    public static func planRemove(existing: [KeyMappingPair], ownership: RemapOwnership?, bootTime: Int64)
+        -> [KeyMappingPair]? {
+        guard let ownership, ownership.bootTime == bootTime, existing.contains(pair) else { return nil }
+        var result = removing(from: existing)
+        if let replaced = ownership.replaced, !result.contains(where: { $0.src == replaced.src }) {
+            result.append(replaced)
+        }
+        return result
+    }
+
+    /// Назначение нужно только пока движок запущен с триггером Caps Lock и нет Secure Input
+    /// (под ним tap не видит F18, а система не видит Caps Lock — клавиша была бы мертва).
+    public static func shouldBeActive(trigger: TriggerKind, engineRunning: Bool, secureInput: Bool) -> Bool {
+        trigger == .capsLock && engineRunning && !secureInput
     }
 }

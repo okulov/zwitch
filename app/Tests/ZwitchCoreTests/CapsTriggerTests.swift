@@ -19,4 +19,8 @@ struct CapsTriggerTests {
     @Test("flagsChanged настоящего Caps Lock проходит (назначение не встало)") func flagsChangedCapsPasses() {
         #expect(CapsTrigger.decide(kind: .flagsChanged, keyCode: 57, isAutorepeat: false) == .pass)
     }
+    @Test("keyCode F18 в flagsChanged/other проходит") func nonKeyEventsPass() {
+        #expect(CapsTrigger.decide(kind: .flagsChanged, keyCode: 79, isAutorepeat: false) == .pass)
+        #expect(CapsTrigger.decide(kind: .other, keyCode: 79, isAutorepeat: false) == .pass)
+    }
 }

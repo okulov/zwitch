@@ -1,17 +1,21 @@
 import AppKit
 
-/// Делегат приложения: снимает Caps Lock-назначение при выходе, в том числе по SIGTERM.
+/// Делегат приложения: снимает Caps Lock-назначение при выходе, в том числе по SIGTERM/SIGINT/SIGHUP.
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var sigtermSource: DispatchSourceSignal?
+    private var signalSources: [DispatchSourceSignal] = []
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        // SIGTERM (kill, «Завершить» в Мониторе активности) → штатный terminate,
+    override init() {
+        super.init()
+        // kill, «Завершить» в Мониторе активности, Ctrl-C, закрытие терминала → штатный terminate,
         // иначе процесс умрёт с активным назначением и Caps Lock останется мёртвым.
-        signal(SIGTERM, SIG_IGN)
-        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
-        source.setEventHandler { NSApp.terminate(nil) }
-        source.resume()
-        sigtermSource = source
+        // В init, а не в applicationDidFinishLaunching: обработчики должны стоять до старта движка.
+        for sig in [SIGTERM, SIGINT, SIGHUP] {
+            signal(sig, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
+            source.setEventHandler { NSApplication.shared.terminate(nil) }
+            source.resume()
+            signalSources.append(source)
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
