@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Генерирует индексируемые русские версии страниц с переключателем EN/RU:
+Generates indexable Russian versions of the pages with an EN/RU switcher:
   site/index.html   → site/ru/index.html   (/ru/)
   site/install.html → site/ru/install.html (/ru/install)
 
-Почему так, а не JS-своп: исходники держат русский текст в атрибутах data-ru и
-подменяют его на лету скриптом. Поисковики (особенно Яндекс) индексируют отрендеренный
-DOM = английский, а текст из атрибутов не ранжируют. Плюс язык выбирался по
-localStorage/navigator.language — «рандомно» между визитами. Чтобы RU-запросы могли найти
-сайт и язык был детерминирован, нужны отдельные статические страницы на своих URL с
-lang=ru, RU-мета и взаимным hreflang. Этот скрипт — единый источник: правишь EN-исходник
-(включая data-ru), перегенерируешь — EN и RU не разъезжаются.
+Why this and not a JS swap: the sources keep the Russian text in data-ru attributes and
+replace it on the fly with a script. Search engines (especially Yandex) index the rendered
+DOM = English, and do not rank text from attributes. Also the language was picked by
+localStorage/navigator.language - "randomly" between visits. For RU queries to find the
+site and for the language to be deterministic, separate static pages on their own URLs are needed, with
+lang=ru, RU meta and mutual hreflang. This script is the single source: edit the EN source
+(including data-ru), regenerate - EN and RU do not drift apart.
 
-Запуск: python3 scripts/build-ru.py   (нужен lxml: pip install lxml / uv pip install lxml)
-Встроен в scripts/deploy-site.sh — регенерация перед каждым деплоем.
+Run: python3 scripts/build-ru.py   (needs lxml: pip install lxml / uv pip install lxml)
+Wired into scripts/deploy-site.sh - regenerated before every deploy.
 """
 import json
 import re
@@ -24,11 +24,11 @@ from pathlib import Path
 try:
     from lxml import html
 except ImportError:
-    sys.exit("Нужен lxml: `pip install lxml` или `uv pip install lxml`")
+    sys.exit("lxml is required: `pip install lxml` or `uv pip install lxml`")
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# --- JSON-LD для главной (RU) ---
+# --- JSON-LD for the home page (RU) ---
 RU_SOFTWARE = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -77,7 +77,7 @@ RU_FAQ = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "r
                           "acceptedAnswer": {"@type": "Answer", "text": a}}
                          for q, a in RU_FAQ_QA]}
 
-# --- страницы для генерации ---
+# --- pages to generate ---
 PAGES = [
     {
         "src": "site/index.html", "out": "site/ru/index.html",
@@ -101,7 +101,7 @@ PAGES = [
     },
 ]
 
-# ссылки на RU-версии (на RU-страницах), кроме кнопок переключателя языка (.langbtn)
+# links to the RU versions (on RU pages), except the language switcher buttons (.langbtn)
 RU_LINK_MAP = {
     "/": "/ru/", "/index.html": "/ru/",
     "/install": "/ru/install", "/install.html": "/ru/install",
@@ -114,7 +114,7 @@ RU_LINK_MAP = {
 
 
 def set_inner_html(el, fragment):
-    """Заменить содержимое элемента распарсенным HTML-фрагментом из data-ru."""
+    """Replace the element's content with an HTML fragment parsed from data-ru."""
     wrapper = html.fragment_fromstring(fragment, create_parent="div")
     el.text = wrapper.text
     for child in list(el):
@@ -124,8 +124,8 @@ def set_inner_html(el, fragment):
 
 
 def fix_relative_links(doc):
-    """Страница лежит в /ru/, поэтому относительные ссылки (Zwitch.dmg, install.html)
-    надо сделать root-absolute, иначе резолвятся в /ru/Zwitch.dmg → 404."""
+    """The page lives in /ru/, so relative links (Zwitch.dmg, install.html)
+    must be made root-absolute, otherwise they resolve to /ru/Zwitch.dmg → 404."""
     for el in doc.iter():
         for attr in ("href", "src"):
             v = el.get(attr)
@@ -137,14 +137,14 @@ def fix_relative_links(doc):
 
 
 def localize_ru_links(doc):
-    """На RU-странице внутренние ссылки ведём на их RU-версии. Кнопки переключателя
-    языка (.langbtn) не трогаем — их EN-ссылка должна указывать на EN-версию."""
+    """On an RU page, internal links point to their RU versions. The language switcher
+    buttons (.langbtn) are left alone - their EN link must point to the EN version."""
     for a in doc.xpath("//a[@href]"):
         if "langbtn" in (a.get("class") or ""):
             continue
         if a.get("href") in RU_LINK_MAP:
             a.set("href", RU_LINK_MAP[a.get("href")])
-    # редирект скачивания → RU-гайд установки
+    # redirect the download → RU install guide
     for el in doc.xpath("//*[@onclick]"):
         oc = el.get("onclick")
         if "'/install.html" in oc:
@@ -159,7 +159,7 @@ def first(doc, xp):
 def build(cfg):
     doc = html.fromstring((ROOT / cfg["src"]).read_text(encoding="utf-8"))
 
-    # 1) data-ru → innerHTML, убрать атрибут
+    # 1) data-ru → innerHTML, remove the attribute
     for el in doc.xpath("//*[@data-ru]"):
         set_inner_html(el, el.get("data-ru"))
         del el.attrib["data-ru"]
@@ -189,20 +189,20 @@ def build(cfg):
         if el is not None:
             el.set(attr, cfg["canonical"])
 
-    # 4) JSON-LD → RU (только где есть)
+    # 4) JSON-LD → RU (only where present)
     if cfg["ld"]:
         ld = doc.xpath('//script[@type="application/ld+json"]')
         for el, data in zip(ld, cfg["ld"]):
             el.text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
-    # 5) переключатель: активна кнопка RU
+    # 5) switcher: the RU button is active
     for a in doc.xpath('//a[contains(@class,"langbtn")]'):
         cls = (a.get("class") or "").replace("on", "").split()
         if (a.get("href") or "").startswith("/ru"):
             cls.append("on")
         a.set("class", " ".join(cls).strip())
 
-    # 6) ссылки → root-absolute, затем → RU-версии
+    # 6) links → root-absolute, then → RU versions
     fix_relative_links(doc)
     localize_ru_links(doc)
 

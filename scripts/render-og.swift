@@ -6,10 +6,10 @@ img.lockFocus()
 let ctx = NSGraphicsContext.current!
 ctx.imageInterpolation = .high
 
-// фон
+// background
 NSColor(srgbRed: 0.039, green: 0.047, blue: 0.063, alpha: 1).setFill()
 NSRect(x: 0, y: 0, width: W, height: H).fill()
-// тёплое свечение градиента бренда
+// warm glow of the brand gradient
 if let g = NSGradient(colors: [
     NSColor(srgbRed: 0.0, green: 0.85, blue: 0.65, alpha: 0.20),
     NSColor(srgbRed: 0.14, green: 0.58, blue: 1.0, alpha: 0.12),
@@ -18,7 +18,7 @@ if let g = NSGradient(colors: [
            toCenter: NSPoint(x: W*0.78, y: H*0.92), radius: 620, options: [])
 }
 
-// Z-сквиркл слева
+// Z squircle on the left
 let side = CGFloat(300)
 let ix = CGFloat(96), iy = (H - side)/2
 let r = NSRect(x: ix, y: iy, width: side, height: side)
@@ -31,7 +31,7 @@ NSAttributedString(string: "Z", attributes: [.font: NSFont.systemFont(ofSize: si
     .draw(in: NSRect(x: r.minX, y: r.midY - side*0.40, width: side, height: side*0.8))
 NSGraphicsContext.restoreGraphicsState()
 
-// текст справа
+// text on the right
 let tx = ix + side + 64
 let mono = NSFont.monospacedSystemFont(ofSize: 92, weight: .heavy)
 NSAttributedString(string: "Zwitch", attributes: [.font: mono, .foregroundColor: NSColor.white])
@@ -46,7 +46,7 @@ NSAttributedString(string: "getzwitch.app",
     .draw(at: NSPoint(x: tx + 4, y: H*0.22))
 
 img.unlockFocus()
-// путь относительно скрипта (scripts → site), без личных путей
+// path relative to the script (scripts → site), without personal paths
 let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
     .deletingLastPathComponent().appendingPathComponent("site/og.png").path
 if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
