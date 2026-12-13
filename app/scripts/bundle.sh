@@ -23,10 +23,18 @@ SU_KEY_FILE="Resources/SUPublicEDKey"
 SU_PUBLIC_KEY="$(tr -d ' \r\n' < "$SU_KEY_FILE" 2>/dev/null || true)"
 [ -n "$SU_PUBLIC_KEY" ] || { echo "✘ нет публичного ключа Sparkle: ${SU_KEY_FILE} отсутствует или пуст (generate_keys из поставки Sparkle)"; exit 1; }
 
-echo "▸ swift build -c release"
-swift build -c release
+# Архитектуры сборки (через пробел). По умолчанию universal: сайт обещает Apple Silicon и Intel.
+# Для быстрой локальной итерации: ARCHS="$(uname -m)" (так делает run-local.sh).
+ARCHS="${ARCHS:-arm64 x86_64}"
+ARCH_ARGS=()
+for a in $ARCHS; do ARCH_ARGS+=(--arch "$a"); done
 
-BIN="$(swift build -c release --show-bin-path)/${EXEC}"
+echo "▸ swift build -c release (${ARCHS})"
+swift build -c release "${ARCH_ARGS[@]}"
+
+# Каталог продуктов считаем один раз и с теми же аргументами: путь зависит от набора --arch.
+BIN_DIR="$(swift build -c release "${ARCH_ARGS[@]}" --show-bin-path)"
+BIN="${BIN_DIR}/${EXEC}"
 [ -f "$BIN" ] || { echo "Бинарь не найден: $BIN"; exit 1; }
 
 echo "▸ собираю ${OUT}"
@@ -34,8 +42,16 @@ rm -rf "$OUT"
 mkdir -p "${OUT}/Contents/MacOS" "${OUT}/Contents/Resources" "${OUT}/Contents/Frameworks"
 cp "$BIN" "${OUT}/Contents/MacOS/${APP_NAME}"
 
+# Гвард: в бинаре должны быть все запрошенные архитектуры (иначе на Intel-маке не запустится).
+HAVE_ARCHS="$(lipo -archs "${OUT}/Contents/MacOS/${APP_NAME}")"
+for a in $ARCHS; do
+  case " $HAVE_ARCHS " in
+    *" $a "*) ;;
+    *) echo "✘ в ${OUT}/Contents/MacOS/${APP_NAME} нет архитектуры ${a} (есть: ${HAVE_ARCHS})"; exit 1 ;;
+  esac
+done
+
 # Sparkle.framework: из bin-path сборки, иначе из артефакта SPM.
-BIN_DIR="$(swift build -c release --show-bin-path)"
 SPARKLE_SRC="${BIN_DIR}/Sparkle.framework"
 if [ ! -d "$SPARKLE_SRC" ]; then
   SPARKLE_SRC="$(ls -d .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-*/Sparkle.framework 2>/dev/null | head -1)"

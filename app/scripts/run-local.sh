@@ -11,8 +11,9 @@ echo "▸ закрываю запущенный экземпляр"
 pkill -f "Zwitch.app/Contents/MacOS/Zwitch" 2>/dev/null || true
 sleep 0.3
 
-# bundle.sh сам выберет «Zwitch Dev», если нет Developer ID
-./scripts/bundle.sh
+# bundle.sh сам выберет «Zwitch Dev», если нет Developer ID.
+# Только нативная архитектура: локальная сборка быстрее, universal нужен лишь релизу (dmg.sh).
+ARCHS="$(uname -m)" ./scripts/bundle.sh
 
 echo "▸ ставлю в $APP"
 rm -rf "$APP"
