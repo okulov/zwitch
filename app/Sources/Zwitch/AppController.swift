@@ -4,25 +4,25 @@ import SwiftUI
 import ZwitchCore
 import ZwitchKit
 
-/// Главный координатор. @MainActor — всё UI-состояние меняется только здесь.
-/// Движок и SwitchController живут вне main; их колбэки делают hop на main.
+/// Main coordinator. @MainActor - all UI state changes only here.
+/// The engine and SwitchController live off main; their callbacks hop to main.
 @MainActor
 final class AppController: ObservableObject {
-    /// Единственный экземпляр — нужен и SwiftUI-сценам, и для показа онбординг-окна из кода.
+    /// The only instance - needed by SwiftUI scenes and for showing the onboarding window from code.
     static let shared = AppController()
 
     @Published var health: EngineHealth = .disabled
     @Published var isRunning = false
     @Published var globeFree = true
-    /// НЕ @Published: ни одна вьюха его не читает, а publish на каждом свитче перерисовывал иконку меню-бара.
+    /// NOT @Published: no view reads it, and publishing on every switch redrew the menu bar icon.
     var lastSwitch = "—"
-    @Published var layouts: [String] = []      // системные включённые раскладки
+    @Published var layouts: [String] = []      // system-enabled layouts
     @Published var config: ZwitchConfig
-    /// Версия новой сборки, о которой сообщил апдейтер (nil — обновления нет). Значение ставит UpdaterService.
+    /// Version of the new build reported by the updater (nil - no update). The value is set by UpdaterService.
     @Published private(set) var updatePending: String?
     @Published var isTesting = false
     @Published var lastTestedKey = ""
-    private var userEnabled = true        // пользователь не выключал вручную
+    private var userEnabled = true        // the user did not turn it off manually
 
     private var engine: EventTapEngine?
     private var switchController: SwitchController?
@@ -30,11 +30,11 @@ final class AppController: ObservableObject {
     private let globe = GlobeKeyManager()
     private let store = ConfigStore()
     private var capsRemapActive = false
-    private let remapper = KeyRemapper()   // Caps Lock → F18, живёт только пока движок запущен с триггером Caps Lock
+    private let remapper = KeyRemapper()   // Caps Lock → F18, lives only while the engine runs with the Caps Lock trigger
 
     var triggerKind: TriggerKind { config.trigger }
     var strings: Strings { Strings(config.language) }
-    /// Единый источник правды «что показывать» (тестируется в PresentationTests).
+    /// Single source of truth for "what to show" (tested in PresentationTests).
     var actions: UIActions {
         Presentation.actions(health: health,
                              hasInputMonitoring: Permissions.hasInputMonitoring,
@@ -43,13 +43,13 @@ final class AppController: ObservableObject {
     var isProblem: Bool { Presentation.isProblem(health) }
     var hasAccessibility: Bool { Permissions.hasAccessibility }
     var launchAtLoginEnabled: Bool { LaunchAtLogin.isEnabled }
-    /// Иконка в меню-баре: настройка пользователя, но проблема движка или ожидающее обновление её возвращают.
+    /// Menu bar icon: a user setting, but an engine problem or a pending update brings it back.
     var iconVisible: Bool {
         Presentation.isMenuBarIconVisible(showIcon: config.showMenuBarIcon, health: health,
                                           updatePending: updatePending != nil)
     }
 
-    /// Человекочитаемое имя раскладки (без кода) — для меню/статуса.
+    /// Human-readable layout name (without the code) - for the menu/status.
     func displayName(_ id: String) -> String { InputSourceSwitcher.displayName(for: id) }
 
     private var wakeTask: Task<Void, Never>?
@@ -58,7 +58,7 @@ final class AppController: ObservableObject {
     private var onboardingWindowDelegate: WindowCloseDelegate?
     private var settingsWindow: NSWindow?
     private var settingsWindowDelegate: WindowCloseDelegate?
-    /// Sparkle живёт весь процесс (плановые проверки раз в сутки).
+    /// Sparkle lives for the whole process (scheduled checks once a day).
     private var updater: UpdaterService!
 
     init() {
@@ -73,16 +73,16 @@ final class AppController: ObservableObject {
         startEngine()
         observeWake()
         startPolling()
-        // Первый запуск / незавершённая настройка — показать онбординг (после старта рунлупа).
+        // First launch / unfinished setup - show onboarding (after the run loop starts).
         DispatchQueue.main.async { [weak self] in self?.presentOnboardingIfNeeded() }
     }
 
     deinit { wakeTask?.cancel(); pollTask?.cancel() }
 
-    /// Фоновый опрос состояния. Нативное меню-бар меню не перерисовывается после открытия,
-    /// а окно нельзя показать во время трекинга меню — поэтому держим health/движок всегда
-    /// свежими, чтобы меню при открытии уже было правильным, а окно всплывало по факту
-    /// появления блокера (например, пользователь занял Globe в System Settings).
+    /// Background state polling. The native menu bar menu is not redrawn after it opens,
+    /// and a window cannot be shown while the menu is tracking - so we keep health/the engine always
+    /// fresh, so the menu is already correct when it opens and the window pops up as soon as
+    /// a blocker appears (for example, the user took Globe in System Settings).
     private func startPolling() {
         pollTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
@@ -93,22 +93,22 @@ final class AppController: ObservableObject {
         }
     }
 
-    /// Лёгкий тик: только дешёвые проверки (Globe через CFPreferences + Accessibility) и
-    /// согласование движка. НЕ дёргаем TIS (applyLayouts) на каждом тике — список раскладок
-    /// меняется редко и освежается при открытии меню/настроек, на старте движка и в окне онбординга.
-    /// Окно онбординга тут НЕ показываем — только статус в меню; окно всплывает лишь на запуске.
+    /// Light tick: only cheap checks (Globe via CFPreferences + Accessibility) and
+    /// engine reconciliation. We do NOT hit TIS (applyLayouts) on every tick - the layout list
+    /// changes rarely and is refreshed when the menu/settings open, on engine start and in the onboarding window.
+    /// We do NOT show the onboarding window here - only the status in the menu; the window pops up only at launch.
     private func tick() {
         refreshGlobe()
         recomputeHealth()
         let run = EngineState.shouldRun(engineInputs)
         if run, !isRunning { startEngine() }
         else if !run, isRunning { stopEngine() }
-        // tap вырублен насовсем (re-enable в движке не помог) → пересоздаём движок.
+        // the tap is dead for good (re-enable in the engine did not help) → recreate the engine.
         else if isRunning, engine?.health == .tapDisabled { startEngine() }
         syncCapsRemap()
     }
 
-    /// После сна/пробуждения event tap часто умирает — пересоздаём движок на wake.
+    /// After sleep/wake the event tap often dies - recreate the engine on wake.
     private func observeWake() {
         wakeTask = Task { @MainActor [weak self] in
             let center = NSWorkspace.shared.notificationCenter
@@ -119,11 +119,11 @@ final class AppController: ObservableObject {
         }
     }
 
-    /// Список всех включённых в системе раскладок — для Settings.
+    /// List of all layouts enabled in the system - for Settings.
     func enabledSourceIDs() -> [String] { InputSourceSwitcher.enabledSelectableSourceIDs() }
 
     private func applyLayouts() {
-        setIfChanged(\.layouts, enabledSourceIDs())   // все системные включённые раскладки
+        setIfChanged(\.layouts, enabledSourceIDs())   // all system-enabled layouts
     }
 
     func checkForUpdates() { updater.checkForUpdates() }
@@ -132,19 +132,19 @@ final class AppController: ObservableObject {
         set { updater.automaticallyChecks = newValue }
     }
 
-    /// @Published шлёт objectWillChange на КАЖДОЕ присвоение, даже того же значения, и SwiftUI
-    /// пересобирает MenuBarExtra → AppKit перерисовывает снимки иконки меню-бара. Из тика раз
-    /// в 3 с это стоило ~0.8% CPU в простое (замер 2026-12-13). Поэтому поля, которые
-    /// обновляются по опросу, присваиваем только при реальном изменении.
-    /// Безопасно для вьюх, читающих права напрямую (hasAccessibility, actions): смена
-    /// Accessibility всегда меняет health (.noAccessibility — первый приоритет в EngineState).
+    /// @Published sends objectWillChange on EVERY assignment, even of the same value, and SwiftUI
+    /// rebuilds MenuBarExtra → AppKit redraws the menu bar icon snapshots. From a tick every
+    /// 3 s this cost ~0.8% CPU at idle (measured 2026-12-13). So fields that
+    /// are updated by polling are assigned only on a real change.
+    /// Safe for views that read permissions directly (hasAccessibility, actions): a change in
+    /// Accessibility always changes health (.noAccessibility is the first priority in EngineState).
     private func setIfChanged<T: Equatable>(_ keyPath: ReferenceWritableKeyPath<AppController, T>, _ value: T) {
         if self[keyPath: keyPath] != value { self[keyPath: keyPath] = value }
     }
 
-    // MARK: - health (авторитетная композиция)
+    // MARK: - health (authoritative composition)
 
-    /// Снимок входов для чистой логики EngineState (тестируется в EngineStateTests).
+    /// Snapshot of inputs for the pure EngineState logic (tested in EngineStateTests).
     private var engineInputs: EngineInputs {
         EngineInputs(hasAccessibility: Permissions.hasAccessibility,
                      layoutCount: layouts.count,
@@ -166,8 +166,8 @@ final class AppController: ObservableObject {
     func startEngine() {
         stopEngine()
         applyLayouts(); refreshGlobe()
-        // Блокеры (нет прав / <2 раскладок / Fn при занятом Globe) — не запускаем перехват,
-        // оставляем нативное переключение. Единый источник правды — EngineState.
+        // Blockers (no permissions / <2 layouts / Fn while Globe is taken) - we do not start interception,
+        // leaving native switching in place. The single source of truth is EngineState.
         guard !EngineState.isBlocked(engineInputs) else { recomputeHealth(); return }
 
         let switcher = InputSourceSwitcher()
@@ -192,8 +192,8 @@ final class AppController: ObservableObject {
         recomputeHealth()
     }
 
-    /// Согласует назначение Caps Lock → F18 с условием (триггер + движок + нет Secure Input).
-    /// Лаг до 3 с при старте/конце Secure Input допустим.
+    /// Reconciles the Caps Lock → F18 remap with the condition (trigger + engine + no Secure Input).
+    /// A lag of up to 3 s at the start/end of Secure Input is acceptable.
     private func syncCapsRemap() {
         let want = CapsLockRemap.shouldBeActive(trigger: triggerKind, engineRunning: isRunning,
                                                 secureInput: Permissions.isSecureInputActive)
@@ -207,8 +207,8 @@ final class AppController: ObservableObject {
 
     func stopEngine() {
         engine?.stop(); engine = nil; switchController = nil; isRunning = false
-        // Безусловно: startEngine() начинается со stopEngine(), поэтому назначение, оставшееся
-        // после краша, снимается при старте — в том числе когда движок заблокирован.
+        // Unconditional: startEngine() begins with stopEngine(), so a remap left over
+        // after a crash is removed at start - including when the engine is blocked.
         remapper.removeCapsLockRemap()
         capsRemapActive = false
         recomputeHealth()
@@ -219,19 +219,19 @@ final class AppController: ObservableObject {
         if userEnabled { startEngine() } else { stopEngine() }
     }
 
-    /// Привести перехват в соответствие со состоянием: снять при блокере, поднять при снятии.
-    /// Вызывается при открытии меню/настроек. Фикс конфликта, если блокер возник во время работы.
+    /// Bring interception in line with the state: stop it on a blocker, start it when the blocker clears.
+    /// Called when the menu/settings open. Fixes a conflict if a blocker appeared while running.
     func reconcile() {
         refresh()
         let run = EngineState.shouldRun(engineInputs)
-        if run, !isRunning { startEngine() }       // подняли (права/Globe появились, не выключали)
-        else if !run, isRunning { stopEngine() }   // сняли (блокер / выключено) — без конфликта
+        if run, !isRunning { startEngine() }       // started (permissions/Globe appeared, was not turned off)
+        else if !run, isRunning { stopEngine() }   // stopped (blocker / turned off) - no conflict
     }
 
     // MARK: - settings
 
-    /// Применить новый конфиг: сохранить, пересчитать раскладки, перезапустить движок.
-    /// Применить настройки из окна (staged): триггер, язык, автозапуск, автопроверка обновлений — одним «Готово».
+    /// Apply a new config: save, recompute layouts, restart the engine.
+    /// Apply settings from the window (staged): trigger, language, launch at login, auto-check for updates - all with one "Done".
     func apply(trigger: TriggerKind, language: AppLanguage, launchAtLogin: Bool, showMenuBarIcon: Bool,
                autoCheckUpdates: Bool) {
         config.trigger = trigger
@@ -239,13 +239,13 @@ final class AppController: ObservableObject {
         config.showMenuBarIcon = showMenuBarIcon
         store.save(config)
         if launchAtLogin != LaunchAtLogin.isEnabled { setLaunchAtLogin(launchAtLogin) }
-        if autoCheckUpdates != self.autoCheckUpdates { self.autoCheckUpdates = autoCheckUpdates }   // пишем только изменение
+        if autoCheckUpdates != self.autoCheckUpdates { self.autoCheckUpdates = autoCheckUpdates }   // write only on change
         applyLayouts()
-        if userEnabled { startEngine() } else { stopEngine() }   // уважаем ручное выкл.
+        if userEnabled { startEngine() } else { stopEngine() }   // respect the manual off
     }
 
-    /// Пользователь вытащил иконку из меню-бара (⌘-перетаскивание): запоминаем скрытие.
-    /// Идемпотентно — повторный вызов с уже скрытой иконкой ничего не пишет.
+    /// The user dragged the icon out of the menu bar (⌘-drag): remember the hiding.
+    /// Idempotent - a repeated call with an already hidden icon writes nothing.
     func hideIconByUser() {
         guard config.showMenuBarIcon else { return }
         config.showMenuBarIcon = false
@@ -259,19 +259,19 @@ final class AppController: ObservableObject {
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
 
-    /// Открыть System Settings → Keyboard. Подтверждено тестами: программно (CFPreferences,
-    /// даже + activateSettings -u) Globe live НЕ освобождается — нативный остаётся активен,
-    /// получается двойное переключение. Только GUI применяет это вживую. Все аналоги так же.
+    /// Open System Settings → Keyboard. Confirmed by tests: programmatically (CFPreferences,
+    /// even + activateSettings -u) Globe is NOT freed live - the native one stays active,
+    /// resulting in double switching. Only the GUI applies it live. All analogs behave the same.
     func freeGlobe() { openKeyboardSettings() }
 
-    // MARK: - язык / автозапуск / key-tester
+    // MARK: - language / launch at login / key tester
 
 
     func setLaunchAtLogin(_ on: Bool) {
-        if LaunchAtLogin.setEnabled(on) {           // конфиг сохраняем только если SMAppService отработал
+        if LaunchAtLogin.setEnabled(on) {           // save config only if SMAppService succeeded
             config.launchAtLogin = on; store.save(config)
         }
-        objectWillChange.send()                     // UI читает фактический SMAppService.status
+        objectWillChange.send()                     // the UI reads the actual SMAppService.status
     }
 
     func startKeyTest() {
@@ -284,7 +284,7 @@ final class AppController: ObservableObject {
         if tester.start() { keyTester = tester; isTesting = true; lastTestedKey = "" }
     }
 
-    /// Безопасно звать без активного теста: @Published не трогаем, если ничего не менялось.
+    /// Safe to call without an active test: we do not touch @Published if nothing changed.
     func stopKeyTest() {
         keyTester?.stop(); keyTester = nil
         setIfChanged(\.isTesting, false)
@@ -293,10 +293,10 @@ final class AppController: ObservableObject {
 
     private func open(_ s: String) { if let u = URL(string: s) { NSWorkspace.shared.open(u) } }
 
-    // MARK: - онбординг-окно
+    // MARK: - onboarding window
 
-    /// Показать окно настройки, если есть блокер (нет прав / <2 раскладок / Fn при занятом Globe).
-    /// Если всё ок — не дёргаем пользователя.
+    /// Show the setup window if there is a blocker (no permissions / <2 layouts / Fn while Globe is taken).
+    /// If everything is fine - we do not bother the user.
     func presentOnboardingIfNeeded() {
         refresh()
         guard onboardingWindow == nil, EngineState.isBlocked(engineInputs) else { return }
@@ -308,8 +308,8 @@ final class AppController: ObservableObject {
         win.styleMask = [.titled, .closable]
         win.isReleasedWhenClosed = false
         win.center()
-        // Закрытие крестиком не зовёт наш onClose — делегат сбрасывает ссылку и возвращает
-        // activation policy в .accessory, если другое окно не открыто (иначе осталась бы иконка в Dock).
+        // Closing with the red button does not call our onClose - the delegate clears the reference and returns
+        // the activation policy to .accessory if no other window is open (otherwise a Dock icon would remain).
         let delegate = WindowCloseDelegate { [weak self] in
             self?.onboardingWindow = nil
             self?.onboardingWindowDelegate = nil
@@ -318,8 +318,8 @@ final class AppController: ObservableObject {
         win.delegate = delegate
         onboardingWindowDelegate = delegate
         onboardingWindow = win
-        // LSUIElement-приложение без Dock-иконки не выводит окно на фронт надёжно одним
-        // makeKeyAndOrderFront — временно переключаемся в .regular (как для Settings).
+        // An LSUIElement app without a Dock icon does not reliably bring a window to the front with just
+        // makeKeyAndOrderFront - temporarily switch to .regular (as for Settings).
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         win.makeKeyAndOrderFront(nil)
@@ -327,13 +327,13 @@ final class AppController: ObservableObject {
     }
 
     func closeOnboarding() {
-        onboardingWindow?.close()   // дёрнет windowWillClose → делегат сбросит ссылки
+        onboardingWindow?.close()   // triggers windowWillClose → the delegate clears the references
     }
 
-    // MARK: - окно настроек
+    // MARK: - settings window
 
-    /// Показать настройки. Если окно уже есть — выводим его на фронт, второе не создаём
-    /// (так же работает повторный запуск приложения).
+    /// Show settings. If the window already exists - bring it to the front, do not create a second one
+    /// (a repeated app launch works the same way).
     func showSettings() {
         if let win = settingsWindow {
             bringToFront(win)
@@ -347,7 +347,7 @@ final class AppController: ObservableObject {
         win.isReleasedWhenClosed = false
         win.center()
         let delegate = WindowCloseDelegate { [weak self] in
-            // Тест клавиш не должен пережить окно: onDisappear у NSHostingController при закрытии ненадёжен.
+            // The key test must not outlive the window: onDisappear of NSHostingController is unreliable on close.
             self?.stopKeyTest()
             self?.settingsWindow = nil
             self?.settingsWindowDelegate = nil
@@ -360,18 +360,18 @@ final class AppController: ObservableObject {
     }
 
     func closeSettings() {
-        settingsWindow?.close()   // windowWillClose → делегат сбросит ссылки и policy
+        settingsWindow?.close()   // windowWillClose → the delegate clears the references and policy
     }
 
-    /// .accessory (нет Dock-иконки) только когда закрыты ОБА окна и Sparkle не показывает своё:
-    /// иначе закрытие одного спрятало бы Zwitch из Dock/Cmd+Tab при открытом другом.
+    /// .accessory (no Dock icon) only when BOTH windows are closed and Sparkle is not showing its own:
+    /// otherwise closing one would hide Zwitch from Dock/Cmd+Tab while the other is open.
     func restoreAccessoryPolicyIfNoWindows() {
         guard settingsWindow == nil, onboardingWindow == nil, updater?.isShowingUI != true else { return }
         NSApp.setActivationPolicy(.accessory)
     }
 
-    /// LSUIElement-приложение не выводит окно на фронт одним makeKeyAndOrderFront —
-    /// на время показа переключаемся в .regular.
+    /// An LSUIElement app does not bring a window to the front with just makeKeyAndOrderFront -
+    /// switch to .regular for the duration of the display.
     private func bringToFront(_ win: NSWindow) {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
@@ -380,8 +380,8 @@ final class AppController: ObservableObject {
     }
 }
 
-/// Сбрасывает ссылку на окно при ЛЮБОМ закрытии (включая красную кнопку), иначе повторный
-/// показ окна был бы заблокирован висящей ссылкой. Общий для онбординга и настроек.
+/// Clears the window reference on ANY close (including the red button), otherwise a repeated
+/// window show would be blocked by a dangling reference. Shared by onboarding and settings.
 @MainActor
 final class WindowCloseDelegate: NSObject, NSWindowDelegate {
     private let onClose: () -> Void

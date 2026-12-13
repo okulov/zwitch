@@ -1,22 +1,22 @@
-/// Сменный движок перехвата. v1 — EventTapEngine (CGEventTap, в таргете приложения).
-/// v2 (если спайк по Fn провалится) — DriverEngine (DriverKit), без переписывания остального.
+/// Swappable interception engine. v1 is EventTapEngine (CGEventTap, in the app target).
+/// v2 (if the Fn spike fails) would be DriverEngine (DriverKit), without rewriting the rest.
 ///
-/// Движок лишь поставляет дискретные TriggerEvent и принимает решение fire наружу;
-/// вся логика tap-vs-hold живёт в TriggerStateMachine, переключение — в делегате.
+/// The engine only supplies discrete TriggerEvents and passes the fire decision outward;
+/// all tap-vs-hold logic lives in TriggerStateMachine, switching lives in the delegate.
 
 public protocol InterceptionEngineDelegate: AnyObject, Sendable {
-    /// Распознан чистый tap триггера — пора переключить раскладку.
+    /// A clean trigger tap was recognized - time to switch the layout.
     func engineDidFire()
 }
 
 public enum EngineHealth: Equatable, Sendable, CaseIterable {
     case active
-    case disabled           // перехват выключен пользователем (не ошибка)
-    case needsLayouts       // включено < 2 раскладок
+    case disabled           // interception turned off by the user (not an error)
+    case needsLayouts       // fewer than 2 layouts enabled
     case noInputMonitoring
     case noAccessibility
     case tapDisabled
-    case globeNotFree       // AppleFnUsageType != 0 при Fn-триггере
+    case globeNotFree       // AppleFnUsageType != 0 with the Fn trigger
     case secureInput
 }
 

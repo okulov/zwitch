@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 import ZwitchCore
 
-/// Zwitch — меню-бар приложение (LSUIElement).
+/// Zwitch - a menu bar app (LSUIElement).
 @main
 struct ZwitchApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -14,8 +14,8 @@ struct ZwitchApp: App {
                                                          updatePending: controller.updatePending != nil),
                      isInserted: Binding(
                         get: { controller.iconVisible },
-                        // Система снимает иконку только когда пользователь вытащил её ⌘-перетаскиванием.
-                        // true не пишем: видимостью управляют настройка и iconVisible.
+                        // The system removes the icon only when the user dragged it out with ⌘-drag.
+                        // We do not write true: visibility is controlled by the setting and iconVisible.
                         set: { if !$0 { controller.hideIconByUser() } })) {
             MenuContent(controller: controller)
         }
@@ -30,7 +30,7 @@ struct MenuContent: View {
 
     var body: some View {
         Text(statusLine)
-            .onAppear { controller.reconcile() }   // мгновенно освежить (фоновый поллинг и так держит свежим)
+            .onAppear { controller.reconcile() }   // refresh immediately (background polling keeps it fresh anyway)
 
         if let v = controller.updatePending {
             Divider()

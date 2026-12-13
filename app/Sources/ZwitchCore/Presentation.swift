@@ -1,6 +1,6 @@
-/// Единый источник правды: какие действия/блоки показывать для данного состояния.
-/// И меню, и Settings рендерят ИЗ этой чистой структуры — отсюда консистентность.
-/// Покрыто тестами, чтобы состояния не рассинхронились.
+/// Single source of truth: which actions/blocks to show for a given state.
+/// Both the menu and Settings render FROM this pure struct, which keeps them consistent.
+/// Covered by tests so the states do not drift apart.
 
 public struct UIActions: Equatable, Sendable {
     public var requestAccessibility = false
@@ -9,18 +9,18 @@ public struct UIActions: Equatable, Sendable {
 }
 
 public enum Presentation {
-    /// Проблемные состояния, требующие действий онбординга.
-    /// .active и .disabled — НЕ проблемы (выключено пользователем — норма).
+    /// Problem states that need onboarding actions.
+    /// .active and .disabled are NOT problems (turned off by the user is normal).
     public static func isProblem(_ health: EngineHealth) -> Bool {
         switch health {
-        case .active, .disabled, .secureInput: return false   // secureInput транзиентно, не чинится действием
+        case .active, .disabled, .secureInput: return false   // secureInput is transient, not fixed by an action
         default: return true
         }
     }
 
-    /// Видна ли иконка меню-бара. Скрытая иконка всё равно появляется при проблеме
-    /// (чтобы пользователь увидел, что движок сломан) и при найденном обновлении.
-    /// Secure Input — не проблема (транзиентно), иконку не показывает.
+    /// Whether the menu bar icon is visible. A hidden icon still appears on a problem
+    /// (so the user sees the engine is broken) and when an update is found.
+    /// Secure Input is not a problem (transient) and does not show the icon.
     public static func isMenuBarIconVisible(showIcon: Bool,
                                             health: EngineHealth,
                                             updatePending: Bool) -> Bool {
@@ -31,9 +31,9 @@ public enum Presentation {
                                hasInputMonitoring: Bool,
                                hasAccessibility: Bool) -> UIActions {
         var a = UIActions()
-        guard isProblem(health) else { return a }   // .active / .disabled → ничего
-        // Input Monitoring пользователю не показываем: для session-tap достаточно Accessibility
-        // (после его выдачи ListenEvent-доступ удовлетворяется сам). hasInputMonitoring не учитываем.
+        guard isProblem(health) else { return a }   // .active / .disabled → nothing
+        // We do not show Input Monitoring to the user: for a session tap Accessibility is enough
+        // (once granted, ListenEvent access is satisfied on its own). hasInputMonitoring is ignored.
         a.requestAccessibility = !hasAccessibility
         a.needsLayoutsHint = (health == .needsLayouts)
         a.freeGlobe = (health == .globeNotFree)

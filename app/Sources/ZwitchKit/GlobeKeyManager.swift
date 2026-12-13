@@ -1,24 +1,24 @@
 import Foundation
 import ZwitchCore
 
-/// Чтение системного ключа `com.apple.HIToolbox` → `AppleFnUsageType`.
-/// `0` = Do Nothing (Globe свободен для нашего триггера) — подтверждено эмпирически.
+/// Reads the system key `com.apple.HIToolbox` → `AppleFnUsageType`.
+/// `0` = Do Nothing (Globe is free for our trigger) - confirmed empirically.
 ///
-/// ВАЖНО: программную ЗАПИСЬ этого ключа намеренно НЕ делаем. Её isGlobeFree() читал бы
-/// обратно как «свободно», хотя WindowServer не подхватил значение live (нужен перезаход),
-/// и Zwitch конфликтовал бы с нативным Globe (двойное переключение). Освобождение Globe
-/// делается пользователем в System Settings (там значение применяется вживую).
+/// IMPORTANT: we deliberately do NOT write this key programmatically. isGlobeFree() would read
+/// it back as "free" even though WindowServer did not pick the value up live (a re-login is needed),
+/// and Zwitch would conflict with the native Globe (double switching). Freeing Globe
+/// is done by the user in System Settings (the value applies live there).
 public struct GlobeKeyManager: Sendable {
     static let domain = "com.apple.HIToolbox"
     static let key = "AppleFnUsageType"
 
     public init() {}
 
-    /// Текущее значение. nil — ключ не задан (трактуем как «неизвестно, не свободен»).
+    /// Current value. nil - the key is not set (treated as "unknown, not free").
     ///
-    /// ВАЖНО: сначала синхронизируем домен. CFPreferences в долгоживущем процессе кэширует
-    /// значения; без сброса кэша мы бы читали старое значение после того, как пользователь
-    /// поменял Globe в System Settings (статус «Активно» не обновлялся бы).
+    /// IMPORTANT: synchronize the domain first. CFPreferences caches values in a long-lived
+    /// process; without flushing the cache we would read the old value after the user
+    /// changed Globe in System Settings (the "Active" status would not update).
     public func current() -> GlobeFnUsage? {
         CFPreferencesAppSynchronize(Self.domain as CFString)
         guard let v = CFPreferencesCopyValue(

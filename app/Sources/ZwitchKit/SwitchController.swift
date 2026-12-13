@@ -1,9 +1,9 @@
 import Foundation
 import ZwitchCore
 
-/// Делегат движка, владеющий InputSourceSwitcher. Живёт ВНЕ main actor:
-/// engineDidFire() приходит прямо с потока tap'а — мы немедленно делаем hop на main
-/// (TIS ОБЯЗАН вызываться на main), переключаем там и отдаём результат через callback.
+/// Engine delegate that owns InputSourceSwitcher. Lives OUTSIDE the main actor:
+/// engineDidFire() arrives directly from the tap thread - we hop to main immediately
+/// (TIS MUST be called on main), switch there and return the result via callback.
 public final class SwitchController: InterceptionEngineDelegate, @unchecked Sendable {
     private let switcher: InputSourceSwitcher
     private let onSwitch: @Sendable (InputSourceSwitcher.Result) -> Void
@@ -15,9 +15,9 @@ public final class SwitchController: InterceptionEngineDelegate, @unchecked Send
     }
 
     public func engineDidFire() {
-        // TIS (TISSelectInputSource/TISCopyCurrentKeyboardInputSource) ОБЯЗАН вызываться
-        // на главном потоке — внутри dispatch_assert_queue(main). Иначе краш (особенно
-        // когда открыто окно, TIS уходит в islGetInputSourceListWithAdditions).
+        // TIS (TISSelectInputSource/TISCopyCurrentKeyboardInputSource) MUST be called
+        // on the main thread - inside dispatch_assert_queue(main). Otherwise it crashes (especially
+        // when a window is open, TIS goes into islGetInputSourceListWithAdditions).
         DispatchQueue.main.async { [self] in
             let result = switcher.switchNext()
             onSwitch(result)

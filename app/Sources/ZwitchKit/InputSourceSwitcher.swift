@@ -2,9 +2,9 @@ import Foundation
 import Carbon.HIToolbox
 import ZwitchCore
 
-/// Переключение раскладки через TISSelectInputSource с проверкой ФАКТИЧЕСКОГО
-/// результата (не доверяем status). Цель выбирается от реального current source
-/// через LayoutCycler (а не от внутреннего индекса — по ревью Codex).
+/// Layout switching via TISSelectInputSource with verification of the ACTUAL
+/// result (we do not trust status). The target is chosen from the real current source
+/// via LayoutCycler (not from an internal index - per Codex review).
 public final class InputSourceSwitcher: @unchecked Sendable {
     public struct Result: Sendable, Equatable {
         public let requested: String?
@@ -14,17 +14,17 @@ public final class InputSourceSwitcher: @unchecked Sendable {
 
     public init() {}
 
-    /// Все enabled select-capable клавиатурные источники (layout-based).
+    /// All enabled select-capable keyboard sources (layout-based).
     public static func enabledSelectableSourceIDs() -> [String] {
         sources().map(\.id)
     }
 
-    /// (id, человекочитаемое имя) — для UI без технических кодов.
+    /// (id, human-readable name) - for the UI without technical codes.
     public static func enabledSelectableSources() -> [(id: String, name: String)] {
         sources().map { ($0.id, localizedName(of: $0.ref) ?? shortName($0.id)) }
     }
 
-    /// Локализованное имя для конкретного InputSourceID (для меню/статуса).
+    /// Localized name for a specific InputSourceID (for the menu/status).
     public static func displayName(for id: String) -> String {
         if let ref = sourceRef(forID: id), let name = localizedName(of: ref) { return name }
         return shortName(id)
@@ -39,12 +39,12 @@ public final class InputSourceSwitcher: @unchecked Sendable {
         id.split(separator: ".").last.map(String.init) ?? id
     }
 
-    /// Переключить на следующую раскладку в цикле. Чистая логика выбора — в LayoutCycler;
-    /// здесь только TIS-вызов и верификация.
+    /// Switch to the next layout in the cycle. The pure selection logic is in LayoutCycler;
+    /// only the TIS call and verification are here.
     @discardableResult
     public func switchNext() -> Result {
-        // ОДИН запрос списка раскладок на свитч (TISCreateInputSourceList не дёшев — важно
-        // для латентности). ref цели берём из этого же списка, не строим его повторно.
+        // ONE layout list request per switch (TISCreateInputSourceList is not cheap - matters
+        // for latency). The target ref is taken from the same list, not built again.
         let srcs = Self.sources()
         let current = Self.currentSourceID()
         let cycler = LayoutCycler(sources: srcs.map(\.id))
@@ -54,7 +54,7 @@ public final class InputSourceSwitcher: @unchecked Sendable {
         if let ref = srcs.first(where: { $0.id == target })?.ref {
             TISSelectInputSource(ref)
         }
-        let actual = Self.currentSourceID()   // доверяем фактическому, не status
+        let actual = Self.currentSourceID()   // trust the actual result, not status
         return Result(requested: target, actual: actual)
     }
 
@@ -63,8 +63,8 @@ public final class InputSourceSwitcher: @unchecked Sendable {
     private struct Source { let id: String; let ref: TISInputSource }
 
     private static func sources() -> [Source] {
-        // Только keyboard LAYOUT (раскладки), не IME/режимы ввода (CJK) — иначе цикл
-        // включал бы input-modes, а currentSourceID() мог бы не совпасть с requested.
+        // Only keyboard LAYOUTS, not IMEs/input modes (CJK) - otherwise the cycle
+        // would include input modes and currentSourceID() might not match requested.
         let props: [CFString: Any] = [
             kTISPropertyInputSourceType: kTISTypeKeyboardLayout as Any,
             kTISPropertyInputSourceIsSelectCapable: true,

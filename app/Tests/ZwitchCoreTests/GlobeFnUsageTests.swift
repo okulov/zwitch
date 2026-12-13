@@ -1,16 +1,16 @@
 import Testing
 @testable import ZwitchCore
 
-@Suite("GlobeFnUsage — интерпретация AppleFnUsageType")
+@Suite("GlobeFnUsage - interpretation of AppleFnUsageType")
 struct GlobeFnUsageTests {
 
-    @Test("0 = Do Nothing (Globe свободен)")
+    @Test("0 = Do Nothing (Globe is free)")
     func zeroIsDoNothing() {
         #expect(GlobeFnUsage(rawValue: 0) == .doNothing)
         #expect(GlobeFnUsage(rawValue: 0).isFreeForTrigger == true)
     }
 
-    @Test("не-0 = occupied, триггер не свободен")
+    @Test("non-0 = occupied, the trigger is not free")
     func nonZeroIsOccupied() {
         #expect(GlobeFnUsage(rawValue: 1) == .occupied(1))
         #expect(GlobeFnUsage(rawValue: 1).isFreeForTrigger == false)

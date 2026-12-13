@@ -2,9 +2,9 @@ import Foundation
 import CoreGraphics
 import ApplicationServices
 
-/// Live key-tester: временный LISTEN-ONLY tap (не подавляет события) — показывает,
-/// видит ли macOS нажатую клавишу. Для диагностики внешних клав (виден ли их Fn).
-/// Не конфликтует с основным движком: listen-only, ничего не глотает.
+/// Live key tester: a temporary LISTEN-ONLY tap (does not suppress events) - shows
+/// whether macOS sees the pressed key. For diagnosing external keyboards (is their Fn visible).
+/// Does not conflict with the main engine: listen-only, swallows nothing.
 public final class KeyTester: @unchecked Sendable {
     public struct Hit: Sendable {
         public let keyCode: Int64
@@ -35,7 +35,7 @@ public final class KeyTester: @unchecked Sendable {
         let callback: CGEventTapCallBack = { _, type, event, userInfo in
             let tester = Unmanaged<KeyTester>.fromOpaque(userInfo!).takeUnretainedValue()
             tester.report(type: type, event: event)
-            return Unmanaged.passUnretained(event)   // listen-only: ничего не подавляем
+            return Unmanaged.passUnretained(event)   // listen-only: we suppress nothing
         }
 
         guard let tap = CGEvent.tapCreate(
@@ -48,8 +48,8 @@ public final class KeyTester: @unchecked Sendable {
         ) else { return false }
         self.tap = tap
 
-        // Семафор готовности (как в EventTapEngine): поток ставит tapRunLoop/runLoopSource
-        // до возврата start(), иначе stop() читал бы их как nil и пропустил CFRunLoopStop.
+        // Readiness semaphore (as in EventTapEngine): the thread sets tapRunLoop/runLoopSource
+        // before start() returns, otherwise stop() would read them as nil and skip CFRunLoopStop.
         let ready = DispatchSemaphore(value: 0)
         let thread = Thread { [weak self] in
             guard let self, let tap = self.tap else { ready.signal(); return }

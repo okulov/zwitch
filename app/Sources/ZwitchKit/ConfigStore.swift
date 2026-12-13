@@ -1,7 +1,7 @@
 import Foundation
 import ZwitchCore
 
-/// Персистентность конфига в UserDefaults (Codable → JSON).
+/// Config persistence in UserDefaults (Codable → JSON).
 public struct ConfigStore: Sendable {
     static let key = "ZwitchConfig.v1"
     public init() {}

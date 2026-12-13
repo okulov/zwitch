@@ -1,8 +1,8 @@
 import SwiftUI
 import ZwitchCore
 
-/// Первый запуск / незавершённая настройка: проводим через Accessibility и освобождение Globe.
-/// Обновляется live (таймер дёргает reconcile), пока пользователь выставляет настройки.
+/// First launch / unfinished setup: guides through Accessibility and freeing Globe.
+/// Updates live (a timer calls reconcile) while the user changes settings.
 struct OnboardingView: View {
     @ObservedObject var controller: AppController
     let onClose: () -> Void
@@ -49,7 +49,7 @@ struct OnboardingView: View {
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
         .focusEffectDisabled()
-        .onReceive(tick) { _ in controller.reconcile() }   // подхватываем изменения из System Settings
+        .onReceive(tick) { _ in controller.reconcile() }   // pick up changes from System Settings
         .onAppear { controller.reconcile() }
     }
 

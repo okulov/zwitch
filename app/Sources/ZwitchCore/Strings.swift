@@ -1,8 +1,8 @@
 import Foundation
 
-/// Локализация в приложении (EN по умолчанию, переключается в настройках).
-/// Ручная таблица вместо системной локали — чтобы поддержать in-app смену языка
-/// независимо от системного языка.
+/// In-app localization (EN by default, switchable in settings).
+/// A manual table instead of the system locale - to support in-app language switching
+/// independent of the system language.
 public struct Strings: Sendable {
     public let ru: Bool
 
@@ -17,7 +17,7 @@ public struct Strings: Sendable {
 
     private func s(_ en: String, _ ruText: String) -> String { ru ? ruText : en }
 
-    // статусы (эмодзи-индикатор виден и в системном меню, где цвет текста не применяется)
+    // statuses (the emoji indicator is also visible in the system menu, where text color is not applied)
     public var statusActive: String           { s("🟢 Active", "🟢 Активно") }
     public var statusDisabled: String          { s("⚪️ Disabled", "⚪️ Выключено") }
     public var statusNeedsLayouts: String      { s("🟠 Need ≥2 layouts", "🟠 Нужно ≥2 раскладок") }
@@ -27,7 +27,7 @@ public struct Strings: Sendable {
     public var statusGlobeNotFree: String      { s("🟠 Globe key occupied", "🟠 Globe занят системой") }
     public var statusSecureInput: String       { s("🟠 Secure Input active", "🟠 Secure Input активен") }
 
-    // действия
+    // actions
     public var requestInputMonitoring: String { s("① Request Input Monitoring", "① Запросить Input Monitoring") }
     public var requestAccessibility: String   { s("② Request Accessibility", "② Запросить Accessibility") }
     public var openSettingsEllipsis: String   { s("   Open settings…", "   Открыть настройки…") }
@@ -41,11 +41,11 @@ public struct Strings: Sendable {
     public var refreshStatus: String          { s("Refresh status", "Обновить статус") }
     public var quit: String                   { s("Quit", "Выйти") }
 
-    // ярлыки
+    // labels
     public func triggerLabel(_ name: String) -> String { s("Trigger: \(name)", "Триггер: \(name)") }
     public func layoutsLabel(_ list: String) -> String { s("Layouts: \(list)", "Раскладки: \(list)") }
 
-    // настройки
+    // settings
     public var settingsTitle: String          { s("Zwitch Settings", "Настройки Zwitch") }
     public var triggerKey: String             { s("Trigger key", "Клавиша-триггер") }
     public var layoutsHeader: String          { s("Layouts in cycle (≥2, switch order)", "Раскладки в цикле (≥2, порядок переключения)") }
@@ -59,7 +59,7 @@ public struct Strings: Sendable {
     public var status: String                 { s("Status", "Статус") }
     public var permissions: String            { s("Permissions", "Доступы") }
 
-    // обновления
+    // updates
     public var updatesHeader: String          { s("Updates", "Обновления") }
     public var checkAutomatically: String     { s("Check for updates automatically", "Проверять обновления автоматически") }
     public var checkNow: String               { s("Check Now", "Проверить сейчас") }
@@ -79,7 +79,7 @@ public struct Strings: Sendable {
     public var keyTesterStop: String          { s("Stop", "Стоп") }
     public var keyTesterWaiting: String       { s("waiting for a key…", "жду нажатия…") }
 
-    // онбординг
+    // onboarding
     public var onboardingTitle: String        { s("Set up Zwitch", "Настройка Zwitch") }
     public var stepAccessibility: String      { s("Allow Accessibility", "Разреши Accessibility") }
     public var stepAccessibilityHint: String  { s("So Zwitch can see the trigger key.", "Чтобы Zwitch видел клавишу-триггер.") }

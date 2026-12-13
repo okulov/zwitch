@@ -6,7 +6,7 @@ struct SettingsView: View {
     @ObservedObject var controller: AppController
     let onClose: () -> Void
 
-    // staged: применяются по «Готово», откатываются «Отменой»
+    // staged: applied on "Done", rolled back on "Cancel"
     @State private var trigger: TriggerKind = .fn
     @State private var lang: AppLanguage = .en
     @State private var launch: Bool = false
@@ -42,7 +42,7 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Divider()
-            // футер с кнопками — всегда виден
+            // footer with buttons - always visible
             HStack {
                 Button(s.cancel) { onClose() }.keyboardShortcut(.cancelAction)
                 Spacer()
@@ -56,9 +56,9 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
-        .frame(width: 460)                     // высота — по контенту (без пустого низа)
+        .frame(width: 460)                     // height follows the content (no empty bottom)
         .fixedSize(horizontal: false, vertical: true)
-        .focusEffectDisabled()                 // убрать focus ring
+        .focusEffectDisabled()                 // remove the focus ring
         .onAppear {
             controller.reconcile()
             trigger = controller.config.trigger
@@ -72,7 +72,7 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - блок действий (как в меню)
+    // MARK: - actions block (as in the menu)
 
     private var statusSection: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -113,7 +113,7 @@ struct SettingsView: View {
         }
     }
 
-    // раскладки берутся из системы — показываем read-only, без галочек
+    // layouts come from the system - shown read-only, without checkboxes
     private var layoutsInfo: some View {
         let names = controller.layouts.map(controller.displayName)
         return Text(s.layoutsLabel(names.isEmpty ? "—" : names.joined(separator: " ⇄ ")))
@@ -149,7 +149,7 @@ struct SettingsView: View {
                 Text(s.updateReady(pending, installed: appVersion)).font(.caption).foregroundColor(.secondary)
             }
             Button(controller.updatePending == nil ? s.checkNow : s.installUpdateEllipsis) {
-                controller.checkForUpdates()   // сразу, не staged; при найденном обновлении выводит окно Sparkle
+                controller.checkForUpdates()   // immediately, not staged; when an update is found it brings up the Sparkle window
             }
                 .buttonStyle(.bordered)
                 .controlSize(.small)

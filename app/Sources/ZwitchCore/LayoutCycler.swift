@@ -1,5 +1,5 @@
-/// Чистая логика выбора следующей раскладки в цикле, отдельно от TIS-вызова.
-/// Хранит упорядоченный список стабильных InputSourceID (не локализованных имён).
+/// Pure logic for picking the next layout in the cycle, separate from the TIS call.
+/// Holds an ordered list of stable InputSourceIDs (not localized names).
 
 public struct LayoutCycler: Sendable {
     public let sources: [String]
@@ -10,7 +10,7 @@ public struct LayoutCycler: Sendable {
 
     public func next(after current: String?) -> String? {
         guard !sources.isEmpty else { return nil }
-        // nil или текущая не из списка → прыгаем в начало цикла
+        // nil or the current one is not in the list → jump to the start of the cycle
         guard let current, let idx = sources.firstIndex(of: current) else {
             return sources.first
         }

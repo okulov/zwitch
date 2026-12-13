@@ -2,10 +2,10 @@ import Testing
 import Foundation
 @testable import ZwitchCore
 
-@Suite("ZwitchConfig — Codable round-trip и обратная совместимость")
+@Suite("ZwitchConfig - Codable round-trip and backward compatibility")
 struct ZwitchConfigTests {
 
-    @Test("round-trip сохраняет все поля")
+    @Test("round-trip preserves all fields")
     func roundTrip() throws {
         let cfg = ZwitchConfig(trigger: .rightCommand, language: .ru, launchAtLogin: true)
         let data = try JSONEncoder().encode(cfg)
@@ -13,7 +13,7 @@ struct ZwitchConfigTests {
         #expect(back == cfg)
     }
 
-    @Test("дефолты: пустой JSON → fn/en/false")
+    @Test("defaults: empty JSON → fn/en/false")
     func defaultsFromEmpty() throws {
         let cfg = try JSONDecoder().decode(ZwitchConfig.self, from: Data("{}".utf8))
         #expect(cfg.trigger == .fn)
@@ -22,23 +22,23 @@ struct ZwitchConfigTests {
         #expect(cfg.showMenuBarIcon == true)
     }
 
-    @Test("старый конфиг с layoutIDs декодится, лишнее поле игнорируется")
+    @Test("old config with layoutIDs decodes, the extra field is ignored")
     func legacyLayoutIDsIgnored() throws {
         let json = #"{"trigger":"capsLock","layoutIDs":["com.apple.keylayout.ABC"],"language":"ru"}"#
         let cfg = try JSONDecoder().decode(ZwitchConfig.self, from: Data(json.utf8))
         #expect(cfg.trigger == .capsLock)
         #expect(cfg.language == .ru)
-        #expect(cfg.launchAtLogin == false)   // отсутствует → дефолт
+        #expect(cfg.launchAtLogin == false)   // missing → default
     }
 
-    @Test("частичный конфig: только trigger → остальное дефолт")
+    @Test("partial config: only trigger → the rest default")
     func partialConfig() throws {
         let cfg = try JSONDecoder().decode(ZwitchConfig.self, from: Data(#"{"trigger":"rightCommand"}"#.utf8))
         #expect(cfg.trigger == .rightCommand)
         #expect(cfg.language == .en)
     }
 
-    @Test("старый конфиг без showMenuBarIcon → иконка видна")
+    @Test("old config without showMenuBarIcon → icon is visible")
     func legacyShowsIcon() throws {
         let json = #"{"language":"system","launchAtLogin":true,"trigger":"capsLock"}"#
         let cfg = try JSONDecoder().decode(ZwitchConfig.self, from: Data(json.utf8))
@@ -46,7 +46,7 @@ struct ZwitchConfigTests {
         #expect(cfg.trigger == .capsLock)
     }
 
-    @Test("скрытая иконка переживает round-trip")
+    @Test("hidden icon survives round-trip")
     func hiddenIconRoundTrip() throws {
         let cfg = ZwitchConfig(trigger: .fn, language: .en, launchAtLogin: false, showMenuBarIcon: false)
         let back = try JSONDecoder().decode(ZwitchConfig.self, from: JSONEncoder().encode(cfg))

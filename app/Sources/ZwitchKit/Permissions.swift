@@ -3,25 +3,25 @@ import CoreGraphics
 import ApplicationServices
 import Carbon.HIToolbox
 
-/// Проверка и ЗАПРОС TCC-прав.
+/// Checking and REQUESTING TCC permissions.
 ///
-/// ВАЖНО (диагностика Codex): для CGEventTap правильный API — CoreGraphics
-/// CGPreflightListenEventAccess / CGRequestListenEventAccess, а НЕ IOHIDRequestAccess
-/// (тот для IOHIDManager/IOHIDDevice). Именно CGRequestListenEventAccess регистрирует
-/// приложение в списке Input Monitoring и показывает системный prompt.
+/// IMPORTANT (Codex diagnosis): for CGEventTap the right API is CoreGraphics
+/// CGPreflightListenEventAccess / CGRequestListenEventAccess, NOT IOHIDRequestAccess
+/// (that one is for IOHIDManager/IOHIDDevice). It is CGRequestListenEventAccess that registers
+/// the app in the Input Monitoring list and shows the system prompt.
 public enum Permissions {
     public static var hasInputMonitoring: Bool { CGPreflightListenEventAccess() }
     public static var hasAccessibility: Bool { AXIsProcessTrusted() }
 
-    /// Secure Input (поле пароля и т.п.) — пока активен, event tap не получает события,
-    /// переключение не сработает. Транзиентное, само снимается.
+    /// Secure Input (password field etc.) - while active, the event tap receives no events,
+    /// so switching will not work. Transient, clears by itself.
     public static var isSecureInputActive: Bool { IsSecureEventInputEnabled() }
 
-    /// Системный prompt Input Monitoring + регистрация в списке. true, если уже/стало granted.
+    /// System Input Monitoring prompt + registration in the list. true if already/became granted.
     @discardableResult
     public static func requestInputMonitoring() -> Bool { CGRequestListenEventAccess() }
 
-    /// Системный prompt Accessibility (асинхронный — return value сразу не меняется).
+    /// System Accessibility prompt (asynchronous - the return value does not change immediately).
     public static func promptAccessibility() {
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)

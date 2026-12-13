@@ -1,5 +1,5 @@
-/// Пользовательский конфиг. Раскладки больше не хранятся — циклим по системным
-/// включённым (см. InputSourceSwitcher). Чистая модель (Core), без AppKit.
+/// User config. Layouts are no longer stored - we cycle through the system's
+/// enabled ones (see InputSourceSwitcher). Pure model (Core), no AppKit.
 
 public enum TriggerKind: String, Sendable, CaseIterable, Codable {
     case fn, capsLock, rightCommand
@@ -13,7 +13,7 @@ public struct ZwitchConfig: Sendable, Codable, Equatable {
     public var trigger: TriggerKind
     public var language: AppLanguage
     public var launchAtLogin: Bool
-    /// Показывать иконку в меню-баре. При проблеме/обновлении иконка всё равно появляется (см. Presentation).
+    /// Show the icon in the menu bar. On a problem/update the icon still appears (see Presentation).
     public var showMenuBarIcon: Bool
 
     public init(trigger: TriggerKind = .fn,
@@ -26,7 +26,7 @@ public struct ZwitchConfig: Sendable, Codable, Equatable {
         self.showMenuBarIcon = showMenuBarIcon
     }
 
-    // обратная совместимость со старым сохранённым конфигом (в т.ч. с прежним layoutIDs)
+    // backward compatibility with an old saved config (including the former layoutIDs)
     private enum CodingKeys: String, CodingKey { case trigger, language, launchAtLogin, showMenuBarIcon }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)

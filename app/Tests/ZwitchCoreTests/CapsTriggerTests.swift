@@ -1,25 +1,25 @@
 import Testing
 @testable import ZwitchCore
 
-@Suite("CapsTrigger — события переназначенного Caps Lock")
+@Suite("CapsTrigger - events of the remapped Caps Lock")
 struct CapsTriggerTests {
-    @Test("нажатие F18 → переключить и подавить") func keyDownFires() {
+    @Test("F18 press → switch and suppress") func keyDownFires() {
         #expect(CapsTrigger.decide(kind: .keyDown, keyCode: 79, isAutorepeat: false) == TriggerDecision(fire: true, suppress: true))
     }
-    @Test("автоповтор F18 подавляется без переключения") func autorepeatSuppressedNoFire() {
+    @Test("F18 autorepeat is suppressed without switching") func autorepeatSuppressedNoFire() {
         #expect(CapsTrigger.decide(kind: .keyDown, keyCode: 79, isAutorepeat: true) == TriggerDecision(fire: false, suppress: true))
     }
-    @Test("отпускание F18 подавляется без переключения") func keyUpSuppressed() {
+    @Test("F18 release is suppressed without switching") func keyUpSuppressed() {
         #expect(CapsTrigger.decide(kind: .keyUp, keyCode: 79, isAutorepeat: false) == TriggerDecision(fire: false, suppress: true))
     }
-    @Test("другие клавиши проходят") func otherKeysPass() {
+    @Test("other keys pass through") func otherKeysPass() {
         #expect(CapsTrigger.decide(kind: .keyDown, keyCode: 0, isAutorepeat: false) == .pass)
         #expect(CapsTrigger.decide(kind: .keyUp, keyCode: 0, isAutorepeat: false) == .pass)
     }
-    @Test("flagsChanged настоящего Caps Lock проходит (назначение не встало)") func flagsChangedCapsPasses() {
+    @Test("flagsChanged of a real Caps Lock passes through (remap did not take effect)") func flagsChangedCapsPasses() {
         #expect(CapsTrigger.decide(kind: .flagsChanged, keyCode: 57, isAutorepeat: false) == .pass)
     }
-    @Test("keyCode F18 в flagsChanged/other проходит") func nonKeyEventsPass() {
+    @Test("F18 keyCode in flagsChanged/other passes through") func nonKeyEventsPass() {
         #expect(CapsTrigger.decide(kind: .flagsChanged, keyCode: 79, isAutorepeat: false) == .pass)
         #expect(CapsTrigger.decide(kind: .other, keyCode: 79, isAutorepeat: false) == .pass)
     }

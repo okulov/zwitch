@@ -4,14 +4,14 @@ import Testing
 @Suite("TriggerStateMachine — tap-vs-hold (ported)")
 struct TriggerStateMachineTests {
 
-    @Test("чистый tap: down → up стреляет на UP")
+    @Test("clean tap: down → up fires on UP")
     func cleanTapFiresOnUp() {
         var sm = TriggerStateMachine()
         #expect(sm.handle(.triggerDown) == .none)
         #expect(sm.handle(.triggerUp) == .fire)
     }
 
-    @Test("Fn+клавиша: другая клавиша отменяет, up не стреляет")
+    @Test("Fn+key: another key cancels, up does not fire")
     func otherKeyDisqualifies() {
         var sm = TriggerStateMachine()
         #expect(sm.handle(.triggerDown) == .none)
@@ -19,7 +19,7 @@ struct TriggerStateMachineTests {
         #expect(sm.handle(.triggerUp) == .none)
     }
 
-    @Test("удержание: таймаут отменяет tap")
+    @Test("hold: the timeout cancels the tap")
     func timeoutDisqualifies() {
         var sm = TriggerStateMachine()
         #expect(sm.handle(.triggerDown) == .none)
@@ -27,13 +27,13 @@ struct TriggerStateMachineTests {
         #expect(sm.handle(.triggerUp) == .none)
     }
 
-    @Test("шальной up без down ничего не делает")
+    @Test("stray up without down does nothing")
     func strayUpDoesNothing() {
         var sm = TriggerStateMachine()
         #expect(sm.handle(.triggerUp) == .none)
     }
 
-    @Test("после chord новый чистый tap снова стреляет")
+    @Test("after a chord a new clean tap fires again")
     func newTapAfterChordFires() {
         var sm = TriggerStateMachine()
         _ = sm.handle(.triggerDown)
@@ -43,7 +43,7 @@ struct TriggerStateMachineTests {
         #expect(sm.handle(.triggerUp) == .fire)
     }
 
-    @Test("autorepeat down в pending не ломает tap")
+    @Test("autorepeat down while pending does not break the tap")
     func repeatedDownStaysPending() {
         var sm = TriggerStateMachine()
         #expect(sm.handle(.triggerDown) == .none)
@@ -51,22 +51,22 @@ struct TriggerStateMachineTests {
         #expect(sm.handle(.triggerUp) == .fire)
     }
 
-    @Test("disqualified остаётся disqualified при повторном down (нет ложного fire)")
+    @Test("disqualified stays disqualified on a repeated down (no false fire)")
     func disqualifiedStaysDisqualifiedOnRepeatDown() {
         var sm = TriggerStateMachine()
         _ = sm.handle(.triggerDown)
         _ = sm.handle(.otherKey)            // → disqualified
-        #expect(sm.handle(.triggerDown) == .none)   // спурьезный repeat после recreate
-        #expect(sm.handle(.triggerUp) == .none)     // НЕ должно стрелять
+        #expect(sm.handle(.triggerDown) == .none)   // spurious repeat after recreate
+        #expect(sm.handle(.triggerUp) == .none)     // must NOT fire
     }
 
-    @Test("reset сбрасывает pending — шальной up после reset не стреляет")
+    @Test("reset clears pending - a stray up after reset does not fire")
     func resetClearsPending() {
         var sm = TriggerStateMachine()
         _ = sm.handle(.triggerDown)         // pending
         sm.reset()                          // lifecycle boundary (recreate tap)
-        #expect(sm.handle(.triggerUp) == .none)     // нет stale fire
-        // и свежий цикл снова работает
+        #expect(sm.handle(.triggerUp) == .none)     // no stale fire
+        // and a fresh cycle works again
         #expect(sm.handle(.triggerDown) == .none)
         #expect(sm.handle(.triggerUp) == .fire)
     }

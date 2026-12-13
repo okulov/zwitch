@@ -1,8 +1,8 @@
 import Foundation
 import ServiceManagement
 
-/// Автозапуск при входе через SMAppService (macOS 13+). Работает корректно только
-/// для приложения в /Applications (не из build-папки).
+/// Launch at login via SMAppService (macOS 13+). Works correctly only
+/// for an app in /Applications (not from a build folder).
 public enum LaunchAtLogin {
     public static var isEnabled: Bool {
         SMAppService.mainApp.status == .enabled

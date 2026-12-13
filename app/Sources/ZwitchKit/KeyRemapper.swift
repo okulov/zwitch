@@ -3,29 +3,29 @@ import IOKit
 import IOKit.hid
 import ZwitchCore
 
-/// Назначение Caps Lock → F18 через `IOHIDEventSystemClient` (`UserKeyMapping`) —
-/// тот же механизм, что у `hidutil property --set`, root не нужен.
+/// Caps Lock → F18 remap via `IOHIDEventSystemClient` (`UserKeyMapping`) -
+/// the same mechanism as `hidutil property --set`, no root needed.
 ///
-/// Зачем: `flagsChanged` Caps Lock отражает смену состояния замка, а не нажатие, поэтому
-/// переключение шло вразнобой. F18 приходит как чистые keyDown/keyUp (см. `CapsTrigger`).
+/// Why: the Caps Lock `flagsChanged` reflects the lock state change, not a key press, so
+/// switching was erratic. F18 arrives as clean keyDown/keyUp (see `CapsTrigger`).
 ///
-/// Вызывается только с main thread. Чужие пары в `UserKeyMapping` не трогаем:
-/// добавляем/снимаем только `CapsLockRemap.pair` (слияние — в Core под тестами).
+/// Called from the main thread only. Foreign pairs in `UserKeyMapping` are left alone:
+/// we only add/remove `CapsLockRemap.pair` (merging is in Core under tests).
 public final class KeyRemapper: @unchecked Sendable {
     private static let propertyKey = "UserKeyMapping"
     private static let srcKey = "HIDKeyboardModifierMappingSrc"
     private static let dstKey = "HIDKeyboardModifierMappingDst"
 
     private let client: IOHIDEventSystemClient
-    /// Серия неудач apply: лог один раз, пока не будет успеха (тик зовёт apply каждые 3 с).
+    /// A series of apply failures: log once until a success (the tick calls apply every 3 s).
     private var applyFailing = false
 
     public init() {
         client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
     }
 
-    /// Текущие пары `UserKeyMapping`. Свойство не задано → `[]`; прочитать не смогли → `nil`
-    /// (fail closed: список, который не поняли, не перезаписываем).
+    /// Current `UserKeyMapping` pairs. Property not set → `[]`; could not read → `nil`
+    /// (fail closed: a list we did not understand is not overwritten).
     public func currentMappings() -> [KeyMappingPair]? {
         guard let raw = IOHIDEventSystemClientCopyProperty(client, Self.propertyKey as CFString) else { return [] }
         guard let array = raw as? [[String: Any]] else { return nil }
@@ -38,7 +38,7 @@ public final class KeyRemapper: @unchecked Sendable {
         return result
     }
 
-    /// Включает Caps Lock → F18, сохраняя чужие пары; запоминает, что пара наша.
+    /// Enables Caps Lock → F18 while keeping foreign pairs; remembers that the pair is ours.
     @discardableResult
     public func applyCapsLockRemap() -> Bool {
         let ok = applyOnce()
@@ -62,9 +62,9 @@ public final class KeyRemapper: @unchecked Sendable {
             return false
         }
         if let o = loadOwnership(), o.bootSession == boot, existing.contains(CapsLockRemap.pair) { return true }
-        // Чужая идентичная пара уже делает нужное — владение не записываем, снимать её не будем.
+        // A foreign identical pair already does the job - we do not record ownership and will not remove it.
         guard let plan = CapsLockRemap.planApply(existing: existing, bootSession: boot) else { return true }
-        // Владение — ДО записи: крэш между ними оставит запись без пары, это безвредно.
+        // Ownership goes BEFORE the write: a crash between them leaves a record without a pair, which is harmless.
         saveOwnership(plan.ownership)
         guard write(plan.mappings) else {
             saveOwnership(nil)
@@ -75,7 +75,7 @@ public final class KeyRemapper: @unchecked Sendable {
         return true
     }
 
-    /// Снимает нашу пару (только если она наша). Нет владения — ничего не пишем.
+    /// Removes our pair (only if it is ours). No ownership - we write nothing.
     @discardableResult
     public func removeCapsLockRemap() -> Bool {
         guard let existing = currentMappings() else {
@@ -99,7 +99,7 @@ public final class KeyRemapper: @unchecked Sendable {
         return true
     }
 
-    // MARK: - владение
+    // MARK: - ownership
 
     private static let ownershipKey = "CapsLockRemap.ownership.v2"
 
@@ -116,8 +116,8 @@ public final class KeyRemapper: @unchecked Sendable {
         }
     }
 
-    /// Идентификатор текущей загрузки (`kern.bootsessionuuid`). В отличие от `kern.boottime`
-    /// не сдвигается при подводке часов. Не прочитали → `nil` (fail closed).
+    /// Identifier of the current boot (`kern.bootsessionuuid`). Unlike `kern.boottime`
+    /// it does not shift when the clock is adjusted. Could not read → `nil` (fail closed).
     private static func bootSession() -> String? {
         var size = 0
         guard sysctlbyname("kern.bootsessionuuid", nil, &size, nil, 0) == 0, size > 1 else { return nil }
@@ -126,8 +126,8 @@ public final class KeyRemapper: @unchecked Sendable {
         return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
     }
 
-    /// Сбрасывает замок Caps Lock: пока клавиша шлёт F18, выключить его нечем,
-    /// и горящий Caps остался бы горящим. Ошибки только в лог.
+    /// Resets the Caps Lock lock state: while the key sends F18 there is no way to turn it off,
+    /// and a lit Caps would stay lit. Errors go to the log only.
     private func clearCapsLockState() {
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching(kIOHIDSystemClass))
         guard service != 0 else { NSLog("Zwitch[remap] caps state: no HID system service"); return }

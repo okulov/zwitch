@@ -1,14 +1,14 @@
 import AppKit
 
-/// Делегат приложения: снимает Caps Lock-назначение при выходе, в том числе по SIGTERM/SIGINT/SIGHUP.
+/// App delegate: removes the Caps Lock remap on exit, including on SIGTERM/SIGINT/SIGHUP.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var signalSources: [DispatchSourceSignal] = []
 
     override init() {
         super.init()
-        // kill, «Завершить» в Мониторе активности, Ctrl-C, закрытие терминала → штатный terminate,
-        // иначе процесс умрёт с активным назначением и Caps Lock останется мёртвым.
-        // В init, а не в applicationDidFinishLaunching: обработчики должны стоять до старта движка.
+        // kill, "Quit" in Activity Monitor, Ctrl-C, closing the terminal → normal terminate,
+        // otherwise the process would die with the remap active and Caps Lock would stay dead.
+        // In init, not in applicationDidFinishLaunching: handlers must be in place before the engine starts.
         for sig in [SIGTERM, SIGINT, SIGHUP] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Повторный запуск приложения (иконка скрыта, Finder/Spotlight) открывает настройки.
+    /// A repeated app launch (icon hidden, Finder/Spotlight) opens settings.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         MainActor.assumeIsolated { AppController.shared.showSettings() }
         return false

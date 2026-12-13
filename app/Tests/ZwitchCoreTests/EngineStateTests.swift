@@ -1,10 +1,10 @@
 import Testing
 @testable import ZwitchCore
 
-@Suite("EngineState — health + shouldRun (регрессионный замок состояния)")
+@Suite("EngineState - health + shouldRun (regression lock of the state)")
 struct EngineStateTests {
 
-    // удобный конструктор «всё хорошо, работает»
+    // convenient constructor: "all good, running"
     func ok(hasAX: Bool = true, layouts: Int = 2, fn: Bool = true, globeFree: Bool = true,
             userEnabled: Bool = true, running: Bool = true, tapDisabled: Bool = false,
             secure: Bool = false) -> EngineInputs {
@@ -13,7 +13,7 @@ struct EngineStateTests {
                      tapDisabled: tapDisabled, secureInput: secure)
     }
 
-    @Test("всё ок и запущено → active, должен работать")
+    @Test("all ok and running → active, should run")
     func activeRunning() {
         let i = ok()
         #expect(EngineState.health(i) == .active)
@@ -21,21 +21,21 @@ struct EngineStateTests {
         #expect(EngineState.isBlocked(i) == false)
     }
 
-    @Test("нет Accessibility → noAccessibility, блокер, не запускать")
+    @Test("no Accessibility → noAccessibility, blocker, do not start")
     func noAX() {
         let i = ok(hasAX: false, running: false)
         #expect(EngineState.health(i) == .noAccessibility)
         #expect(EngineState.shouldRun(i) == false)
     }
 
-    @Test("<2 раскладок → needsLayouts, блокер")
+    @Test("<2 layouts → needsLayouts, blocker")
     func fewLayouts() {
         let i = ok(layouts: 1, running: false)
         #expect(EngineState.health(i) == .needsLayouts)
         #expect(EngineState.shouldRun(i) == false)
     }
 
-    @Test("Fn + Globe занят → globeNotFree, блокер (не конфликтуем с нативным)")
+    @Test("Fn + Globe taken → globeNotFree, blocker (do not conflict with the native one)")
     func fnGlobeOccupied() {
         let i = ok(fn: true, globeFree: false, running: false)
         #expect(EngineState.health(i) == .globeNotFree)
@@ -43,40 +43,40 @@ struct EngineStateTests {
         #expect(EngineState.isBlocked(i) == true)
     }
 
-    @Test("не-Fn триггер + Globe занят → Globe НЕ блокер")
+    @Test("non-Fn trigger + Globe taken → Globe is NOT a blocker")
     func capsGlobeOccupiedNotBlocked() {
         let i = ok(fn: false, globeFree: false)
         #expect(EngineState.isBlocked(i) == false)
         #expect(EngineState.health(i) == .active)
     }
 
-    @Test("выключено пользователем → disabled, не запускать (даже без блокеров)")
+    @Test("turned off by the user → disabled, do not start (even without blockers)")
     func userDisabled() {
         let i = ok(userEnabled: false, running: false)
         #expect(EngineState.health(i) == .disabled)
         #expect(EngineState.shouldRun(i) == false)
     }
 
-    @Test("хотели запустить, нет блокера, но не запущено → tapDisabled (старт не удался)")
+    @Test("wanted to start, no blocker, but not running → tapDisabled (start failed)")
     func startFailed() {
         let i = ok(userEnabled: true, running: false)
         #expect(EngineState.health(i) == .tapDisabled)
     }
 
-    @Test("запущено + система отключила tap → tapDisabled")
+    @Test("running + system disabled the tap → tapDisabled")
     func systemTapDisabled() {
         let i = ok(tapDisabled: true)
         #expect(EngineState.health(i) == .tapDisabled)
     }
 
-    @Test("запущено + Secure Input → secureInput, но движок должен оставаться запущенным")
+    @Test("running + Secure Input → secureInput, but the engine should stay running")
     func secureInputRunning() {
         let i = ok(secure: true)
         #expect(EngineState.health(i) == .secureInput)
-        #expect(EngineState.shouldRun(i) == true)   // secure input транзиентен, не снимаем перехват
+        #expect(EngineState.shouldRun(i) == true)   // secure input is transient, we do not remove interception
     }
 
-    @Test("блокер важнее ручного выключения (показываем причину)")
+    @Test("a blocker outranks a manual off (we show the reason)")
     func blockerBeatsDisabled() {
         let i = ok(hasAX: false, userEnabled: false, running: false)
         #expect(EngineState.health(i) == .noAccessibility)

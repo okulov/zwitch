@@ -1,22 +1,22 @@
 import Testing
 @testable import ZwitchCore
 
-@Suite("LayoutCycler — выбор следующей раскладки")
+@Suite("LayoutCycler - picking the next layout")
 struct LayoutCyclerTests {
 
-    @Test("toggle из двух: A→B")
+    @Test("toggle of two: A→B")
     func toggleAtoB() {
         let c = LayoutCycler(sources: ["A", "B"])
         #expect(c.next(after: "A") == "B")
     }
 
-    @Test("toggle из двух: B→A")
+    @Test("toggle of two: B→A")
     func toggleBtoA() {
         let c = LayoutCycler(sources: ["A", "B"])
         #expect(c.next(after: "B") == "A")
     }
 
-    @Test("цикл из трёх: A→B→C→A")
+    @Test("cycle of three: A→B→C→A")
     func cycleOfThree() {
         let c = LayoutCycler(sources: ["A", "B", "C"])
         #expect(c.next(after: "A") == "B")
@@ -24,25 +24,25 @@ struct LayoutCyclerTests {
         #expect(c.next(after: "C") == "A")
     }
 
-    @Test("текущая не из списка → прыгаем в начало цикла")
+    @Test("current not in the list → jump to the start of the cycle")
     func currentNotInListJumpsToFirst() {
         let c = LayoutCycler(sources: ["A", "B"])
         #expect(c.next(after: "X") == "A")
     }
 
-    @Test("nil текущая → первая в списке")
+    @Test("nil current → first in the list")
     func nilCurrentReturnsFirst() {
         let c = LayoutCycler(sources: ["A", "B"])
         #expect(c.next(after: nil) == "A")
     }
 
-    @Test("пустой список → nil")
+    @Test("empty list → nil")
     func emptyReturnsNil() {
         let c = LayoutCycler(sources: [])
         #expect(c.next(after: "A") == nil)
     }
 
-    @Test("один элемент → остаётся на нём")
+    @Test("single element → stays on it")
     func singleStays() {
         let c = LayoutCycler(sources: ["A"])
         #expect(c.next(after: "A") == "A")
