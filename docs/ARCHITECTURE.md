@@ -152,12 +152,16 @@ How (`KeyRemapper` in Kit, `CapsLockRemap` in Core):
 - **Apply.** Read the existing mappings (if they can't be read, do nothing: fail closed). If an
   identical Caps Lock → F18 pair is already there and isn't ours, leave it and don't claim it.
   Otherwise save an ownership record first (JSON in `UserDefaults`: the boot session UUID from
-  `kern.bootsessionuuid` plus any other pair with the same source key that we are replacing),
-  then write the merged list. Other pairs are kept. The Caps Lock lock state is cleared at the
-  same time, because once the key sends F18 there would be no way to turn a lit Caps Lock off.
+  `kern.bootsessionuuid`, plus the first existing pair whose source key is Caps Lock, if
+  there is one), then write the new list: every pair whose source key is Caps Lock is
+  replaced by ours, and pairs for other source keys are kept as they are. The Caps Lock lock
+  state is cleared at the same time, because once the key sends F18 there would be no way to
+  turn a lit Caps Lock off.
 - **Remove.** Only if there is an ownership record from the current boot session and our pair
-  is present. Remove our pair, put back the pair we replaced if its source key is free, delete
-  the record. Pairs that belong to other tools are never removed.
+  is still present; otherwise nothing is written and the record is deleted. Remove exactly our
+  pair; put the recorded Caps Lock pair back only if no other pair for Caps Lock exists at
+  that moment; delete the record. Pairs for other source keys are never touched, neither on
+  apply nor on remove.
 - **When it is removed.** On every engine stop, which includes Disable, a trigger change and
   every engine start (`startEngine()` begins with `stopEngine()`, so a leftover from a crash is
   cleaned up at launch even when the engine is blocked); on Quit (`applicationWillTerminate`);

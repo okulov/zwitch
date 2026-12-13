@@ -78,10 +78,12 @@ showing "Tap disabled by system", check that Zwitch is turned on in that list to
   Lock fires alongside. So while Zwitch runs with the Caps Lock trigger, it remaps Caps Lock
   to F18 at the HID level (the `UserKeyMapping` property that `hidutil` also sets; no root
   needed) and switches on the F18 key-down. Zwitch removes the remap when you disable it,
-  pick another trigger or quit, and when it is terminated normally (logout, `kill`). Other
-  key mappings are kept; if another tool already maps Caps Lock, Zwitch replaces that mapping
-  while it runs and restores it afterwards. A crash or a force-kill (`kill -9`) leaves the
-  remap in place until Zwitch starts again, which removes it, or until the Mac restarts.
+  pick another trigger or quit, and when it is terminated normally (logout, `kill`).
+  Mappings for other keys are kept. If another tool already maps Caps Lock, Zwitch replaces
+  that mapping while it runs and puts it back when it removes its own, provided that, within
+  the same boot session, Zwitch's mapping is still in place and Caps Lock has no other
+  mapping by then. A crash or a force-kill (`kill -9`) leaves the remap in place until
+  Zwitch starts again, which removes it, or until the Mac restarts.
 - **Globe key.** Zwitch reads the "Press 🌐 key to" setting but never writes it: a value
   written by an app is not applied until you log out and back in, and in the meantime both
   macOS and Zwitch would switch on Fn.

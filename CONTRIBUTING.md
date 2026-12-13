@@ -60,8 +60,9 @@ macOS version and keyboard:
 - Each trigger you touched: Fn / 🌐, Caps Lock, right ⌘. Tap switches exactly once; hold and
   key combinations (right ⌘ + C, Fn + arrow) don't switch.
 - Caps Lock remap: applied while running with the Caps Lock trigger, removed on Disable, on a
-  trigger change and on Quit; other key mappings kept, and a Caps Lock mapping from another
-  tool restored afterwards.
+  trigger change and on Quit; mappings for other keys kept; a Caps Lock mapping from another
+  tool put back on removal (same boot session, Zwitch's pair still in place, no other Caps
+  Lock mapping by then).
 - Secure Input: record whether each trigger switches in a password field; with the Caps Lock
   trigger, Caps Lock works natively there within a few seconds; everything recovers after
   leaving the field.
