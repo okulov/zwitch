@@ -17,16 +17,16 @@ the app's update check and on [getzwitch.app](https://getzwitch.app).
 
 ## Scope
 
-Zwitch runs with Accessibility access and changes a system keyboard setting, so these areas
-matter most:
+Zwitch runs with Accessibility access and, with the Caps Lock trigger, sets the system HID key
+mapping (`UserKeyMapping`), so these areas matter most:
 
 - **Event tap.** While Zwitch runs, its `CGEventTap` sees key events system-wide. Anything that
   makes Zwitch record, log, expose or transmit keystrokes, or suppress or inject key events
   other than the chosen trigger, is in scope.
 - **HID remap.** With the Caps Lock trigger, Zwitch writes the `UserKeyMapping` property
-  (Caps Lock → F18). Ways to make it overwrite or drop other key mappings, leave the remap in
-  place after a normal quit, or abuse the ownership record it keeps in its preferences are in
-  scope.
+  (Caps Lock → F18). Ways to make it drop other key mappings, fail to restore a Caps Lock
+  mapping it replaced, leave the remap in place after a normal quit, or abuse the ownership
+  record it keeps in its preferences are in scope.
 - **Update feed signing.** Updates are installed only from a feed signed with the project's
   EdDSA key (`SURequireSignedFeed`, `SUVerifyUpdateBeforeExtraction`). Any way to get an
   installed copy to accept an unsigned or tampered feed, an update not signed with that key, or

@@ -14,7 +14,7 @@ All notable changes to Zwitch. The version has a single source, the `VERSION` fi
 - The app binary is universal (arm64 + x86_64): runs natively on Intel Macs.
 - Automatic updates through Sparkle: a check once a day (can be turned off in Settings → Updates), with gentle reminders: a scheduled check doesn't open a window but shows a badge on the icon and a menu item.
 - Settings → Updates shows a found update (the new and the installed version) and an "Install…" button.
-- The menu-bar icon can be hidden: launching Zwitch again brings it back (opens Settings); a problem (no permission, Globe key occupied, tap not working) or a pending update shows the icon automatically.
+- The menu-bar icon can be hidden in Settings. To bring it back, open Zwitch again: Settings opens, and you can turn the icon back on there. A problem (no permission, Globe key occupied, tap not working) or a pending update shows the icon automatically.
 - Site: the privacy text mentions the daily update check on getzwitch.app.
 - Onboarding window on first launch: step-by-step setup (Accessibility / freeing the
   Globe key / at least 2 layouts) with live status updates.
@@ -45,5 +45,5 @@ All notable changes to Zwitch. The version has a single source, the `VERSION` fi
 ### Added
 - First build: instant layout switching on a trigger key (Fn / 🌐, Caps Lock,
   right ⌘) through `TISSelectInputSource`, menu-bar UI, Settings, key tester.
-- Feasibility prototype: confirmed the approach on the built-in keyboard with Globe set to
+- Feasibility prototype: a preliminary go on the built-in keyboard with Globe set to
   Do Nothing (latency p95 about 12–17 ms, no double switching).

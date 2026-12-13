@@ -157,7 +157,7 @@ How (`KeyRemapper` in Kit, `CapsLockRemap` in Core):
   same time, because once the key sends F18 there would be no way to turn a lit Caps Lock off.
 - **Remove.** Only if there is an ownership record from the current boot session and our pair
   is present. Remove our pair, put back the pair we replaced if its source key is free, delete
-  the record. Pairs that belong to someone else are never touched.
+  the record. Pairs that belong to other tools are never removed.
 - **When it is removed.** On every engine stop, which includes Disable, a trigger change and
   every engine start (`startEngine()` begins with `stopEngine()`, so a leftover from a crash is
   cleaned up at launch even when the engine is blocked); on Quit (`applicationWillTerminate`);

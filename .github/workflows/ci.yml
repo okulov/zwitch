@@ -33,4 +33,11 @@ jobs:
       - name: Regenerate site/ru
         run: python3 scripts/build-ru.py
       - name: Fail if site/ru is stale
-        run: git diff --exit-code -- site/ru
+        run: |
+          status="$(git status --porcelain -- site/ru)"
+          if [ -n "$status" ]; then
+            echo "site/ru is out of date. Run python3 scripts/build-ru.py and commit the result:"
+            echo "$status"
+            git diff -- site/ru
+            exit 1
+          fi

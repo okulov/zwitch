@@ -21,8 +21,8 @@ animation and no Caps Lock hold delay.
   macOS, in their order, and follows changes you make in System Settings. Input methods such
   as Chinese or Japanese IMEs are not part of the cycle.
 - **Tap, not hold** (Fn and right ⌘). A short tap switches. Holding the key for more than
-  300 ms, or pressing another key while holding it (right ⌘ + C, Fn + an arrow), does not
-  switch, so the key still works as a modifier.
+  300 ms, or pressing another non-modifier key while holding it (right ⌘ + C, Fn + an arrow),
+  does not switch, so the key still works as a modifier.
 - **Caps Lock switches on press, once per press.** While Zwitch runs with this trigger, Caps
   Lock no longer types capitals (use Shift). When Zwitch is disabled or quit, Caps Lock works
   as before.
@@ -78,17 +78,17 @@ showing "Tap disabled by system", check that Zwitch is turned on in that list to
   Lock fires alongside. So while Zwitch runs with the Caps Lock trigger, it remaps Caps Lock
   to F18 at the HID level (the `UserKeyMapping` property that `hidutil` also sets; no root
   needed) and switches on the F18 key-down. Zwitch removes the remap when you disable it,
-  pick another trigger or quit, when it is terminated normally (logout, `kill`), and, within
-  a few seconds, while Secure Input is on, so Caps Lock is never dead in a password field.
-  It removes only the mapping it added and leaves other key mappings alone. A crash or a
-  force-kill (`kill -9`) leaves the remap in place until Zwitch starts again, which removes
-  it, or until the Mac restarts.
+  pick another trigger or quit, and when it is terminated normally (logout, `kill`). Other
+  key mappings are kept; if another tool already maps Caps Lock, Zwitch replaces that mapping
+  while it runs and restores it afterwards. A crash or a force-kill (`kill -9`) leaves the
+  remap in place until Zwitch starts again, which removes it, or until the Mac restarts.
 - **Globe key.** Zwitch reads the "Press 🌐 key to" setting but never writes it: a value
   written by an app is not applied until you log out and back in, and in the meantime both
   macOS and Zwitch would switch on Fn.
-- **Secure Input.** While a password field (or another app) has Secure Input on, macOS
-  doesn't deliver keystrokes to event taps, so Zwitch can't switch. The menu shows "Secure
-  Input active" until it ends.
+- **Secure Input.** While Secure Input is on (for example in a password field), macOS stops
+  passing key presses to event taps. The Caps Lock trigger can't fire then, so within a few
+  seconds Zwitch lifts the remap and Caps Lock works natively until Secure Input ends. The
+  menu shows the Secure Input state.
 - **Updates** come through [Sparkle](https://sparkle-project.org) from a feed signed with an
   EdDSA key. The app rejects an unsigned or modified feed and checks the update's signature
   before unpacking it. A scheduled check never opens a window: a found update shows up as a
@@ -107,12 +107,13 @@ More detail for contributors: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   or **Check Now**, and the download of an update you choose to install. Turn the daily check off in
   **Settings → Updates** ("Check for updates automatically"). Sparkle's optional system
   profile reporting is not enabled.
-- Settings are stored locally, in the app's preferences.
+- Settings are stored locally, in the app's preferences (`UserDefaults`).
 
 ## Build from source
 
-Requirements: macOS 14 or later, Xcode 16 or later (Swift 6 toolchain). Swift Package Manager
-fetches [Sparkle](https://github.com/sparkle-project/Sparkle) on the first build.
+Requirements: macOS 14 or later and a current Xcode with a Swift 6 toolchain. CI builds on
+GitHub's `macos-latest` image. Swift Package Manager fetches
+[Sparkle](https://github.com/sparkle-project/Sparkle) on the first build.
 
 ```bash
 git clone https://github.com/okulov/zwitch.git
@@ -136,14 +137,18 @@ derived from the binary's hash, which changes on every build, so each rebuild lo
 app and the grant stops applying. Fix this once with a stable self-signed certificate named
 **Zwitch Dev**, which `bundle.sh` (and therefore `run-local.sh`) picks up automatically:
 
-1. Open **Keychain Access** and choose **Keychain Access → Certificate Assistant → Create a
+1. Open **Keychain Access** with Spotlight (on macOS 15 and later it is no longer in the
+   Utilities folder) and choose **Keychain Access → Certificate Assistant → Create a
    Certificate…** in the menu bar.
 2. Name: `Zwitch Dev` (exactly). Identity Type: **Self Signed Root**. Certificate Type:
    **Code Signing**. Click **Create**; keep it in the login keychain.
 3. Check: `security find-identity -p codesigning | grep "Zwitch Dev"`. The certificate is
    not trusted, so it doesn't show up with `-v`; that's fine for signing local builds.
-4. Run `./scripts/run-local.sh` and grant Accessibility once more (remove the old Zwitch
-   entry first if there is one). After that, rebuilds keep the grant.
+4. Run `./scripts/run-local.sh`. Until you allow it, macOS asks whether `codesign` may use the
+   new key, several times per build (once per signed part): enter your login password and
+   click **Always Allow** each time.
+5. Grant Accessibility once more (remove the old Zwitch entry first if there is one). After
+   that, rebuilds keep the grant.
 
 `bundle.sh` picks the signing identity in this order: `SIGN_IDENTITY` if set, a
 "Developer ID Application" certificate if your keychain has one, "Zwitch Dev", then ad-hoc.
@@ -154,17 +159,22 @@ To force the dev certificate: `SIGN_IDENTITY="Zwitch Dev" ./scripts/bundle.sh`.
 The MIT license lets you fork Zwitch and ship your own builds. If you do:
 
 - **Please use a different name and icon** for redistributed builds, so users can tell them
-  from the official app. The name is `APP_NAME` in `app/scripts/bundle.sh` plus the strings in
-  `app/Sources/ZwitchCore/Strings.swift`; the icon is `app/Resources/Zwitch.icns`; the DMG
-  background (`app/Resources/dmg-bg.png`, drawn by `app/scripts/render-dmg-bg.swift`) shows
-  the getzwitch.app address.
+  from the official app. The name appears in:
+  - `APP_NAME` in `app/scripts/bundle.sh` and in `app/scripts/dmg.sh` (plus the fallback app
+    path in `app/scripts/dmg-settings.py`);
+  - the hardcoded `Zwitch.app` paths in `app/scripts/run-local.sh`;
+  - `MenuBarExtra("Zwitch", …)` in `app/Sources/Zwitch/ZwitchApp.swift`;
+  - the setup window title in `app/Sources/Zwitch/AppController.swift`;
+  - the UI strings in `app/Sources/ZwitchCore/Strings.swift`.
+
+  The icon is `app/Resources/Zwitch.icns`. The DMG background (`app/Resources/dmg-bg.png`,
+  drawn by `app/scripts/render-dmg-bg.swift`) says "Install Zwitch" and shows getzwitch.app.
 - **Change the bundle id:** `BUNDLE_ID` in `app/scripts/bundle.sh`. Otherwise your build shares
   settings and the Accessibility entry with the official app.
-- **Use your own update feed and key:** `SU_FEED_RELEASE` (written to `SUFeedURL`) in
-  `app/scripts/bundle.sh`, and replace `app/Resources/SUPublicEDKey` with the public key from
+- **Use your own update feed and key:** change `SU_FEED_RELEASE` (written to `SUFeedURL`) in
+  `app/scripts/bundle.sh` and replace `app/Resources/SUPublicEDKey` with the public key from
   your own Sparkle key pair (`generate_keys`, in `app/.build/artifacts/sparkle/Sparkle/bin/`
-  after a build). With the defaults left in place, your build checks the official feed, and
-  installing an update from it replaces your build with the official release.
+  after a build), so your build doesn't check this project's feed.
 - The release scripts in `scripts/` and the website in `site/` are specific to getzwitch.app.
 
 ## Contributing

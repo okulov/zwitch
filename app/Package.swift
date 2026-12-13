@@ -5,20 +5,20 @@ let package = Package(
     name: "Zwitch",
     platforms: [.macOS(.v14)],
     dependencies: [
-        // Автообновление. Линкуется только в UI-таргет Zwitch.
+        // Automatic updates. Linked into the Zwitch UI target only.
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1"),
     ],
     targets: [
-        // Чистое тестируемое ядро: автомат, выбор раскладки, маппинг Globe-ключа,
-        // протокол движка перехвата. Без AppKit/CGEventTap.
+        // Pure, testable core: state machine, layout selection, Globe key mapping,
+        // interception engine protocol. No AppKit/CGEventTap.
         .target(name: "ZwitchCore"),
-        // Системный glue (CGEventTap, TIS, CFPreferences). Не тестируется юнитами —
-        // production-ядро поверх ZwitchCore.
+        // System glue (CGEventTap, TIS, CFPreferences). Not unit-tested;
+        // the production engine on top of ZwitchCore.
         .target(
             name: "ZwitchKit",
             dependencies: ["ZwitchCore"]
         ),
-        // Исполняемый headless-kernel (позже — меню-бар SwiftUI shell).
+        // The menu-bar app (SwiftUI MenuBarExtra) and its Sparkle updater.
         .executableTarget(
             name: "Zwitch",
             dependencies: [

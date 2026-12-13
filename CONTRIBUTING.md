@@ -6,7 +6,8 @@ feature, open an issue first so we can agree on the scope before you write code.
 
 ## Development setup
 
-You need macOS 14 or later and Xcode 16 or later (Swift 6 toolchain).
+You need macOS 14 or later and a current Xcode with a Swift 6 toolchain. CI builds on GitHub's
+`macos-latest` image.
 
 ```bash
 git clone https://github.com/okulov/zwitch.git
@@ -44,7 +45,7 @@ The app is split into three SwiftPM modules (details in [docs/ARCHITECTURE.md](d
 
 ## Tests
 
-- `cd app && swift test` must pass. CI runs it on every push and pull request.
+- `cd app && swift test` must pass. CI runs it on pushes to `main` and on pull requests.
 - New Core logic comes with tests (Swift Testing: `@Suite`, `@Test`, `#expect`). Writing the
   test first is encouraged.
 - A test must be able to fail: make fixtures differ from the expected result, so the test
@@ -59,9 +60,11 @@ macOS version and keyboard:
 - Each trigger you touched: Fn / 🌐, Caps Lock, right ⌘. Tap switches exactly once; hold and
   key combinations (right ⌘ + C, Fn + arrow) don't switch.
 - Caps Lock remap: applied while running with the Caps Lock trigger, removed on Disable, on a
-  trigger change and on Quit; other key mappings untouched.
-- Secure Input: in a password field switching stops and Caps Lock works normally; afterwards
-  everything recovers.
+  trigger change and on Quit; other key mappings kept, and a Caps Lock mapping from another
+  tool restored afterwards.
+- Secure Input: record whether each trigger switches in a password field; with the Caps Lock
+  trigger, Caps Lock works natively there within a few seconds; everything recovers after
+  leaving the field.
 - Sleep and wake: switching still works after the Mac wakes up.
 - Keyboards: built-in, Apple Magic Keyboard, third-party keyboards (the Fn key in particular
   may not be visible to macOS on some of them; the Key tester in Settings shows this).
@@ -97,8 +100,8 @@ Security issues: please don't open a public issue, see [SECURITY.md](SECURITY.md
 - Don't bump `VERSION`; the maintainer does that when releasing.
 - Website (`site/`): copy must describe only what the app actually does. Edit `site/index.html`
   and `site/install.html` (Russian text lives in their `data-ru` attributes) and regenerate the
-  Russian pages with `python3 scripts/build-ru.py` (needs `lxml`); CI fails if `site/ru` is out
-  of date. Never edit `site/ru/index.html` or `site/ru/install.html` by hand, and never edit
+  Russian pages with `python3 scripts/build-ru.py` (needs lxml 6.0.2, the CI pin); CI fails if
+  `site/ru` is out of date. Never edit `site/ru/index.html` or `site/ru/install.html` by hand, and never edit
   `site/appcast.xml`: it is signed, and any change breaks updates for every installed copy.
 - Write code comments, docs and commit messages in English.
 
