@@ -5,6 +5,13 @@ All notable changes to Zwitch. The version has a single source, the `VERSION` fi
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-18
+### Fixed
+- The menu-bar indicator now follows the active layout when switching between apps
+  that use different input sources, including with Input Source Pro.
+- The menu stays usable while a manual update check shows that Zwitch is up to date
+  or reports an error.
+
 ## [0.3.0] - 2026-12-18
 ### Added
 - Optional current keyboard layout indicator in place of the Zwitch menu-bar icon.

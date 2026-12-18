@@ -4,6 +4,26 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Zwitch</title>
     <item>
+      <title>Version 0.3.1</title>
+      <pubDate>Fri, 18 Dec 2026 09:47:08 GMT</pubDate>
+      <sparkle:version>0.3.1</sparkle:version>
+      <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[
+<ul>
+<li>The menu bar now shows the correct keyboard layout when you switch between apps that use different layouts, including with Input Source Pro.</li>
+<li>You can keep using the Zwitch menu while the “You're up to date!” message or an update error is on screen.</li>
+</ul>
+]]></description>
+      <description xml:lang="ru"><![CDATA[
+<ul>
+<li>Индикатор в строке меню теперь показывает правильную раскладку при переходе между приложениями с разными раскладками, в том числе при использовании Input Source Pro.</li>
+<li>Меню Zwitch остаётся доступным, даже если вы ещё не закрыли сообщение о последней версии или об ошибке проверки обновлений.</li>
+</ul>
+]]></description>
+      <enclosure url="https://getzwitch.app/Zwitch-0.3.1.dmg" type="application/octet-stream" sparkle:edSignature="Zp4gYU3KbTQ1Kk2q1KIo+Yv1CjHE3an+it6WOjd6FxK41jG1dWhi9MYu3f5UbUfDXu8SSNmRapXhYrRQhN2YBA==" length="1851611"/>
+    </item>
+    <item>
       <title>Version 0.3.0</title>
       <pubDate>Fri, 18 Dec 2026 02:13:15 GMT</pubDate>
       <sparkle:version>0.3.0</sparkle:version>
@@ -51,6 +71,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: RZioaRbXw6dWpb0iVS4CVYWpxcPHQJb0rBI3lPRfklFGh6kXdO+xYVbBsH+w8VBVFitkTSPkTnIZjMGIALBPCg==
-length: 3743
+edSignature: ra1gUjVi92EKCw3Tbb3H8IQL0y7pOdqvK6k4Led7f4XBvPMKcIIuRqsVj8HGJFbLzoQYWlQ+y5tt7m5bMkkqAA==
+length: 5214
 -->
