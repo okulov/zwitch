@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import AppKit
 import SwiftUI
 import ZwitchCore
@@ -18,6 +19,7 @@ final class AppController: ObservableObject {
     var lastSwitch = "—"
     @Published var layouts: [String] = []      // system-enabled layouts
     @Published var config: ZwitchConfig
+    @Published private(set) var layoutIndicator: LayoutIndicator?
     /// Version of the new build reported by the updater (nil - no update). The value is set by UpdaterService.
     @Published private(set) var updatePending: String?
     @Published var isTesting = false
@@ -53,6 +55,7 @@ final class AppController: ObservableObject {
     func displayName(_ id: String) -> String { InputSourceSwitcher.displayName(for: id) }
 
     private var wakeTask: Task<Void, Never>?
+    private var sourceChanges: AnyCancellable?
     private var pollTask: Task<Void, Never>?
     private var onboardingWindow: NSWindow?
     private var onboardingWindowDelegate: WindowCloseDelegate?
@@ -71,6 +74,7 @@ final class AppController: ObservableObject {
         applyLayouts()
         refreshGlobe()
         startEngine()
+        observeLayout()
         observeWake()
         startPolling()
         // First launch / unfinished setup - show onboarding (after the run loop starts).
@@ -113,10 +117,27 @@ final class AppController: ObservableObject {
         wakeTask = Task { @MainActor [weak self] in
             let center = NSWorkspace.shared.notificationCenter
             for await _ in center.notifications(named: NSWorkspace.didWakeNotification) {
-                guard let self, self.isRunning else { continue }
-                self.startEngine()   // stop+recreate tap
+                guard let self else { return }
+                self.refreshIndicator()
+                if self.isRunning { self.startEngine() }   // stop+recreate tap
             }
         }
+    }
+
+    /// Follow system shortcuts and per-document changes even with interception disabled.
+    private func observeLayout() {
+        sourceChanges = nil
+        if config.showsLayoutIndicator {
+            sourceChanges = DistributedNotificationCenter.default()
+                .publisher(for: InputSourceSwitcher.selectedSourceChanged)
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in self?.refreshIndicator() }
+        }
+        refreshIndicator()
+    }
+
+    private func refreshIndicator() {
+        setIfChanged(\.layoutIndicator, config.showsLayoutIndicator ? InputSourceSwitcher.currentLayoutIndicator() : nil)
     }
 
     /// List of all layouts enabled in the system - for Settings.
@@ -172,7 +193,10 @@ final class AppController: ObservableObject {
 
         let switcher = InputSourceSwitcher()
         let controller = SwitchController(switcher: switcher) { [weak self] result in
-            Task { @MainActor in self?.lastSwitch = "\(result.requested ?? "?") ok=\(result.ok)" }
+            Task { @MainActor in
+                self?.lastSwitch = "\(result.requested ?? "?") ok=\(result.ok)"
+                self?.refreshIndicator()
+            }
         }
         let engine = EventTapEngine(trigger: EventTapEngine.Trigger(triggerKind),
                                     suppress: .tap, delegate: controller)
@@ -223,6 +247,7 @@ final class AppController: ObservableObject {
     /// Called when the menu/settings open. Fixes a conflict if a blocker appeared while running.
     func reconcile() {
         refresh()
+        refreshIndicator()
         let run = EngineState.shouldRun(engineInputs)
         if run, !isRunning { startEngine() }       // started (permissions/Globe appeared, was not turned off)
         else if !run, isRunning { stopEngine() }   // stopped (blocker / turned off) - no conflict
@@ -230,14 +255,15 @@ final class AppController: ObservableObject {
 
     // MARK: - settings
 
-    /// Apply a new config: save, recompute layouts, restart the engine.
-    /// Apply settings from the window (staged): trigger, language, launch at login, auto-check for updates - all with one "Done".
+    /// Apply the staged settings together on "Done".
     func apply(trigger: TriggerKind, language: AppLanguage, launchAtLogin: Bool, showMenuBarIcon: Bool,
-               autoCheckUpdates: Bool) {
+               showCurrentLayout: Bool, autoCheckUpdates: Bool) {
         config.trigger = trigger
         config.language = language
         config.showMenuBarIcon = showMenuBarIcon
+        config.showCurrentLayout = showCurrentLayout
         store.save(config)
+        observeLayout()
         if launchAtLogin != LaunchAtLogin.isEnabled { setLaunchAtLogin(launchAtLogin) }
         if autoCheckUpdates != self.autoCheckUpdates { self.autoCheckUpdates = autoCheckUpdates }   // write only on change
         applyLayouts()
@@ -250,6 +276,7 @@ final class AppController: ObservableObject {
         guard config.showMenuBarIcon else { return }
         config.showMenuBarIcon = false
         store.save(config)
+        observeLayout()
     }
 
     // MARK: - permissions / Globe

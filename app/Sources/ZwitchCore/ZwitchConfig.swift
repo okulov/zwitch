@@ -15,24 +15,31 @@ public struct ZwitchConfig: Sendable, Codable, Equatable {
     public var launchAtLogin: Bool
     /// Show the icon in the menu bar. On a problem/update the icon still appears (see Presentation).
     public var showMenuBarIcon: Bool
+    public var showCurrentLayout: Bool
+
+    /// If a hidden icon reappears for a warning or update, show the status symbol.
+    public var showsLayoutIndicator: Bool { showMenuBarIcon && showCurrentLayout }
 
     public init(trigger: TriggerKind = .fn,
                 language: AppLanguage = .en,
                 launchAtLogin: Bool = false,
-                showMenuBarIcon: Bool = true) {
+                showMenuBarIcon: Bool = true,
+                showCurrentLayout: Bool = false) {
         self.trigger = trigger
         self.language = language
         self.launchAtLogin = launchAtLogin
         self.showMenuBarIcon = showMenuBarIcon
+        self.showCurrentLayout = showCurrentLayout
     }
 
     // backward compatibility with an old saved config (including the former layoutIDs)
-    private enum CodingKeys: String, CodingKey { case trigger, language, launchAtLogin, showMenuBarIcon }
+    private enum CodingKeys: String, CodingKey { case trigger, language, launchAtLogin, showMenuBarIcon, showCurrentLayout }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         trigger = try c.decodeIfPresent(TriggerKind.self, forKey: .trigger) ?? .fn
         language = try c.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .en
         launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
         showMenuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? true
+        showCurrentLayout = try c.decodeIfPresent(Bool.self, forKey: .showCurrentLayout) ?? false
     }
 }

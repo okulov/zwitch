@@ -1,18 +1,48 @@
+/// Compact representation of the current input source, independent of the UI language.
+public struct LayoutIndicator: Equatable, Sendable {
+    public let text: String
+    public let filled: Bool
+    public let name: String
+
+    public init(sourceID: String, language: String?, asciiCapable: Bool, localizedName: String? = nil) {
+        filled = !asciiCapable
+        let code = (language ?? "").prefix { $0 != "-" && $0 != "_" }.lowercased()
+        switch sourceID {
+        case "com.apple.keylayout.ABC": text = "A"
+        case "com.apple.keylayout.RussianWin": text = Strings.russianLayout + "▾"
+        default:
+            if code == "ru" {
+                text = Strings.russianLayout
+            } else if !code.isEmpty {
+                text = code.prefix(3).uppercased()
+            } else {
+                text = sourceID.split(separator: ".").last?.prefix(2).uppercased() ?? "?"
+            }
+        }
+        name = localizedName ?? text
+    }
+}
+
 /// Mapping of engine state → SF Symbol name for the menu bar icon.
 /// Kept separate and covered by a validator test: an invalid symbol makes
 /// the menu bar icon invisible ("nothing happens"), so every name
 /// must exist in the system SF Symbols catalog.
 public enum MenuBarIcon {
-    /// `updatePending` - an update was found: in calm states (.active/.disabled)
-    /// we show a keyboard with a badge; a problem (including secureInput) outranks an update.
-    public static func symbolName(for health: EngineHealth, updatePending: Bool = false) -> String {
+    public enum Badge: Sendable { case warning, update }
+
+    /// Problems and Secure Input outrank an update in either display style.
+    public static func badge(for health: EngineHealth, updatePending: Bool) -> Badge? {
         switch health {
-        case .active:
-            return updatePending ? "keyboard.badge.ellipsis" : "keyboard.fill"
-        case .disabled:
-            return updatePending ? "keyboard.badge.ellipsis" : "keyboard"   // neutral: turned off by the user
-        default:
-            return "exclamationmark.triangle.fill"   // valid warning symbol
+        case .active, .disabled: return updatePending ? .update : nil
+        default: return .warning
+        }
+    }
+
+    public static func symbolName(for health: EngineHealth, updatePending: Bool = false) -> String {
+        switch badge(for: health, updatePending: updatePending) {
+        case .warning: return "exclamationmark.triangle.fill"
+        case .update: return "keyboard.badge.ellipsis"
+        case nil: return health == .active ? "keyboard.fill" : "keyboard"
         }
     }
 }

@@ -14,6 +14,28 @@ public final class InputSourceSwitcher: @unchecked Sendable {
 
     public init() {}
 
+    public static let selectedSourceChanged = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
+
+    /// Read the selected source directly, including sources outside the switching cycle.
+    @MainActor
+    public static func currentLayoutIndicator() -> LayoutIndicator? {
+        guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else { return nil }
+        return indicator(for: source)
+    }
+
+    @MainActor
+    static func indicator(for source: TISInputSource) -> LayoutIndicator? {
+        guard let id = sourceID(of: source) else { return nil }
+        let language = TISGetInputSourceProperty(source, kTISPropertyInputSourceLanguages).flatMap {
+            Unmanaged<NSArray>.fromOpaque($0).takeUnretainedValue().firstObject as? String
+        }
+        let ascii = TISGetInputSourceProperty(source, kTISPropertyInputSourceIsASCIICapable).map {
+            CFBooleanGetValue(Unmanaged<CFBoolean>.fromOpaque($0).takeUnretainedValue())
+        }
+        return LayoutIndicator(sourceID: id, language: language, asciiCapable: ascii ?? false,
+                               localizedName: localizedName(of: source))
+    }
+
     /// All enabled select-capable keyboard sources (layout-based).
     public static func enabledSelectableSourceIDs() -> [String] {
         sources().map(\.id)
@@ -73,8 +95,7 @@ public final class InputSourceSwitcher: @unchecked Sendable {
         guard let list = TISCreateInputSourceList(props as CFDictionary, false)?
             .takeRetainedValue() as? [TISInputSource] else { return [] }
         return list.compactMap { src in
-            guard let ptr = TISGetInputSourceProperty(src, kTISPropertyInputSourceID) else { return nil }
-            let id = Unmanaged<CFString>.fromOpaque(ptr).takeUnretainedValue() as String
+            guard let id = sourceID(of: src) else { return nil }
             return Source(id: id, ref: src)
         }
     }
@@ -83,9 +104,13 @@ public final class InputSourceSwitcher: @unchecked Sendable {
         sources().first { $0.id == id }?.ref
     }
 
-    static func currentSourceID() -> String? {
-        guard let cur = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
-              let ptr = TISGetInputSourceProperty(cur, kTISPropertyInputSourceID) else { return nil }
+    private static func sourceID(of source: TISInputSource) -> String? {
+        guard let ptr = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) else { return nil }
         return Unmanaged<CFString>.fromOpaque(ptr).takeUnretainedValue() as String
+    }
+
+    static func currentSourceID() -> String? {
+        guard let cur = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else { return nil }
+        return sourceID(of: cur)
     }
 }

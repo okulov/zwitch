@@ -9,15 +9,21 @@ struct ZwitchApp: App {
     @StateObject private var controller = AppController.shared
 
     var body: some Scene {
-        MenuBarExtra("Zwitch",
-                     systemImage: MenuBarIcon.symbolName(for: controller.health,
-                                                         updatePending: controller.updatePending != nil),
-                     isInserted: Binding(
-                        get: { controller.iconVisible },
-                        // The system removes the icon only when the user dragged it out with ⌘-drag.
-                        // We do not write true: visibility is controlled by the setting and iconVisible.
-                        set: { if !$0 { controller.hideIconByUser() } })) {
+        MenuBarExtra(isInserted: Binding(
+            get: { controller.iconVisible },
+            // Only remember removal by the user. A problem or update may force visibility.
+            set: { if !$0 { controller.hideIconByUser() } })) {
             MenuContent(controller: controller)
+        } label: {
+            let pending = controller.updatePending != nil
+            if let layout = controller.layoutIndicator {
+                let badge = MenuBarIcon.badge(for: controller.health, updatePending: pending)
+                Image(nsImage: layout.image(badge: badge))
+                    .accessibilityLabel("Zwitch, \(layout.name)")
+            } else {
+                Image(systemName: MenuBarIcon.symbolName(for: controller.health, updatePending: pending))
+                    .accessibilityLabel("Zwitch")
+            }
         }
         .menuBarExtraStyle(.menu)
     }
@@ -31,6 +37,9 @@ struct MenuContent: View {
     var body: some View {
         Text(statusLine)
             .onAppear { controller.reconcile() }   // refresh immediately (background polling keeps it fresh anyway)
+        if let layout = controller.layoutIndicator {
+            Text(verbatim: layout.name)
+        }
 
         if let v = controller.updatePending {
             Divider()

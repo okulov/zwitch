@@ -36,6 +36,9 @@ animation and no Caps Lock hold delay.
   intercepts nothing and native switching works as usual.
 - **Status in the menu bar** and a setup window that shows what is missing and opens the right
   System Settings pane.
+- **Current layout in the menu bar.** In Settings, turn on **Show the current layout instead of
+  the icon**. The indicator follows macOS even when you switch outside Zwitch. Click it to see
+  the full layout name. You can hide the macOS Input menu separately in System Settings.
 - **Key tester** in Settings: shows whether macOS sees a key at all (useful for the Fn key on
   external keyboards).
 - Launch at login, a menu-bar icon you can hide, English or Russian interface, update checks

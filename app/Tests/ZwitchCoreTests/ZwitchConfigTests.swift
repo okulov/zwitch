@@ -52,4 +52,18 @@ struct ZwitchConfigTests {
         let back = try JSONDecoder().decode(ZwitchConfig.self, from: JSONEncoder().encode(cfg))
         #expect(back.showMenuBarIcon == false)
     }
+
+    @Test("existing installs keep their icon and visibility until the layout indicator is enabled")
+    func layoutOptIn() throws {
+        for visible in [true, false] {
+            let data = Data("{\"showMenuBarIcon\":\(visible)}".utf8)
+            var cfg = try JSONDecoder().decode(ZwitchConfig.self, from: data)
+            #expect(cfg.showCurrentLayout == false)
+            cfg.showCurrentLayout = true
+            let saved = try JSONEncoder().encode(cfg)
+            let restored = try JSONDecoder().decode(ZwitchConfig.self, from: saved)
+            #expect(restored.showCurrentLayout)
+            #expect(restored.showsLayoutIndicator == visible)
+        }
+    }
 }

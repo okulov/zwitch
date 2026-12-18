@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var lang: AppLanguage = .en
     @State private var launch: Bool = false
     @State private var showIcon: Bool = true
+    @State private var showLayout: Bool = false
     @State private var autoUpdates: Bool = true
 
     private var s: Strings { controller.strings }
@@ -48,7 +49,8 @@ struct SettingsView: View {
                 Spacer()
                 Button(s.done) {
                     controller.apply(trigger: trigger, language: lang, launchAtLogin: launch,
-                                     showMenuBarIcon: showIcon, autoCheckUpdates: autoUpdates)
+                                     showMenuBarIcon: showIcon, showCurrentLayout: showLayout,
+                                     autoCheckUpdates: autoUpdates)
                     onClose()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -65,6 +67,7 @@ struct SettingsView: View {
             lang = controller.config.language
             launch = controller.launchAtLoginEnabled
             showIcon = controller.config.showMenuBarIcon
+            showLayout = controller.config.showCurrentLayout
             autoUpdates = controller.autoCheckUpdates
         }
         .onDisappear {
@@ -135,7 +138,10 @@ struct SettingsView: View {
             }
             Toggle(s.launchAtLogin, isOn: $launch)
             Toggle(s.showMenuBarIcon, isOn: $showIcon)
-            if !showIcon {
+            if showIcon {
+                Toggle(s.showCurrentLayout, isOn: $showLayout)
+                    .padding(.leading, 20)
+            } else {
                 Text(s.showMenuBarIconHint).font(.caption).foregroundColor(.secondary)
             }
         }

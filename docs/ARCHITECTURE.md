@@ -60,6 +60,13 @@ and all UI state. It never decides on its own whether the engine should run; it 
 - **Hidden icon.** `ZwitchConfig.showMenuBarIcon` hides the menu-bar icon. A problem state or a
   pending update shows it anyway (`Presentation.isMenuBarIconVisible`), and launching Zwitch
   again (`applicationShouldHandleReopen`) opens Settings.
+- **Layout indicator.** When the icon is visible by choice and `showCurrentLayout` is on,
+  `AppController` observes the distributed `kTISNotifySelectedKeyboardInputSourceChanged`
+  notification independently of the engine. It reads the selected source on the main thread
+  on setup, after switches, on wake and during reconciliation. No polling or enumeration of
+  layouts is needed for the indicator. `LayoutIndicator` derives a compact label from the ID
+  and primary language. ASCII-capable sources use an outline, others a solid background.
+  The menu shows the full localized name because variants can share a language code.
 
 ## EngineState: single source of truth
 
@@ -72,8 +79,9 @@ trigger is Fn, Globe free, user enabled, engine running, tap disabled, Secure In
   Globe occupied, disabled, tap disabled, Secure Input, active.
 
 `Presentation` maps health to the actions the menu and Settings show (both render from the same
-struct), and `MenuBarIcon` maps it to an SF Symbol. All three are covered by tests; change the
-behavior there rather than in a view.
+struct), and `MenuBarIcon` maps it to an SF Symbol or a layout badge. The indicator keeps its
+letters and adds an exclamation mark for a warning or a dot for an update.
+Keep these decisions in Core so the tests cover both display styles.
 
 ## Threading
 

@@ -55,9 +55,13 @@ public struct Strings: Sendable {
     public var language: String               { s("Language", "Язык") }
     public var launchAtLogin: String          { s("Launch at login", "Запускать при входе") }
     public var showMenuBarIcon: String        { s("Show icon in menu bar", "Показывать иконку в меню-баре") }
+    public var showCurrentLayout: String      { s("Show the current layout instead of the icon", "Показывать текущую раскладку вместо иконки") }
     public var showMenuBarIconHint: String    { s("To bring it back, open Zwitch again.", "Чтобы вернуть иконку, снова откройте Zwitch.") }
     public var status: String                 { s("Status", "Статус") }
     public var permissions: String            { s("Permissions", "Доступы") }
+
+    // Input source labels are independent of the app language.
+    static let russianLayout = "РУ"
 
     // updates
     public var updatesHeader: String          { s("Updates", "Обновления") }
