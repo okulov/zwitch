@@ -77,6 +77,12 @@ ships. If you propose a fix, say which of them you checked, on which macOS versi
   may not be visible to macOS on some of them; the Key tester in Settings shows this).
 - Permissions and onboarding: a fresh grant of Accessibility, the Globe key set to and away
   from "Do Nothing" while Zwitch runs.
+- Enable the layout indicator and open Settings. Switch between two apps that restore
+  different layouts, both with Settings in the background and after closing it. Compare
+  Zwitch with the macOS Input menu without clicking either icon.
+- Leave the “You're up to date!” message open and use the menu to open Settings and check
+  again. All commands should stay enabled and only one result window should remain. Repeat
+  with a failed check.
 
 ## Reporting a bug
 

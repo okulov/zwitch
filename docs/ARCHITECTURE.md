@@ -62,7 +62,10 @@ and all UI state. It never decides on its own whether the engine should run; it 
   again (`applicationShouldHandleReopen`) opens Settings.
 - **Layout indicator.** When the icon is visible by choice and `showCurrentLayout` is on,
   `AppController` observes the distributed `kTISNotifySelectedKeyboardInputSourceChanged`
-  notification independently of the engine. It reads the selected source on the main thread
+  notification independently of the engine. AppKit suspends ordinary distributed notifications
+  when Zwitch loses focus. Registering this observer with `.deliverImmediately` keeps the
+  indicator current even when another app restores a layout after activation. Zwitch leaves
+  the notification center's suspension state alone. It reads the selected source on the main thread
   on setup, after switches, on wake and during reconciliation. No polling or enumeration of
   layouts is needed for the indicator. `LayoutIndicator` derives a compact label from the ID
   and primary language. ASCII-capable sources use an outline, others a solid background.
@@ -190,7 +193,7 @@ occupied without guessing what it does; a missing value is treated as not free.
 
 ## Updates (Sparkle)
 
-`UpdaterService` wraps Sparkle 2's `SPUStandardUpdaterController`.
+`UpdaterService` uses Sparkle 2's `SPUUpdater` with a subclass of `SPUStandardUserDriver`.
 
 - **Signed feed.** The feed is `https://getzwitch.app/appcast.xml` (`site/appcast.xml` in this
   repository). `bundle.sh` writes `SUFeedURL`, `SUPublicEDKey` (from `app/Resources/SUPublicEDKey`),
@@ -209,6 +212,12 @@ occupied without guessing what it does; a missing value is treated as not free.
   the menu gets an "Update available" item; the menu-bar icon gets a badge unless a problem
   icon takes precedence. The Sparkle window opens only on a user action (Check for Updates…,
   Check Now / Install… in Settings, or that menu item).
+- **Manual checks.** Sparkle's default alerts for “no update” and errors run an app-modal
+  loop that disables all `MenuBarExtra` commands. `UpdateUserDriver` hands those messages to
+  `AppController` for display in a standalone window and immediately acknowledges them.
+  Sparkle can then close the progress window and finish the session. The result stays in
+  Cmd+Tab until dismissed or replaced by a new check. Update offers and installation
+  still use Sparkle's standard UI.
 - **Packaging.** `bundle.sh` copies `Sparkle.framework` into `Contents/Frameworks`, deletes its
   `XPCServices` (only sandboxed apps need them), adds the `@executable_path/../Frameworks`
   rpath and signs from the inside out (Autoupdate, Updater.app, the framework, the app) with one

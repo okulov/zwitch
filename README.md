@@ -37,8 +37,9 @@ animation and no Caps Lock hold delay.
 - **Status in the menu bar** and a setup window that shows what is missing and opens the right
   System Settings pane.
 - **Current layout in the menu bar.** In Settings, turn on **Show the current layout instead of
-  the icon**. The indicator follows macOS even when you switch outside Zwitch. Click it to see
-  the full layout name. You can hide the macOS Input menu separately in System Settings.
+  the icon**. The indicator follows the active input source, including when another app
+  restores a layout for the focused window. Click it to see the full layout name. You can
+  hide the macOS Input menu separately in System Settings.
 - **Key tester** in Settings: shows whether macOS sees a key at all (useful for the Fn key on
   external keyboards).
 - Launch at login, a menu-bar icon you can hide, English or Russian interface, update checks
@@ -102,7 +103,8 @@ showing "Tap disabled by system", check that Zwitch is turned on in that list to
 - **Updates** come through [Sparkle](https://sparkle-project.org) from a feed signed with an
   EdDSA key. The app rejects an unsigned or modified feed and checks the update's signature
   before unpacking it. A scheduled check never opens a window: a found update shows up as a
-  badge on the menu-bar icon and an item in the menu.
+  badge on the menu-bar icon and an item in the menu. After a manual check, you can keep
+  using the menu while the “You're up to date!” message or an error is on screen.
 
 More detail for contributors: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

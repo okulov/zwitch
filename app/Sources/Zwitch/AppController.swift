@@ -55,22 +55,25 @@ final class AppController: ObservableObject {
     func displayName(_ id: String) -> String { InputSourceSwitcher.displayName(for: id) }
 
     private var wakeTask: Task<Void, Never>?
-    private var sourceChanges: AnyCancellable?
     private var pollTask: Task<Void, Never>?
     private var onboardingWindow: NSWindow?
     private var onboardingWindowDelegate: WindowCloseDelegate?
     private var settingsWindow: NSWindow?
     private var settingsWindowDelegate: WindowCloseDelegate?
+    private var updateResult: NSAlert?
+    private var updateResultDelegate: WindowCloseDelegate?
     /// Sparkle lives for the whole process (scheduled checks once a day).
     private var updater: UpdaterService!
 
     init() {
         self.config = store.load()
-        updater = UpdaterService { [weak self] version in
+        updater = UpdaterService(onPendingChange: { [weak self] version in
             guard let self else { return }
             self.setIfChanged(\.updatePending, version)
             if version == nil { self.restoreAccessoryPolicyIfNoWindows() }
-        }
+        }, onResult: { [weak self] error, style in
+            self?.showUpdateResult(error, style: style)
+        })
         applyLayouts()
         refreshGlobe()
         startEngine()
@@ -81,7 +84,12 @@ final class AppController: ObservableObject {
         DispatchQueue.main.async { [weak self] in self?.presentOnboardingIfNeeded() }
     }
 
-    deinit { wakeTask?.cancel(); pollTask?.cancel() }
+    deinit {
+        wakeTask?.cancel()
+        pollTask?.cancel()
+        DistributedNotificationCenter.default().removeObserver(
+            self, name: InputSourceSwitcher.selectedSourceChanged, object: nil)
+    }
 
     /// Background state polling. The native menu bar menu is not redrawn after it opens,
     /// and a window cannot be shown while the menu is tracking - so we keep health/the engine always
@@ -126,14 +134,20 @@ final class AppController: ObservableObject {
 
     /// Follow system shortcuts and per-document changes even with interception disabled.
     private func observeLayout() {
-        sourceChanges = nil
+        let center = DistributedNotificationCenter.default()
+        let name = InputSourceSwitcher.selectedSourceChanged
+        center.removeObserver(self, name: name, object: nil)
         if config.showsLayoutIndicator {
-            sourceChanges = DistributedNotificationCenter.default()
-                .publisher(for: InputSourceSwitcher.selectedSourceChanged)
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] _ in self?.refreshIndicator() }
+            // AppKit suspends distributed notifications when Zwitch loses focus.
+            // A default observer can then show the previous app's layout indefinitely.
+            center.addObserver(self, selector: #selector(inputSourceChanged(_:)), name: name,
+                               object: nil, suspensionBehavior: .deliverImmediately)
         }
         refreshIndicator()
+    }
+
+    @objc nonisolated private func inputSourceChanged(_ notification: Notification) {
+        DispatchQueue.main.async { [weak self] in self?.refreshIndicator() }
     }
 
     private func refreshIndicator() {
@@ -147,7 +161,13 @@ final class AppController: ObservableObject {
         setIfChanged(\.layouts, enabledSourceIDs())   // all system-enabled layouts
     }
 
-    func checkForUpdates() { updater.checkForUpdates() }
+    func checkForUpdates() {
+        // Keep the Dock icon in place while handing off to the next Sparkle session.
+        let previousResult = updateResult
+        updater.checkForUpdates()
+        if updater.isShowingUI { previousResult?.window.close() }
+    }
+
     var autoCheckUpdates: Bool {
         get { updater.automaticallyChecks }
         set { updater.automaticallyChecks = newValue }
@@ -390,10 +410,36 @@ final class AppController: ObservableObject {
         settingsWindow?.close()   // windowWillClose → the delegate clears the references and policy
     }
 
-    /// .accessory (no Dock icon) only when BOTH windows are closed and Sparkle is not showing its own:
-    /// otherwise closing one would hide Zwitch from Dock/Cmd+Tab while the other is open.
+    // MARK: - update result
+
+    /// Show Sparkle's localized message as a standalone window so the menu stays usable.
+    private func showUpdateResult(_ error: NSError, style: NSAlert.Style) {
+        let alert = NSAlert()
+        alert.alertStyle = style
+        alert.messageText = error.localizedDescription
+        alert.informativeText = error.localizedRecoverySuggestion ?? ""
+        let ok = alert.addButton(withTitle: "OK")
+        alert.layout()
+        let window = alert.window
+        ok.target = window
+        ok.action = #selector(NSWindow.close)
+        window.isReleasedWhenClosed = false
+        window.center()
+        let delegate = WindowCloseDelegate { [weak self] in
+            self?.updateResult = nil
+            self?.updateResultDelegate = nil
+            self?.restoreAccessoryPolicyIfNoWindows()
+        }
+        window.delegate = delegate
+        updateResultDelegate = delegate
+        updateResult = alert
+        bringToFront(window)
+    }
+
+    /// Keep Zwitch in the Dock and Cmd+Tab until the last app or Sparkle window closes.
     func restoreAccessoryPolicyIfNoWindows() {
-        guard settingsWindow == nil, onboardingWindow == nil, updater?.isShowingUI != true else { return }
+        guard settingsWindow == nil, onboardingWindow == nil, updateResult == nil,
+              updater?.isShowingUI != true else { return }
         NSApp.setActivationPolicy(.accessory)
     }
 
@@ -408,7 +454,7 @@ final class AppController: ObservableObject {
 }
 
 /// Clears the window reference on ANY close (including the red button), otherwise a repeated
-/// window show would be blocked by a dangling reference. Shared by onboarding and settings.
+/// window show would be blocked by a dangling reference.
 @MainActor
 final class WindowCloseDelegate: NSObject, NSWindowDelegate {
     private let onClose: () -> Void

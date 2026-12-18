@@ -8,24 +8,30 @@ import Sparkle
 @MainActor
 final class UpdaterService: NSObject, SPUStandardUserDriverDelegate {
     private let onPendingChange: @MainActor (String?) -> Void
-    private var controller: SPUStandardUpdaterController!
-    /// Sparkle is currently running a session with windows (check, update window, download, alert).
+    private var updater: SPUUpdater!
+    /// Sparkle is currently running a session with windows (check, update window, download).
     /// While true, AppController does not return to .accessory: otherwise the Sparkle window would vanish from
     /// Dock/Cmd+Tab and could end up behind other apps. Not @Published: views do not read it.
     private(set) var isShowingUI = false
 
-    init(onPendingChange: @escaping @MainActor (String?) -> Void) {
+    init(onPendingChange: @escaping @MainActor (String?) -> Void,
+         onResult: @escaping @MainActor (NSError, NSAlert.Style) -> Void) {
         self.onPendingChange = onPendingChange
         super.init()
-        controller = SPUStandardUpdaterController(startingUpdater: true,
-                                                  updaterDelegate: nil,
-                                                  userDriverDelegate: self)
+        let driver = UpdateUserDriver(delegate: self, onResult: onResult)
+        updater = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: driver, delegate: nil)
+        do {
+            try updater.start()
+        } catch {
+            // Let the app finish launching before reporting an invalid updater configuration.
+            DispatchQueue.main.async { onResult(error as NSError, .warning) }
+        }
     }
 
     /// Auto-check once a day (SUScheduledCheckInterval). Writes to Sparkle's UserDefaults.
     var automaticallyChecks: Bool {
-        get { controller.updater.automaticallyChecksForUpdates }
-        set { controller.updater.automaticallyChecksForUpdates = newValue }
+        get { updater.automaticallyChecksForUpdates }
+        set { updater.automaticallyChecksForUpdates = newValue }
     }
 
     /// Manual check. An LSUIElement app without .regular does not bring a window to the front;
@@ -35,11 +41,11 @@ final class UpdaterService: NSObject, SPUStandardUserDriverDelegate {
     /// With a pending gentle reminder it is true (SPUUpdater.m, updateShownHandler), so
     /// the "Update available" item opens the window.
     func checkForUpdates() {
-        guard controller.updater.canCheckForUpdates else { return }
+        guard updater.canCheckForUpdates else { return }
         isShowingUI = true
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
-        controller.checkForUpdates(nil)
+        updater.checkForUpdates()
     }
 
     // MARK: - SPUStandardUserDriverDelegate
@@ -65,11 +71,34 @@ final class UpdaterService: NSObject, SPUStandardUserDriverDelegate {
     }
 
     /// End of any shown session: install, "Skip", "Remind Me Later", cancel,
-    /// "no updates" and an error after OK - all go through dismissUpdateInstallation.
+    /// "no updates" and errors all go through dismissUpdateInstallation.
     nonisolated func standardUserDriverWillFinishUpdateSession() {
         MainActor.assumeIsolated {
             isShowingUI = false   // before onPendingChange: it decides whether to remove the Dock icon
             onPendingChange(nil)
         }
+    }
+}
+
+/// Sparkle normally runs these two alerts modally, disabling every MenuBarExtra action.
+/// Hand the result to the app and let Sparkle close its progress UI immediately.
+/// Update offers, downloads and installation keep the standard driver behavior.
+@MainActor
+private final class UpdateUserDriver: SPUStandardUserDriver {
+    private let onResult: @MainActor (NSError, NSAlert.Style) -> Void
+
+    init(delegate: SPUStandardUserDriverDelegate, onResult: @escaping @MainActor (NSError, NSAlert.Style) -> Void) {
+        self.onResult = onResult
+        super.init(hostBundle: .main, delegate: delegate)
+    }
+
+    override func showUpdateNotFoundWithError(_ error: any Error, acknowledgement: @escaping () -> Void) {
+        onResult(error as NSError, .informational)
+        acknowledgement()
+    }
+
+    override func showUpdaterError(_ error: any Error, acknowledgement: @escaping () -> Void) {
+        onResult(error as NSError, .warning)
+        acknowledgement()
     }
 }
