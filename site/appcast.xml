@@ -4,6 +4,28 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Zwitch</title>
     <item>
+      <title>Version 0.3.0</title>
+      <pubDate>Fri, 18 Dec 2026 02:13:15 GMT</pubDate>
+      <sparkle:version>0.3.0</sparkle:version>
+      <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[
+<ul>
+<li>Zwitch can now show the current keyboard layout in the menu bar. In Settings, turn on “Show the current layout instead of the icon”.</li>
+<li>The indicator follows changes made outside Zwitch, too. Click it to see the full layout name.</li>
+<li>To save space, you can hide the macOS Input menu separately in System Settings.</li>
+</ul>
+]]></description>
+      <description xml:lang="ru"><![CDATA[
+<ul>
+<li>Теперь Zwitch может показывать раскладку в строке меню. В настройках включите «Показывать текущую раскладку вместо иконки».</li>
+<li>Индикатор обновляется и при переключении вне Zwitch. Нажмите на него, чтобы увидеть полное название раскладки.</li>
+<li>Чтобы освободить место, стандартное меню ввода macOS можно скрыть отдельно в Системных настройках.</li>
+</ul>
+]]></description>
+      <enclosure url="https://getzwitch.app/Zwitch-0.3.0.dmg" type="application/octet-stream" sparkle:edSignature="emIrnr/sA4ZY9yA5KEZRGlVZ8sPIl4JyCVs3g3xgWOWA3BC4knXETGiZ2m4K+CnsMdJmznLpgj/HnhXaEmhSAA==" length="1844083"/>
+    </item>
+    <item>
       <title>Version 0.2.0</title>
       <pubDate>Sun, 13 Dec 2026 11:05:43 GMT</pubDate>
       <sparkle:version>0.2.0</sparkle:version>
@@ -29,6 +51,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 16Fzr/qkiXqAH/5RQq7fUPRPZPg5XoPxVqsn0HMa5qUjF3nADkGWY38slcMKig7jwT8jhDYJGQE0JTmZqTe8Cg==
-length: 2109
+edSignature: RZioaRbXw6dWpb0iVS4CVYWpxcPHQJb0rBI3lPRfklFGh6kXdO+xYVbBsH+w8VBVFitkTSPkTnIZjMGIALBPCg==
+length: 3743
 -->

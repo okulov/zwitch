@@ -35,7 +35,7 @@ RU_SOFTWARE = {
     "name": "Zwitch",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS 14 and later",
-    "softwareVersion": "0.1",
+    "softwareVersion": (ROOT / "VERSION").read_text().strip(),
     "url": "https://getzwitch.app/ru/",
     "downloadUrl": "https://getzwitch.app/Zwitch.dmg",
     "screenshot": "https://getzwitch.app/og.jpg",

@@ -16,6 +16,8 @@ OLD="$(tr -d ' \n' < VERSION)"
 
 # exact replacement of 'v<OLD>' → 'v<NEW>' on the site (format on the site: vX.Y.Z, invariant)
 sed -i '' "s/v${OLD}/v${NEW}/g" site/index.html site/install.html site/ru/install.html
+# JSON-LD uses a bare version string without the visible "v" prefix.
+sed -i '' 's/"softwareVersion":"[^"]*"/"softwareVersion":"'"$NEW"'"/' site/index.html
 echo "$NEW" > VERSION
 
 echo "✔ VERSION: $OLD → $NEW (site synced: index, install, ru/install; bundle.sh will pick it up from VERSION)"

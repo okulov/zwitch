@@ -4,7 +4,11 @@ All notable changes to Zwitch. The version has a single source, the `VERSION` fi
 (bumped with `scripts/bump-version.sh`). Format: [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-18
 ### Added
+- Optional current keyboard layout indicator in place of the Zwitch menu-bar icon.
+  The menu shows the full layout name, including when several layouts share a language.
 - MIT license, public README (English and Russian), contributing guide, architecture notes,
   security policy, GitHub issue forms and CI.
 - Site: a GitHub link in the footer of every page.
