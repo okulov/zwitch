@@ -11,9 +11,10 @@ Zwitch is for people who type in more than one language on a Mac and want layout
 - Zwitch can show the current layout in place of its menu-bar icon. Click the icon to choose an input source. Turn on “Show extra Input menu commands” in Settings to show the full name or open the macOS Input Sources editor.
 - Latency: about 14 ms p95 from key release to active input source, versus about 200 ms for the Caps Lock approach. Measured on a built-in keyboard.
 - Permission required: macOS Accessibility, granted once, so Zwitch can see the trigger key.
-- Privacy: Zwitch does not log or transmit keystrokes — only which trigger key fired and when, never what you type. Checks getzwitch.app for updates once a day; this can be turned off in Settings.
+- Manual correction: enable “Double-tap Shift to fix the layout” in Settings. Tap the same Shift key twice to correct the last word or selection and switch to the matching layout in supported editors. Off by default.
+- Privacy: manual correction reads text only on request and processes it locally without using the clipboard. Zwitch does not record or upload typed text. The daily update check can be turned off in Settings.
 - Distribution: direct download (.dmg), notarized by Apple. Not on the Mac App Store, because system-wide key interception is incompatible with the App Store sandbox.
-- App size: about 1.8 MB.
+- App size: about 1.9 MB.
 - Source code: open source under the MIT License, https://github.com/okulov/zwitch
 
 ## Setup

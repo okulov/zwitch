@@ -123,8 +123,45 @@ public final class InputSourceSwitcher: @unchecked Sendable {
         return Unmanaged<CFString>.fromOpaque(ptr).takeUnretainedValue() as String
     }
 
-    static func currentSourceID() -> String? {
+    public static func currentSourceID() -> String? {
         guard let cur = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else { return nil }
         return sourceID(of: cur)
+    }
+
+    /// Resolve both layouts only on an explicit gesture. TIS references stay on main.
+    @MainActor
+    public static func correctionPair(previous: String?) -> LayoutPair? {
+        let enabled = sources()
+        guard let id = currentSourceID(),
+              let other = LayoutCycler(sources: enabled.map(\.id)).partner(for: id, previous: previous),
+              let first = enabled.first(where: { $0.id == id }),
+              let second = enabled.first(where: { $0.id == other }),
+              let a = keyTable(first.ref), let b = keyTable(second.ref) else { return nil }
+        return LayoutPair(current: id, other: other, first: a, second: b)
+    }
+
+    @MainActor
+    private static func keyTable(_ source: TISInputSource) -> [Character?]? {
+        guard let ptr = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        let data = Unmanaged<CFData>.fromOpaque(ptr).takeUnretainedValue()
+        guard let bytes = CFDataGetBytePtr(data) else { return nil }
+        let layout = UnsafeRawPointer(bytes).assumingMemoryBound(to: UCKeyboardLayout.self)
+        let keyboard = UInt32(LMGetKbdType())
+        var table = [Character?]()
+        for modifiers in [UInt32(0), UInt32(shiftKey >> 8)] {
+            for key: UInt16 in 0...50 {
+                var dead: UInt32 = 0
+                var count = 0
+                var unit: UniChar = 0
+                let status = UCKeyTranslate(layout, key, UInt16(kUCKeyActionDown), modifiers, keyboard,
+                                            0, &dead, 1, &count, &unit)
+                if status == noErr, dead == 0, count == 1, unit > 32, let scalar = Unicode.Scalar(unit) {
+                    table.append(Character(scalar))
+                } else {
+                    table.append(nil)
+                }
+            }
+        }
+        return table
     }
 }

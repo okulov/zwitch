@@ -21,8 +21,11 @@ Zwitch runs with Accessibility access and, with the Caps Lock trigger, sets the 
 mapping (`UserKeyMapping`), so these areas matter most:
 
 - **Event tap.** While Zwitch runs, its `CGEventTap` sees key events system-wide. Anything that
-  makes Zwitch record, log, expose or transmit keystrokes, or suppress or inject key events
-  other than the chosen trigger, is in scope.
+  makes Zwitch record, log, expose or transmit keystrokes, suppress other keys or inject
+  unintended events is in scope.
+- **Manual correction.** Only an explicit double Shift gesture with correction enabled
+  should access text. Reading protected input, editing the wrong field, leaking text, or
+  directing the web editor's Unicode replacement to another process is in scope.
 - **HID remap.** With the Caps Lock trigger, Zwitch writes the `UserKeyMapping` property
   (Caps Lock → F18). Ways to make it drop mappings for other keys, fail to put back a Caps
   Lock mapping it replaced when the documented conditions hold (same boot session, its own

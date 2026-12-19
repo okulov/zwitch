@@ -19,6 +19,7 @@ public struct ZwitchConfig: Sendable, Codable, Equatable {
     /// Only the extra commands are optional. The menu always starts with the source picker.
     public var showInputMenu: Bool
     public var showInputSourceName: Bool
+    public var correctWithDoubleShift = false
 
     /// If a hidden icon reappears for a warning or update, show the status symbol.
     public var showsLayoutIndicator: Bool { showMenuBarIcon && showCurrentLayout }
@@ -43,6 +44,7 @@ public struct ZwitchConfig: Sendable, Codable, Equatable {
 
     // backward compatibility with an old saved config (including the former layoutIDs)
     private enum CodingKeys: String, CodingKey {
+        case correctWithDoubleShift
         case trigger, language, launchAtLogin, showMenuBarIcon, showCurrentLayout, showInputMenu, showInputSourceName
     }
     public init(from decoder: Decoder) throws {
@@ -54,5 +56,6 @@ public struct ZwitchConfig: Sendable, Codable, Equatable {
         showCurrentLayout = try c.decodeIfPresent(Bool.self, forKey: .showCurrentLayout) ?? false
         showInputMenu = try c.decodeIfPresent(Bool.self, forKey: .showInputMenu) ?? false
         showInputSourceName = try c.decodeIfPresent(Bool.self, forKey: .showInputSourceName) ?? false
+        correctWithDoubleShift = try c.decodeIfPresent(Bool.self, forKey: .correctWithDoubleShift) ?? false
     }
 }

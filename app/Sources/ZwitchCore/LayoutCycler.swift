@@ -8,6 +8,12 @@ public struct LayoutCycler: Sendable {
         self.sources = sources
     }
 
+    public func partner(for current: String, previous: String?) -> String? {
+        guard sources.count > 1, sources.contains(current) else { return nil }
+        if let previous, previous != current, sources.contains(previous) { return previous }
+        return next(after: current)
+    }
+
     public func next(after current: String?) -> String? {
         guard !sources.isEmpty else { return nil }
         // nil or the current one is not in the list → jump to the start of the cycle

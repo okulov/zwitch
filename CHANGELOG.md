@@ -5,6 +5,16 @@ All notable changes to Zwitch. The version has a single source, the `VERSION` fi
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+### Added
+- Turn on **Double-tap Shift to fix the layout** in Settings to correct the selected
+  text or the last word before the cursor in supported native and web editors.
+  Tap the same Shift key twice. Zwitch switches to the matching layout after the edit.
+- With more than two layouts, correction uses the active layout and the previous one,
+  falling back to the next enabled keyboard layout when needed.
+- Correction runs locally on demand, skips protected fields and leaves the clipboard
+  alone. The setting defaults to off for both new installs and upgrades.
+
 ## [0.4.0] - 2026-12-19
 ### Added
 - The Zwitch menu now starts with a list of input sources. A checkmark shows which

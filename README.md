@@ -45,6 +45,11 @@ animation and no Caps Lock hold delay.
   marks the current source. Click another one to switch. Turn on **Show extra Input menu
   commands** in Settings to show the full name next to either icon or open Input Sources
   in System Settings, even if the macOS Input menu is hidden. Extra commands are off by default.
+- **Fix a typing mistake.** Turn on **Double-tap Shift to fix the layout** in Settings.
+  Tap the same Shift key twice to convert the selection or the last word before the
+  cursor (e.g. `ghbdtn` → `привет`). Zwitch selects the matching layout. With three or
+  more layouts it pairs the active one with the previous layout or, on first use, the next one.
+  This requires a supported editable field and is off by default.
 - **Key tester** in Settings: shows whether macOS sees a key at all (useful for the Fn key on
   external keyboards).
 - Launch at login, a menu-bar icon you can hide, English or Russian interface, update checks
@@ -120,9 +125,10 @@ More detail for contributors: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Privacy
 
 - No analytics, no telemetry, no crash reporting, no account.
-- Zwitch doesn't record or send what you type. The event tap looks at key events only to
-  recognize the trigger key and whether another key was pressed with it; nothing is stored
-  or transmitted.
+- Zwitch recognizes key gestures without collecting a typing history. With manual correction
+  enabled, a double Shift tap reads the selection or up to 256 UTF-16 units before the cursor
+  through Accessibility. Processing stays in memory on your Mac. Zwitch skips secure fields,
+  leaves the clipboard alone and never logs, saves or uploads the text.
 - The only network traffic is the Sparkle update check: one request a day to
   `https://getzwitch.app/appcast.xml`, the same request when you click **Check for Updates…**
   or **Check Now**, and the download of an update you choose to install. Turn the daily check off in

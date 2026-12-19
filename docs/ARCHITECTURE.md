@@ -88,7 +88,8 @@ and all UI state. It never decides on its own whether the engine should run; it 
   on `kTISNotifyEnabledKeyboardInputSourcesChanged`. Selection changes alone do not rebuild
   the list. The checkmark and selection use the source ID, so variants remain distinct.
   The menu includes input modes while the trigger still cycles through keyboard layouts.
-  Hiding the icon removes only the selection observer. The optional `showInputMenu` setting defaults
+  Hiding the icon removes the selection observer unless manual correction needs to remember
+  a pair among three or more layouts. The optional `showInputMenu` setting defaults
   to off and adds two commands. One toggles the full name beside the icon
   (`showInputSourceName`), and the other opens the Input Sources editor directly.
 
@@ -141,6 +142,23 @@ Keep these decisions in Core so the tests cover both display styles.
 
 `KeyTester` is a separate, listen-only tap used by the key tester in Settings. It never
 suppresses anything.
+
+## Manual correction
+
+The `correctWithDoubleShift` preference defaults to off. `DoubleShift` recognizes two
+short taps on the same Shift key within 400 ms between releases. The existing event tap
+passes Shift through. It does no text processing. The main actor checks the opt-in,
+engine state and frontmost process, then uses TIS and `UCKeyTranslate` to build a
+physical key map for the current and most recently used layout. The next enabled
+layout is the fallback. Input methods without a keyboard layout are skipped.
+
+`ManualCorrection` performs bounded Accessibility calls on a separate actor. It reads
+the selection (up to 16,384 UTF-16 units) or a suffix of up to 256 units before the
+caret. It checks focus, range and text before writing. Native controls use
+`AXSelectedText`. Web editors can acknowledge writes without editing, so Zwitch sends
+one Unicode replacement to the verified process after confirming its selection.
+Only a verified replacement can change the input source. Secure Input and protected
+fields are excluded. There is no typing buffer, clipboard fallback or text history.
 
 ## Trigger state machine
 

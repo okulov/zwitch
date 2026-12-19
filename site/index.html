@@ -189,13 +189,13 @@
   <meta name="twitter:description" content="Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu bar.">
   <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Zwitch","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14 and later","softwareVersion":"0.4.0","url":"https://getzwitch.app/","downloadUrl":"https://getzwitch.app/Zwitch.dmg","screenshot":"https://getzwitch.app/og.jpg","description":"Instant keyboard layout switching for Mac. Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu fishing.","featureList":["Instant keyboard layout switching in about 14 ms","Trigger on Fn / Globe, Caps Lock, or right Command","Cycles the input sources already enabled in macOS","Menu-bar app, no text logging; checks for updates once a day (can be turned off)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"Zwitch","url":"https://getzwitch.app/"}}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Zwitch","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14 and later","softwareVersion":"0.5.0","url":"https://getzwitch.app/","downloadUrl":"https://getzwitch.app/Zwitch.dmg","screenshot":"https://getzwitch.app/og.jpg","description":"Instant keyboard layout switching for Mac. Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu fishing.","featureList":["Instant keyboard layout switching in about 14 ms","Trigger on Fn / Globe, Caps Lock, or right Command","Cycles the input sources already enabled in macOS","Menu-bar app, no text logging; checks for updates once a day (can be turned off)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"Zwitch","url":"https://getzwitch.app/"}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
     {"@type":"Question","name":"How fast does Zwitch switch keyboard layouts?","acceptedAnswer":{"@type":"Answer","text":"Tap one key and the active input source changes in about 14 ms — no Caps Lock debounce, no menu fishing."}},
     {"@type":"Question","name":"Which key can I use as the trigger?","acceptedAnswer":{"@type":"Answer","text":"Fn / Globe, Caps Lock, or right Command — whichever you already use."}},
-    {"@type":"Question","name":"What permissions does Zwitch need?","acceptedAnswer":{"@type":"Answer","text":"One macOS permission — Accessibility — granted once, so Zwitch can see the trigger key. It never logs or sends what you type, only which key fired and when. Once a day it checks getzwitch.app for updates; you can turn this off in Settings."}},
+    {"@type":"Question","name":"What permissions does Zwitch need?","acceptedAnswer":{"@type":"Answer","text":"One macOS permission — Accessibility — granted once, so Zwitch can see the trigger key. Optional double Shift correction processes text locally on request. Zwitch does not log or upload your text. Once a day it checks getzwitch.app for updates; you can turn this off in Settings."}},
     {"@type":"Question","name":"Why does it ask me to set the Globe/Fn key to Do Nothing?","acceptedAnswer":{"@type":"Answer","text":"If you pick the Fn / Globe key, you set Globe/Fn to Do Nothing once in System Settings so Zwitch can use it. It opens the right pane and shows you exactly what to flip."}},
     {"@type":"Question","name":"How does Zwitch decide which languages to cycle?","acceptedAnswer":{"@type":"Answer","text":"It uses the layouts already enabled in macOS, in their order. Add or remove languages in System Settings and Zwitch follows."}}
   ]}
@@ -215,7 +215,7 @@
     <div class="cta-row">
       <a class="dl" href="Zwitch.dmg" download onclick="setTimeout(function(){location.href='install.html?dl=1'},200)" data-ru="Скачать для macOS">Download for macOS</a>
       <a class="guide" href="install.html" data-ru="Гайд по установке →">Install guide →</a>
-      <div class="dl-meta" data-ru="Бесплатно · v0.4.0 · нотаризовано Apple<br>macOS 14+ · Apple Silicon и Intel · 1.8 МБ">Free · v0.4.0 · notarized by Apple<br>macOS 14+ · Apple Silicon &amp; Intel · 1.8 MB</div>
+      <div class="dl-meta" data-ru="Бесплатно · v0.5.0 · нотаризовано Apple<br>macOS 14+ · Apple Silicon и Intel · 1.9 МБ">Free · v0.5.0 · notarized by Apple<br>macOS 14+ · Apple Silicon &amp; Intel · 1.9 MB</div>
     </div>
   </div>
   <div class="demo reveal" style="animation-delay:.12s">
@@ -310,11 +310,12 @@
       <span class="eyebrow" data-ru="перед установкой">before you install</span>
       <ul>
         <li><span class="tick">→</span><span data-ru="Первый запуск: открой Zwitch из папки «Программы». Приложение нотаризовано Apple — на разовый вопрос «загружено из интернета» нажми «<b>Открыть</b>».">First launch: open Zwitch from Applications. It's notarized by Apple — on the one-time “downloaded from the Internet” prompt, just click <b>Open</b>.</span></li>
-        <li><span class="tick">→</span><span data-ru="После этого выдай доступ в <b>Системные настройки → Конфиденциальность и безопасность → Универсальный доступ</b> — чтобы Zwitch видел клавишу-триггер. Он не логирует и не отправляет то, что ты печатаешь: только какая клавиша и когда. Раз в сутки проверяет обновления на getzwitch.app, это можно выключить в настройках.">Then grant access under <b>System Settings → Privacy &amp; Security → Accessibility</b>, so Zwitch can see the trigger key. It never logs or sends what you type — only which key fired and when. Checks getzwitch.app for updates once a day; you can turn this off in Settings.</span></li>
+        <li><span class="tick">→</span><span data-ru="После этого выдай доступ в <b>Системные настройки → Конфиденциальность и безопасность → Универсальный доступ</b> — чтобы Zwitch видел клавишу-триггер. Приложение не сохраняет набранный текст и не отправляет его в сеть. Раз в сутки проверяет обновления на getzwitch.app, это можно выключить в настройках.">Then grant access under <b>System Settings → Privacy &amp; Security → Accessibility</b>, so Zwitch can see the trigger key. Zwitch does not log or upload your text. Checks getzwitch.app for updates once a day; you can turn this off in Settings.</span></li>
         <li><span class="tick">→</span><span data-ru="Если выбрал Fn / 🌐 — один раз поставь для Globe/Fn «Действие не требуется» в Системных настройках, чтобы Zwitch занял клавишу. Он откроет нужную панель и покажет, что переключить.">If you pick the Fn / 🌐 key, set your Globe/Fn key to “Do&nbsp;Nothing” once in System Settings so Zwitch can use it. It opens the right pane and shows you exactly what to flip.</span></li>
         <li><span class="tick">→</span><span data-ru="С Caps&nbsp;Lock раскладка меняется по нажатию, пока Zwitch запущен; настройки macOS менять не нужно. Когда Zwitch выключен, Caps&nbsp;Lock работает как раньше.">With Caps&nbsp;Lock, the layout switches on press while Zwitch is running; no macOS settings need changing. When Zwitch is off, Caps&nbsp;Lock behaves as before.</span></li>
         <li><span class="tick">→</span><span data-ru="Берёт раскладки, уже добавленные в macOS, в их порядке. Меняешь языки в Системных настройках — Zwitch подхватывает. Автозапуск включается тумблером в настройках Zwitch.">Uses the layouts already enabled in macOS, in their order. Add or remove languages in System Settings and Zwitch follows. Launch&nbsp;at&nbsp;login is a toggle in Zwitch's settings.</span></li>
         <li><span class="tick">→</span><span data-ru="Нажми на иконку Zwitch, чтобы выбрать раскладку. Чтобы видеть её в строке меню, включи в настройках «Показывать текущую раскладку вместо иконки».">Click the Zwitch icon to choose a layout. To see it in the menu bar, turn on “Show the current layout instead of the icon” in Settings.</span></li>
+        <li><span class="tick">→</span><span data-ru="Набрал «ghbdtn» вместо «привет»? Включи в настройках <b>«Исправлять раскладку двойным нажатием Shift»</b>. Дважды нажми один и тот же Shift, чтобы исправить последнее слово или выделение в поддерживаемом редакторе. Текст обрабатывается локально только по твоей команде.">Typed “ghbdtn” instead of “привет”? Turn on <b>Double-tap Shift to fix the layout</b> in Settings. Tap the same Shift twice to correct the last word or selection in a supported editor. Text is processed locally only when you use the shortcut.</span></li>
       </ul>
     </div>
   </section>
@@ -325,7 +326,7 @@
       <div class="cta-row" style="margin-top:24px">
         <a class="dl" href="Zwitch.dmg" download onclick="setTimeout(function(){location.href='install.html?dl=1'},200)" data-ru="Скачать Zwitch.dmg">Download Zwitch.dmg</a>
         <a class="guide" href="install.html" data-ru="Гайд по установке →">Install guide →</a>
-        <div class="dl-meta" data-ru="Бесплатно · v0.4.0 · нотаризовано Apple · macOS 14+">Free · v0.4.0 · notarized by Apple · macOS 14+</div>
+        <div class="dl-meta" data-ru="Бесплатно · v0.5.0 · нотаризовано Apple · macOS 14+">Free · v0.5.0 · notarized by Apple · macOS 14+</div>
       </div>
     </div>
   </section>

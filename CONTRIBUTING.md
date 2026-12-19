@@ -65,6 +65,10 @@ ships. If you propose a fix, say which of them you checked, on which macOS versi
 
 - Each trigger you touched: Fn / 🌐, Caps Lock, right ⌘. Tap switches exactly once; hold and
   key combinations (right ⌘ + C, Fn + arrow) don't switch.
+- Manual correction starts off. Enable it and try double Shift on a word with trailing
+  spaces and a selection in a native editor and a browser. Check both Shift keys, the
+  resulting layout, undo, and that a single Shift, Shift-click, ordinary shortcuts,
+  password fields and disabled switching leave the text alone.
 - Caps Lock remap: applied while running with the Caps Lock trigger, removed on Disable, on a
   trigger change and on Quit; mappings for other keys kept; a Caps Lock mapping from another
   tool put back on removal (same boot session, Zwitch's pair still in place, no other Caps

@@ -55,6 +55,9 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
 
     // hot-path state - mutated ONLY on the tap thread
     private var sm = TriggerStateMachine()
+    private var doubleShift = DoubleShift()
+    private var clickCount: UInt32 = 0
+    public var onDoubleShift: (@Sendable (UInt64) -> Void)?
     private var triggerHeld = false
     private var pendingSinceNanos: UInt64 = 0
 
@@ -106,7 +109,7 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
         }
 
         // fresh state machine on every start
-        sm.reset(); triggerHeld = false; pendingSinceNanos = 0
+        sm.reset(); doubleShift = DoubleShift(); triggerHeld = false; pendingSinceNanos = 0
 
         let mask: CGEventMask =
             (1 << CGEventType.flagsChanged.rawValue) |
@@ -185,9 +188,27 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
 
     // MARK: - hot path (tap thread)
 
+    private func observeShift(_ type: CGEventType, _ event: CGEvent) {
+        guard type == .flagsChanged,
+              event.flags.isDisjoint(with: [.maskControl, .maskCommand, .maskAlternate, .maskSecondaryFn])
+        else { doubleShift = DoubleShift(); return }
+        let side: DoubleShift.Side
+        switch event.getIntegerValueField(.keyboardEventKeycode) {
+        case 56: side = .left
+        case 60: side = .right
+        default: doubleShift = DoubleShift(); return
+        }
+        // Disqualify Shift-click selection without installing a mouse tap.
+        let clicks = CGEventSource.counterForEventType(.combinedSessionState, eventType: .leftMouseDown)
+        if clicks != clickCount { doubleShift = DoubleShift(); clickCount = clicks }
+        let edge: DoubleShift.Event = event.flags.contains(.maskShift) ? .down(side) : .up(side)
+        let now = DispatchTime.now().uptimeNanoseconds
+        if doubleShift.handle(edge, at: now / 1_000_000) { onDoubleShift?(now) }
+    }
+
     private func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            sm.reset(); triggerHeld = false
+            sm.reset(); doubleShift = DoubleShift(); triggerHeld = false
             // Re-enable the tap and VERIFY it actually came alive. On timeout, enable works.
             // If the system killed the tap for good (lost permissions etc.), enable will not help:
             // we leave .tapDisabled and AppController recreates the engine (tick).
@@ -199,6 +220,8 @@ public final class EventTapEngine: InterceptionEngine, @unchecked Sendable {
             }
             return Unmanaged.passUnretained(event)
         }
+
+        observeShift(type, event)
 
         // Caps Lock: while the engine runs, KeyRemapper remaps it to F18, and clean keyDown/keyUp
         // arrive here. The decision (fire/swallow) is in CapsTrigger (Core, under tests).

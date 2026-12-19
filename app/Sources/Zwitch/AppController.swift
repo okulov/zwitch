@@ -25,7 +25,9 @@ final class AppController: ObservableObject {
             guard config != oldValue else { return }
             store.save(config)
             if config.language != oldValue.language { settingsWindow?.title = strings.settingsTitle }
-            if config.showMenuBarIcon != oldValue.showMenuBarIcon { syncSelectionObservation() }
+            if !config.correctWithDoubleShift { correctionTask?.cancel() }
+            if config.showMenuBarIcon != oldValue.showMenuBarIcon ||
+                config.correctWithDoubleShift != oldValue.correctWithDoubleShift { syncSelectionObservation() }
             // Only a different trigger needs a new tap. Respect a manual disable.
             if config.trigger != oldValue.trigger {
                 if userEnabled { startEngine() } else { refresh() }
@@ -43,6 +45,9 @@ final class AppController: ObservableObject {
     @Published var lastTestedKey = ""
     private var userEnabled = true        // the user did not turn it off manually
     private var observingSelection = false
+    private var previousLayoutID: String?
+    private let correction = ManualCorrection()
+    private var correctionTask: Task<Void, Never>?
 
     private var engine: EventTapEngine?
     private var switchController: SwitchController?
@@ -158,10 +163,11 @@ final class AppController: ObservableObject {
         }
     }
 
-    /// Only the visible menu and icon need to follow selection changes.
+    /// The optional gesture also needs the previous layout when there are three or more.
     private func syncSelectionObservation() {
-        guard observingSelection != iconVisible else { return }
-        observingSelection = iconVisible
+        let observe = iconVisible || (config.correctWithDoubleShift && layouts.count > 2)
+        guard observingSelection != observe else { return }
+        observingSelection = observe
         let center = DistributedNotificationCenter.default()
         let name = InputSourceSwitcher.selectedSourceChanged
         if observingSelection {
@@ -180,7 +186,11 @@ final class AppController: ObservableObject {
     }
 
     private func refreshIndicator() {
-        setIfChanged(\.currentInputSource, observingSelection ? InputSourceSwitcher.currentLayoutIndicator() : nil)
+        let next = observingSelection ? InputSourceSwitcher.currentLayoutIndicator() : nil
+        if let old = currentInputSource?.id, old != next?.id, layouts.contains(old) {
+            previousLayoutID = old
+        }
+        setIfChanged(\.currentInputSource, next)
     }
 
     private func refreshInputMenu() {
@@ -200,6 +210,24 @@ final class AppController: ObservableObject {
 
     private func applyLayouts() {
         setIfChanged(\.layouts, enabledSourceIDs())   // all system-enabled layouts
+        syncSelectionObservation()
+    }
+
+    private func correctLayout(at time: UInt64) {
+        guard config.correctWithDoubleShift, isRunning, !isTesting, correctionTask == nil,
+              !Permissions.isSecureInputActive,
+              DispatchTime.now().uptimeNanoseconds &- time < 250_000_000,
+              let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+              pid != ProcessInfo.processInfo.processIdentifier,
+              let pair = InputSourceSwitcher.correctionPair(previous: previousLayoutID) else { return }
+        correctionTask = Task {
+            defer { correctionTask = nil }
+            guard let target = await correction.apply(pair: pair, pid: pid, triggeredAt: time),
+                  !Task.isCancelled, isRunning, config.correctWithDoubleShift,
+                  NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+                  InputSourceSwitcher.currentSourceID() == pair.current, target != pair.current else { return }
+            selectInputSource(target)
+        }
     }
 
     func checkForUpdates() {
@@ -265,6 +293,12 @@ final class AppController: ObservableObject {
         }
         let engine = EventTapEngine(trigger: EventTapEngine.Trigger(triggerKind),
                                     suppress: .tap, delegate: controller)
+        engine.onDoubleShift = { [weak self, weak engine] time in
+            Task { @MainActor in
+                guard let self, let engine, self.engine === engine else { return }
+                self.correctLayout(at: time)
+            }
+        }
         engine.onHealthChange = { [weak self] _ in
             Task { @MainActor in self?.recomputeHealth() }
         }
@@ -295,6 +329,7 @@ final class AppController: ObservableObject {
     }
 
     func stopEngine() {
+        correctionTask?.cancel()
         engine?.stop(); engine = nil; switchController = nil; isRunning = false
         // Unconditional: startEngine() begins with stopEngine(), so a remap left over
         // after a crash is removed at start - including when the engine is blocked.

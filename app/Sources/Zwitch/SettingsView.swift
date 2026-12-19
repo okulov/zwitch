@@ -142,6 +142,8 @@ struct SettingsView: View {
                 .frame(width: 160)
             }
             Toggle(s.launchAtLogin, isOn: $controller.launchAtLoginEnabled)
+            Toggle(s.doubleShift, isOn: $controller.config.correctWithDoubleShift)
+                .help(s.doubleShiftHint)
             Toggle(s.showMenuBarIcon, isOn: $controller.config.showMenuBarIcon)
             if controller.config.showMenuBarIcon {
                 Toggle(s.showCurrentLayout, isOn: $controller.config.showCurrentLayout)

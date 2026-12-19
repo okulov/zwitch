@@ -66,6 +66,8 @@ public struct Strings: Sendable {
     // settings
     public var settingsTitle: String          { s("Zwitch Settings", "Настройки Zwitch") }
     public var triggerKey: String             { s("Trigger key", "Клавиша-триггер") }
+    public var doubleShift: String            { s("Double-tap Shift to fix the layout", "Исправлять раскладку двойным нажатием Shift") }
+    public var doubleShiftHint: String        { s("Correct the selection or the last word before the cursor.", "Исправляет выделенный текст или последнее слово перед курсором.") }
     public var layoutsHeader: String          { s("Layouts in cycle (≥2, switch order)", "Раскладки в цикле (≥2, порядок переключения)") }
     public var selectAtLeastTwo: String       { s("Select at least 2 layouts", "Выбери минимум 2 раскладки") }
     public var done: String                   { s("Done", "Готово") }

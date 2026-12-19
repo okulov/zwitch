@@ -4,6 +4,30 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Zwitch</title>
     <item>
+      <title>Version 0.5.0</title>
+      <pubDate>Sat, 19 Dec 2026 16:22:44 GMT</pubDate>
+      <sparkle:version>0.5.0</sparkle:version>
+      <sparkle:shortVersionString>0.5.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[
+<ul>
+<li>Typed “ghbdtn” instead of “привет”? Turn on “Double-tap Shift to fix the layout” in Settings. The feature is off by default.</li>
+<li>Tap the same Shift key twice to correct the last word before the cursor or the selected text in supported editors. Zwitch switches to the matching layout.</li>
+<li>With three or more layouts, Zwitch uses the current and previous ones. If there is no previous layout yet, it uses the next one.</li>
+<li>Text is processed on your Mac only when you use the shortcut. Zwitch skips protected fields and leaves the clipboard unchanged.</li>
+</ul>
+]]></description>
+      <description xml:lang="ru"><![CDATA[
+<ul>
+<li>Набрали «ghbdtn» вместо «привет»? Включите в настройках «Исправлять раскладку двойным нажатием Shift». По умолчанию функция выключена.</li>
+<li>Дважды нажмите один и тот же Shift. В поддерживаемых редакторах Zwitch исправит последнее слово перед курсором или выделенный текст и включит нужную раскладку.</li>
+<li>Если раскладок больше двух, Zwitch использует текущую и предыдущую. Если предыдущей ещё нет, выберет следующую.</li>
+<li>Текст обрабатывается на вашем Mac только по двойному нажатию Shift. Zwitch пропускает защищённые поля и не меняет буфер обмена.</li>
+</ul>
+]]></description>
+      <enclosure url="https://getzwitch.app/Zwitch-0.5.0.dmg" type="application/octet-stream" sparkle:edSignature="PGDIZ7ArWBtD6VfLVsdcffZopYcbbqchc/s9kefu+6XbSjY6FpyMKYIaNthEltAhDYtavnCqfpGM5tX7aNIXAw==" length="1969289"/>
+    </item>
+    <item>
       <title>Version 0.4.0</title>
       <pubDate>Sat, 19 Dec 2026 14:35:22 GMT</pubDate>
       <sparkle:version>0.4.0</sparkle:version>
@@ -95,6 +119,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: RUbqLbSMt5oBxyUgF/VMS3FtmQUCpsEk7R0fOKaE7TLo4MJym+8sdKl1mSEILHJHOvhMBHzJOzyPruVSYihyAA==
-length: 7442
+edSignature: ioUsx+aeuAg83LancWWAODQU5NedVL2Qt/W22s4ESUQtG/XhHUrURs0E2lNPKJfrimPwJPAOqauAsxLuQwv7DQ==
+length: 9682
 -->
