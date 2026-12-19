@@ -35,6 +35,21 @@ struct EngineStateTests {
         #expect(EngineState.shouldRun(i) == false)
     }
 
+    @Test("restoring a second layout resumes switching only if the user left it enabled")
+    func layoutListChanges() {
+        for enabled in [true, false] {
+            var inputs = ok(userEnabled: enabled, running: enabled)
+            inputs.layoutCount = 1
+            #expect(EngineState.health(inputs) == .needsLayouts)
+            #expect(!EngineState.shouldRun(inputs))
+            inputs.isRunning = false
+            inputs.layoutCount = 2
+            #expect(EngineState.shouldRun(inputs) == enabled)
+            inputs.isRunning = EngineState.shouldRun(inputs)
+            #expect(EngineState.health(inputs) == (enabled ? .active : .disabled))
+        }
+    }
+
     @Test("Fn + Globe taken → globeNotFree, blocker (do not conflict with the native one)")
     func fnGlobeOccupied() {
         let i = ok(fn: true, globeFree: false, running: false)

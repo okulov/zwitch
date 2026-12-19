@@ -5,6 +5,26 @@ All notable changes to Zwitch. The version has a single source, the `VERSION` fi
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+### Added
+- The Zwitch menu now starts with a list of input sources. A checkmark shows which
+  source is active. Click another source to switch.
+- Enable **Show extra Input menu commands** in Settings to display the full source
+  name in the menu bar and open Input Sources in System Settings.
+- The menu bar icon dims when you turn off switching. You can still open the menu
+  to select a source or turn switching back on.
+
+### Changed
+- Settings take effect immediately. **Done** closes the window.
+- The menu and Settings show the trigger next to the status, for example **Active (Fn)**.
+- The Settings header now puts the app icon, version, status and switch together.
+  If a macOS setting blocks switching, **Set Up…** opens the relevant pane.
+- Adding or removing a keyboard layout refreshes the status automatically, even with
+  the icon hidden. Settings no longer needs a **Refresh status** button.
+
+### Fixed
+- The website fits narrow mobile screens without horizontal scrolling.
+
 ## [0.3.1] - 2026-12-18
 ### Fixed
 - The menu-bar indicator now follows the active layout when switching between apps

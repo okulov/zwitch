@@ -66,4 +66,33 @@ struct ZwitchConfigTests {
             #expect(restored.showsLayoutIndicator == visible)
         }
     }
+
+    @Test("extra input commands and the source name are off on fresh installs and upgrades")
+    func inputMenuDefaults() throws {
+        let old = Data(#"{"showMenuBarIcon":true,"showCurrentLayout":true}"#.utf8)
+        let upgraded = try JSONDecoder().decode(ZwitchConfig.self, from: old)
+        #expect(upgraded.showsLayoutIndicator)
+        for cfg in [ZwitchConfig(), upgraded] {
+            #expect(!cfg.showInputMenu)
+            #expect(!cfg.showInputSourceName)
+        }
+    }
+
+    @Test("extra input commands, icon style and visibility are independent preferences")
+    func inputMenuVisibility() throws {
+        for visible in [false, true] {
+            for indicator in [false, true] {
+                for menu in [false, true] {
+                    let cfg = ZwitchConfig(showMenuBarIcon: visible, showCurrentLayout: indicator,
+                                           showInputMenu: menu, showInputSourceName: true)
+                    let restored = try JSONDecoder().decode(ZwitchConfig.self, from: JSONEncoder().encode(cfg))
+                    #expect(restored == cfg)
+                    #expect(restored.showsInputMenuExtras == (visible && menu))
+                    #expect(restored.showsLayoutIndicator == (visible && indicator))
+                    #expect(restored.showsInputSourceName == (visible && menu))
+                }
+            }
+        }
+        #expect(!ZwitchConfig(showInputMenu: true).showsInputSourceName)
+    }
 }

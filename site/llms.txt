@@ -8,7 +8,7 @@ Zwitch is for people who type in more than one language on a Mac and want layout
 - Platform: macOS 14 (Sonoma) and later. Apple Silicon and Intel.
 - Price: free.
 - Trigger key options: Fn / 🌐 (Globe), Caps Lock, or right ⌘ (Command) — you choose one.
-- Zwitch can show the current layout in place of its menu-bar icon. Click the indicator to see the full layout name.
+- Zwitch can show the current layout in place of its menu-bar icon. Click the icon to choose an input source. Turn on “Show extra Input menu commands” in Settings to show the full name or open the macOS Input Sources editor.
 - Latency: about 14 ms p95 from key release to active input source, versus about 200 ms for the Caps Lock approach. Measured on a built-in keyboard.
 - Permission required: macOS Accessibility, granted once, so Zwitch can see the trigger key.
 - Privacy: Zwitch does not log or transmit keystrokes — only which trigger key fired and when, never what you type. Checks getzwitch.app for updates once a day; this can be turned off in Settings.

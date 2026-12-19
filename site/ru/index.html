@@ -24,7 +24,7 @@
       radial-gradient(700px 460px at 8% 8%, rgba(0,216,166,.12), transparent 55%),
       var(--bg);
     color:var(--ink); font-family:var(--sans); line-height:1.6;
-    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
   a{color:inherit}
@@ -44,7 +44,6 @@
   .nav-gh{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;padding:7px 12px;border:1px solid var(--line2);border-radius:8px;color:var(--muted);text-decoration:none;transition:.15s}
   .nav-gh:hover{color:var(--ink);border-color:var(--teal)}
   .nav-gh svg{display:block}
-  @media(max-width:560px){.nav-gh span{display:none}.nav-gh{padding:7px 9px}}
   .nav-dl{font-family:var(--mono);font-size:13px;padding:8px 16px;border:1px solid var(--line2);border-radius:8px;text-decoration:none;transition:.2s}
   .nav-dl:hover{background:var(--panel2);border-color:var(--teal)}
 
@@ -122,15 +121,40 @@
 
   /* footer */
   footer.wrap{border-top:1px solid var(--line);margin-top:48px;padding:36px 28px 64px;color:var(--faint);font-family:var(--mono);font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 28px}
-  footer.wrap span{white-space:nowrap}
-  footer.wrap .foot-nav{white-space:normal}
   footer.wrap a{color:var(--muted);text-decoration:none}
   footer.wrap a:hover{color:var(--teal)}
 
   .reveal{opacity:0;transform:translateY(16px);animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
   @keyframes rise{to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.reveal{animation:none;opacity:1;transform:none}.glyph,.fncap{transition:none}}
-  @media(max-width:820px){.hero{grid-template-columns:1fr;gap:40px}.steps{grid-template-columns:1fr}.bar-row{grid-template-columns:104px 1fr auto}}
+  @media(max-width:820px){
+    header.hero{display:block;padding-bottom:32px}
+    .demo{display:none}
+    .steps{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:104px 1fr auto}
+  }
+  @media(max-width:560px){
+    nav{padding:16px 20px;gap:8px;flex-wrap:wrap}
+    .brand{gap:6px;font-size:15px}
+    .nav-right{gap:8px;margin-left:auto}
+    .langbtn{padding-inline:8px}
+    .nav-gh span{display:none}
+    .nav-gh{padding:7px 9px}
+    .nav-dl{padding-inline:10px}
+    header.hero{padding:36px 20px 24px}
+    .h1{font-size:clamp(32px,9.6vw,40px)}
+    section.wrap{padding:44px 20px}
+    footer.wrap{padding-inline:20px}
+    .honest{padding:20px}
+    .honest li{grid-template-columns:14px 1fr;gap:8px}
+  }
+  @media(max-width:359px){
+    nav{padding-inline:12px}
+    .brand{gap:4px;font-size:14px}
+    .nav-right{gap:6px}
+    .langbtn{padding-inline:6px}
+    .nav-dl{padding-inline:8px}
+  }
 
   /* сравнительная таблица (GEO: извлекаемый текст) */
   .cmp-wrap{margin-top:40px;overflow-x:auto}
@@ -164,7 +188,7 @@
   <meta name="twitter:title" content="Zwitch — мгновенное переключение раскладки на Mac">
   <meta name="twitter:description" content="Нажми одну клавишу — и активная раскладка меняется примерно за 14 мс: без дебаунса Caps Lock, без строки меню.">
   <meta name="twitter:image" content="https://getzwitch.app/og.jpg">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Zwitch","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14 and later","softwareVersion":"0.3.1","url":"https://getzwitch.app/ru/","downloadUrl":"https://getzwitch.app/Zwitch.dmg","screenshot":"https://getzwitch.app/og.jpg","inLanguage":"ru","description":"Мгновенное переключение раскладки на Mac. Нажми одну клавишу — и активная раскладка меняется примерно за 14 мс: без дебаунса Caps Lock, без копания в меню.","featureList":["Мгновенное переключение раскладки примерно за 14 мс","Клавиша-триггер на выбор: Fn / Globe, Caps Lock или правый Command","Перебирает раскладки, уже добавленные в macOS","Приложение в меню-баре, без логирования текста, раз в сутки проверяет обновления (можно выключить)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"Zwitch","url":"https://getzwitch.app/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Zwitch","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14 and later","softwareVersion":"0.4.0","url":"https://getzwitch.app/ru/","downloadUrl":"https://getzwitch.app/Zwitch.dmg","screenshot":"https://getzwitch.app/og.jpg","inLanguage":"ru","description":"Мгновенное переключение раскладки на Mac. Нажми одну клавишу — и активная раскладка меняется примерно за 14 мс: без дебаунса Caps Lock, без копания в меню.","featureList":["Мгновенное переключение раскладки примерно за 14 мс","Клавиша-триггер на выбор: Fn / Globe, Caps Lock или правый Command","Перебирает раскладки, уже добавленные в macOS","Приложение в меню-баре, без логирования текста, раз в сутки проверяет обновления (можно выключить)"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"Zwitch","url":"https://getzwitch.app/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Насколько быстро Zwitch переключает раскладку?","acceptedAnswer":{"@type":"Answer","text":"Нажми одну клавишу — и активная раскладка меняется примерно за 14 мс: без дебаунса Caps Lock и без копания в меню."}},{"@type":"Question","name":"Какую клавишу можно назначить триггером?","acceptedAnswer":{"@type":"Answer","text":"Fn / Globe, Caps Lock или правый Command — какую привык использовать."}},{"@type":"Question","name":"Какие разрешения нужны Zwitch?","acceptedAnswer":{"@type":"Answer","text":"Одно системное разрешение — Универсальный доступ (Accessibility), выдаётся один раз, чтобы Zwitch видел нажатие клавиши-триггера. Он не логирует и не отправляет то, что ты печатаешь — только какая клавиша и когда. Раз в сутки проверяет обновления на getzwitch.app, это можно выключить в настройках."}},{"@type":"Question","name":"Почему он просит поставить для клавиши Globe/Fn «Действие не требуется»?","acceptedAnswer":{"@type":"Answer","text":"Если выбрал клавишу Fn / Globe, один раз поставь для Globe/Fn «Действие не требуется» в Системных настройках, чтобы Zwitch занял клавишу. Он откроет нужную панель и покажет, что именно переключить."}},{"@type":"Question","name":"Как Zwitch решает, какие языки перебирать?","acceptedAnswer":{"@type":"Answer","text":"Берёт раскладки, уже добавленные в macOS, в их порядке. Меняешь языки в Системных настройках — Zwitch подхватывает."}}]}</script>
 </head>
 <body>
@@ -176,12 +200,12 @@
 <header class="wrap hero">
   <div class="reveal">
     <span class="eyebrow">клавиатурная утилита для macOS</span>
-    <h1 class="h1">Мгновенно переключай<br>раскладку <span class="g">на Mac.</span></h1>
+    <h1 class="h1">Мгновенно переключай<br>раскладку <span class="g">на Mac.</span></h1>
     <p class="lede">Нажал Fn / 🌐 — и с Zwitch активная раскладка меняется примерно за <b>14 мс</b>. Без задержки Caps Lock, без ⌃Space и без строки меню.</p>
     <div class="cta-row">
       <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать для macOS</a>
       <a class="guide" href="/ru/install">Гайд по установке →</a>
-      <div class="dl-meta">Бесплатно · v0.3.1 · нотаризовано Apple<br>macOS 14+ · Apple Silicon и Intel · 1.8 МБ</div>
+      <div class="dl-meta">Бесплатно · v0.4.0 · нотаризовано Apple<br>macOS 14+ · Apple Silicon и Intel · 1.8 МБ</div>
     </div>
   </div>
   <div class="demo reveal" style="animation-delay:.12s">
@@ -280,7 +304,7 @@
         <li><span class="tick">→</span><span>Если выбрал Fn / 🌐 — один раз поставь для Globe/Fn «Действие не требуется» в Системных настройках, чтобы Zwitch занял клавишу. Он откроет нужную панель и покажет, что переключить.</span></li>
         <li><span class="tick">→</span><span>С Caps Lock раскладка меняется по нажатию, пока Zwitch запущен; настройки macOS менять не нужно. Когда Zwitch выключен, Caps Lock работает как раньше.</span></li>
         <li><span class="tick">→</span><span>Берёт раскладки, уже добавленные в macOS, в их порядке. Меняешь языки в Системных настройках — Zwitch подхватывает. Автозапуск включается тумблером в настройках Zwitch.</span></li>
-        <li><span class="tick">→</span><span>Чтобы видеть раскладку в строке меню, включи в настройках Zwitch «Показывать текущую раскладку вместо иконки».</span></li>
+        <li><span class="tick">→</span><span>Нажми на иконку Zwitch, чтобы выбрать раскладку. Чтобы видеть её в строке меню, включи в настройках «Показывать текущую раскладку вместо иконки».</span></li>
       </ul>
     </div>
   </section>
@@ -291,7 +315,7 @@
       <div class="cta-row" style="margin-top:24px">
         <a class="dl" href="/Zwitch.dmg" download onclick="setTimeout(function(){location.href='/ru/install.html?dl=1'},200)">Скачать Zwitch.dmg</a>
         <a class="guide" href="/ru/install">Гайд по установке →</a>
-        <div class="dl-meta">Бесплатно · v0.3.1 · нотаризовано Apple · macOS 14+</div>
+        <div class="dl-meta">Бесплатно · v0.4.0 · нотаризовано Apple · macOS 14+</div>
       </div>
     </div>
   </section>
@@ -309,6 +333,7 @@
     if(!cap) return;
     // переключаем всегда (под reduce-motion CSS делает свап мгновенным, без анимации)
     setInterval(function(){
+      if(!cap.getClientRects().length) return;
       fn.classList.add('press');
       setTimeout(function(){ fn.classList.remove('press'); cap.classList.toggle('flip'); },130);
     },2400);

@@ -1,10 +1,26 @@
 import AppKit
 import ZwitchCore
 
+extension NSImage {
+    /// MenuBarExtra extracts the image and drops SwiftUI's opacity modifier.
+    /// Bake the alpha into the template so AppKit still picks the tint for the background.
+    func menuBarTemplate(opacity: Double) -> NSImage {
+        guard opacity < 1 else { return self }
+        let image = NSImage(size: size, flipped: false) { rect in
+            self.draw(in: rect, from: .zero, operation: .sourceOver, fraction: opacity)
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = accessibilityDescription
+        return image
+    }
+}
+
 extension LayoutIndicator {
     /// A template lets the menu bar tint both styles, including when the menu is selected.
-    func image(badge: MenuBarIcon.Badge?) -> NSImage {
+    func image(badge: MenuBarIcon.Badge?, inMenu: Bool = false) -> NSImage {
         let size = NSSize(width: badge == nil ? 22 : 29, height: 16)
+        let filled = inMenu || self.filled
         let image = NSImage(size: size, flipped: false) { _ in
             NSColor.black.set()
             let rect = NSRect(x: 0, y: 0, width: 22, height: 16)

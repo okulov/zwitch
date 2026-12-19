@@ -80,6 +80,22 @@ ships. If you propose a fix, say which of them you checked, on which macOS versi
 - Enable the layout indicator and open Settings. Switch between two apps that restore
   different layouts, both with Settings in the background and after closing it. Compare
   Zwitch with the macOS Input menu without clicking either icon.
+- Check both icon styles with **Show extra Input menu commands** off and on. In each
+  case, input sources should appear once at the top of the menu. Select another source
+  and check that the checkmark moves. With extra commands on, use **Open Keyboard Settings…**
+  to add or remove a source and confirm the menu updates without a restart.
+- Keep Settings open and hide the menu bar icon. Remove the second layout in macOS.
+  The status should warn about missing layouts and the icon should reappear. Restore
+  the layout and verify the warning clears, the icon hides and switching resumes
+  unless you disabled it manually.
+- Disable switching with each icon style. The icon should dim, the menu should still open,
+  and enabling switching again should restore full contrast.
+- Check that the Settings switch follows the menu's Enable and Disable commands in both
+  directions. With a single layout, **Set Up…** should replace the switch and take you to
+  Input Sources. Restoring a second layout should bring the switch back.
+- Change the trigger and interface language with Settings open. Confirm the menu and
+  window show the new status and trigger immediately. Repeat with switching disabled
+  and check that it stays disabled. Close and reopen Settings to check persistence.
 - Leave the “You're up to date!” message open and use the menu to open Settings and check
   again. All commands should stay enabled and only one result window should remain. Repeat
   with a failed check.

@@ -17,15 +17,35 @@ public struct Strings: Sendable {
 
     private func s(_ en: String, _ ruText: String) -> String { ru ? ruText : en }
 
-    // statuses (the emoji indicator is also visible in the system menu, where text color is not applied)
-    public var statusActive: String           { s("🟢 Active", "🟢 Активно") }
-    public var statusDisabled: String          { s("⚪️ Disabled", "⚪️ Выключено") }
-    public var statusNeedsLayouts: String      { s("🟠 Need ≥2 layouts", "🟠 Нужно ≥2 раскладок") }
-    public var statusNoInputMonitoring: String { s("🟠 Needs Input Monitoring", "🟠 Нужен Input Monitoring") }
-    public var statusNoAccessibility: String   { s("🟠 Needs Accessibility", "🟠 Нужен Accessibility") }
-    public var statusTapDisabled: String       { s("🟠 Tap disabled by system", "🟠 Перехват отключён системой") }
-    public var statusGlobeNotFree: String      { s("🟠 Globe key occupied", "🟠 Globe занят системой") }
-    public var statusSecureInput: String       { s("🟠 Secure Input active", "🟠 Secure Input активен") }
+    // Settings draws its own dot. The system menu needs an inline marker.
+    public func statusLine(_ health: EngineHealth, trigger: TriggerKind? = nil) -> String {
+        let marker = switch health {
+        case .active: "🟢"
+        case .disabled: "⚪️"
+        default: "🟠"
+        }
+        return "\(marker) \(statusText(health, trigger: trigger))"
+    }
+
+    public func statusText(_ health: EngineHealth, trigger: TriggerKind?) -> String {
+        let state = switch health {
+        case .active: s("Active", "Активно")
+        case .disabled: s("Disabled", "Выключено")
+        case .needsLayouts: s("Need ≥2 layouts", "Нужно ≥2 раскладок")
+        case .noInputMonitoring: s("Needs Input Monitoring", "Нужен Input Monitoring")
+        case .noAccessibility: s("Needs Accessibility", "Нужен Accessibility")
+        case .tapDisabled: s("Tap disabled by system", "Перехват отключён системой")
+        case .globeNotFree: s("Globe key occupied", "Globe занят системой")
+        case .secureInput: s("Secure Input active", "Secure Input активен")
+        }
+        guard let trigger else { return state }
+        let key = switch trigger {
+        case .fn: "Fn"
+        case .capsLock: "Caps Lock"
+        case .rightCommand: "Right ⌘"
+        }
+        return "\(state) (\(key))"
+    }
 
     // actions
     public var requestInputMonitoring: String { s("① Request Input Monitoring", "① Запросить Input Monitoring") }
@@ -38,11 +58,9 @@ public struct Strings: Sendable {
     public var settingsEllipsis: String       { s("Settings…", "Настройки…") }
     public var enable: String                 { s("Enable", "Включить") }
     public var disable: String                { s("Disable", "Выключить") }
-    public var refreshStatus: String          { s("Refresh status", "Обновить статус") }
     public var quit: String                   { s("Quit", "Выйти") }
 
     // labels
-    public func triggerLabel(_ name: String) -> String { s("Trigger: \(name)", "Триггер: \(name)") }
     public func layoutsLabel(_ list: String) -> String { s("Layouts: \(list)", "Раскладки: \(list)") }
 
     // settings
@@ -50,18 +68,24 @@ public struct Strings: Sendable {
     public var triggerKey: String             { s("Trigger key", "Клавиша-триггер") }
     public var layoutsHeader: String          { s("Layouts in cycle (≥2, switch order)", "Раскладки в цикле (≥2, порядок переключения)") }
     public var selectAtLeastTwo: String       { s("Select at least 2 layouts", "Выбери минимум 2 раскладки") }
-    public var cancel: String                 { s("Cancel", "Отмена") }
     public var done: String                   { s("Done", "Готово") }
     public var language: String               { s("Language", "Язык") }
     public var launchAtLogin: String          { s("Launch at login", "Запускать при входе") }
     public var showMenuBarIcon: String        { s("Show icon in menu bar", "Показывать иконку в меню-баре") }
     public var showCurrentLayout: String      { s("Show the current layout instead of the icon", "Показывать текущую раскладку вместо иконки") }
+    public var showInputMenu: String          { s("Show extra Input menu commands", "Дополнительные команды меню ввода") }
     public var showMenuBarIconHint: String    { s("To bring it back, open Zwitch again.", "Чтобы вернуть иконку, снова откройте Zwitch.") }
-    public var status: String                 { s("Status", "Статус") }
+    public var switching: String              { s("Layout switching", "Переключение раскладки") }
+    public var configure: String              { s("Set Up…", "Настроить…") }
+    public var retry: String                  { s("Retry", "Повторить") }
     public var permissions: String            { s("Permissions", "Доступы") }
 
     // Input source labels are independent of the app language.
     static let russianLayout = "РУ"
+
+    // Input menu
+    public var showInputSourceName: String   { s("Show Input Source Name", "Показывать имя источника ввода") }
+    public var keyboardSettings: String      { s("Open Keyboard Settings…", "Открыть настройки клавиатуры…") }
 
     // updates
     public var updatesHeader: String          { s("Updates", "Обновления") }

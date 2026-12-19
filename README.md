@@ -23,8 +23,9 @@ animation and no Caps Lock hold delay.
   Globe key or the input menu. Measured on a built-in keyboard, a switch takes about 14 ms
   (p95, from key release until the new input source is active).
 - **Uses the layouts you already have.** Zwitch cycles through the keyboard layouts enabled in
-  macOS, in their order, and follows changes you make in System Settings. Input methods such
-  as Chinese or Japanese IMEs are not part of the cycle.
+  macOS, in their order. Adding or removing a layout updates the status automatically,
+  even with the icon hidden. Input methods such as Chinese or Japanese IMEs are not part
+  of the cycle.
 - **Tap, not hold** (Fn and right ⌘). A short tap switches. Holding the key for more than
   300 ms, or pressing another non-modifier key while holding it (right ⌘ + C, Fn + an arrow),
   does not switch, so the key still works as a modifier.
@@ -35,15 +36,23 @@ animation and no Caps Lock hold delay.
   layouts, or with the Fn trigger while the Globe key still has a system action, Zwitch
   intercepts nothing and native switching works as usual.
 - **Status in the menu bar** and a setup window that shows what is missing and opens the right
-  System Settings pane.
+  System Settings pane. The menu shows the trigger next to the status, for example **Active (Fn)**.
+  The icon dims when you disable switching. The menu stays available.
 - **Current layout in the menu bar.** In Settings, turn on **Show the current layout instead of
   the icon**. The indicator follows the active input source, including when another app
-  restores a layout for the focused window. Click it to see the full layout name. You can
-  hide the macOS Input menu separately in System Settings.
+  restores a layout for the focused window.
+- **Input sources.** The Zwitch menu always starts with your input sources. A checkmark
+  marks the current source. Click another one to switch. Turn on **Show extra Input menu
+  commands** in Settings to show the full name next to either icon or open Input Sources
+  in System Settings, even if the macOS Input menu is hidden. Extra commands are off by default.
 - **Key tester** in Settings: shows whether macOS sees a key at all (useful for the Fn key on
   external keyboards).
 - Launch at login, a menu-bar icon you can hide, English or Russian interface, update checks
   you can turn off.
+
+Use the switch at the top of Settings to turn keyboard switching on or off. If setup
+is incomplete, click **Set Up…** there to open the relevant macOS settings.
+Changes take effect immediately. **Done** closes the window.
 
 ## Download
 

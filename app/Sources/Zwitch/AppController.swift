@@ -12,19 +12,37 @@ final class AppController: ObservableObject {
     /// The only instance - needed by SwiftUI scenes and for showing the onboarding window from code.
     static let shared = AppController()
 
-    @Published var health: EngineHealth = .disabled
+    @Published var health: EngineHealth = .disabled {
+        didSet { syncSelectionObservation() }
+    }
     @Published var isRunning = false
     @Published var globeFree = true
     /// NOT @Published: no view reads it, and publishing on every switch redrew the menu bar icon.
     var lastSwitch = "—"
     @Published var layouts: [String] = []      // system-enabled layouts
-    @Published var config: ZwitchConfig
-    @Published private(set) var layoutIndicator: LayoutIndicator?
+    @Published var config: ZwitchConfig {
+        didSet {
+            guard config != oldValue else { return }
+            store.save(config)
+            if config.language != oldValue.language { settingsWindow?.title = strings.settingsTitle }
+            if config.showMenuBarIcon != oldValue.showMenuBarIcon { syncSelectionObservation() }
+            // Only a different trigger needs a new tap. Respect a manual disable.
+            if config.trigger != oldValue.trigger {
+                if userEnabled { startEngine() } else { refresh() }
+            }
+        }
+    }
+    @Published private(set) var currentInputSource: LayoutIndicator?
+    @Published private(set) var inputMenuSources: [LayoutIndicator] = []
+    var layoutIndicator: LayoutIndicator? { config.showsLayoutIndicator ? currentInputSource : nil }
     /// Version of the new build reported by the updater (nil - no update). The value is set by UpdaterService.
-    @Published private(set) var updatePending: String?
+    @Published private(set) var updatePending: String? {
+        didSet { syncSelectionObservation() }
+    }
     @Published var isTesting = false
     @Published var lastTestedKey = ""
     private var userEnabled = true        // the user did not turn it off manually
+    private var observingSelection = false
 
     private var engine: EventTapEngine?
     private var switchController: SwitchController?
@@ -44,7 +62,6 @@ final class AppController: ObservableObject {
     }
     var isProblem: Bool { Presentation.isProblem(health) }
     var hasAccessibility: Bool { Permissions.hasAccessibility }
-    var launchAtLoginEnabled: Bool { LaunchAtLogin.isEnabled }
     /// Menu bar icon: a user setting, but an engine problem or a pending update brings it back.
     var iconVisible: Bool {
         Presentation.isMenuBarIconVisible(showIcon: config.showMenuBarIcon, health: health,
@@ -74,10 +91,14 @@ final class AppController: ObservableObject {
         }, onResult: { [weak self] error, style in
             self?.showUpdateResult(error, style: style)
         })
+        // The enabled layout count controls interception even when the icon is hidden.
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(enabledSourcesChanged(_:)), name: InputSourceSwitcher.enabledSourcesChanged,
+            object: nil, suspensionBehavior: .deliverImmediately)
         applyLayouts()
         refreshGlobe()
         startEngine()
-        observeLayout()
+        syncSelectionObservation()
         observeWake()
         startPolling()
         // First launch / unfinished setup - show onboarding (after the run loop starts).
@@ -87,8 +108,7 @@ final class AppController: ObservableObject {
     deinit {
         wakeTask?.cancel()
         pollTask?.cancel()
-        DistributedNotificationCenter.default().removeObserver(
-            self, name: InputSourceSwitcher.selectedSourceChanged, object: nil)
+        DistributedNotificationCenter.default().removeObserver(self)
     }
 
     /// Background state polling. The native menu bar menu is not redrawn after it opens,
@@ -106,8 +126,7 @@ final class AppController: ObservableObject {
     }
 
     /// Light tick: only cheap checks (Globe via CFPreferences + Accessibility) and
-    /// engine reconciliation. We do NOT hit TIS (applyLayouts) on every tick - the layout list
-    /// changes rarely and is refreshed when the menu/settings open, on engine start and in the onboarding window.
+    /// engine reconciliation. Layout list changes arrive via TIS notifications, not this timer.
     /// We do NOT show the onboarding window here - only the status in the menu; the window pops up only at launch.
     private func tick() {
         refreshGlobe()
@@ -132,17 +151,27 @@ final class AppController: ObservableObject {
         }
     }
 
-    /// Follow system shortcuts and per-document changes even with interception disabled.
-    private func observeLayout() {
+    @objc nonisolated private func enabledSourcesChanged(_ notification: Notification) {
+        DispatchQueue.main.async { [weak self] in
+            self?.refreshInputMenu()
+            self?.reconcile()
+        }
+    }
+
+    /// Only the visible menu and icon need to follow selection changes.
+    private func syncSelectionObservation() {
+        guard observingSelection != iconVisible else { return }
+        observingSelection = iconVisible
         let center = DistributedNotificationCenter.default()
         let name = InputSourceSwitcher.selectedSourceChanged
-        center.removeObserver(self, name: name, object: nil)
-        if config.showsLayoutIndicator {
-            // AppKit suspends distributed notifications when Zwitch loses focus.
-            // A default observer can then show the previous app's layout indefinitely.
+        if observingSelection {
+            // AppKit suspends ordinary distributed notifications when Zwitch loses focus.
             center.addObserver(self, selector: #selector(inputSourceChanged(_:)), name: name,
                                object: nil, suspensionBehavior: .deliverImmediately)
+        } else {
+            center.removeObserver(self, name: name, object: nil)
         }
+        refreshInputMenu()
         refreshIndicator()
     }
 
@@ -151,7 +180,19 @@ final class AppController: ObservableObject {
     }
 
     private func refreshIndicator() {
-        setIfChanged(\.layoutIndicator, config.showsLayoutIndicator ? InputSourceSwitcher.currentLayoutIndicator() : nil)
+        setIfChanged(\.currentInputSource, observingSelection ? InputSourceSwitcher.currentLayoutIndicator() : nil)
+    }
+
+    private func refreshInputMenu() {
+        setIfChanged(\.inputMenuSources, observingSelection ? InputSourceSwitcher.menuSources() : [])
+    }
+
+    func selectInputSource(_ id: String) {
+        if !InputSourceSwitcher.selectMenuSource(id: id) {
+            refreshInputMenu()
+            NSSound.beep()
+        }
+        refreshIndicator()
     }
 
     /// List of all layouts enabled in the system - for Settings.
@@ -170,7 +211,11 @@ final class AppController: ObservableObject {
 
     var autoCheckUpdates: Bool {
         get { updater.automaticallyChecks }
-        set { updater.automaticallyChecks = newValue }
+        set {
+            guard newValue != updater.automaticallyChecks else { return }
+            objectWillChange.send()
+            updater.automaticallyChecks = newValue
+        }
     }
 
     /// @Published sends objectWillChange on EVERY assignment, even of the same value, and SwiftUI
@@ -264,7 +309,7 @@ final class AppController: ObservableObject {
     }
 
     /// Bring interception in line with the state: stop it on a blocker, start it when the blocker clears.
-    /// Called when the menu/settings open. Fixes a conflict if a blocker appeared while running.
+    /// Called on layout list changes and when the menu or a settings window opens.
     func reconcile() {
         refresh()
         refreshIndicator()
@@ -275,19 +320,16 @@ final class AppController: ObservableObject {
 
     // MARK: - settings
 
-    /// Apply the staged settings together on "Done".
-    func apply(trigger: TriggerKind, language: AppLanguage, launchAtLogin: Bool, showMenuBarIcon: Bool,
-               showCurrentLayout: Bool, autoCheckUpdates: Bool) {
-        config.trigger = trigger
-        config.language = language
-        config.showMenuBarIcon = showMenuBarIcon
-        config.showCurrentLayout = showCurrentLayout
-        store.save(config)
-        observeLayout()
-        if launchAtLogin != LaunchAtLogin.isEnabled { setLaunchAtLogin(launchAtLogin) }
-        if autoCheckUpdates != self.autoCheckUpdates { self.autoCheckUpdates = autoCheckUpdates }   // write only on change
-        applyLayouts()
-        if userEnabled { startEngine() } else { stopEngine() }   // respect the manual off
+    var launchAtLoginEnabled: Bool {
+        get { LaunchAtLogin.isEnabled }
+        set {
+            guard newValue != LaunchAtLogin.isEnabled else { return }
+            if LaunchAtLogin.setEnabled(newValue) {
+                config.launchAtLogin = newValue
+            } else {
+                objectWillChange.send()   // Read back the actual system state on failure.
+            }
+        }
     }
 
     /// The user dragged the icon out of the menu bar (⌘-drag): remember the hiding.
@@ -295,8 +337,6 @@ final class AppController: ObservableObject {
     func hideIconByUser() {
         guard config.showMenuBarIcon else { return }
         config.showMenuBarIcon = false
-        store.save(config)
-        observeLayout()
     }
 
     // MARK: - permissions / Globe
@@ -305,21 +345,14 @@ final class AppController: ObservableObject {
 
     func openPrivacyAccessibility()   { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
     func openKeyboardSettings()       { open("x-apple.systempreferences:com.apple.preference.keyboard") }
+    func openInputSources()           { open("x-apple.systempreferences:com.apple.Keyboard-Settings.extension?InputSources") }
 
     /// Open System Settings → Keyboard. Confirmed by tests: programmatically (CFPreferences,
     /// even + activateSettings -u) Globe is NOT freed live - the native one stays active,
     /// resulting in double switching. Only the GUI applies it live. All analogs behave the same.
     func freeGlobe() { openKeyboardSettings() }
 
-    // MARK: - language / launch at login / key tester
-
-
-    func setLaunchAtLogin(_ on: Bool) {
-        if LaunchAtLogin.setEnabled(on) {           // save config only if SMAppService succeeded
-            config.launchAtLogin = on; store.save(config)
-        }
-        objectWillChange.send()                     // the UI reads the actual SMAppService.status
-    }
+    // MARK: - key tester
 
     func startKeyTest() {
         guard !isTesting else { return }
@@ -388,7 +421,7 @@ final class AppController: ObservableObject {
         }
         let host = NSHostingController(rootView:
             SettingsView(controller: self, onClose: { [weak self] in self?.closeSettings() }))
-        let win = NSWindow(contentViewController: host)
+        let win = SettingsWindow(contentViewController: host)
         win.title = strings.settingsTitle
         win.styleMask = [.titled, .closable]
         win.isReleasedWhenClosed = false

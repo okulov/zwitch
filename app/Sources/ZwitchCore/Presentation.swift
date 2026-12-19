@@ -9,6 +9,20 @@ public struct UIActions: Equatable, Sendable {
 }
 
 public enum Presentation {
+    public enum SettingsControl: Sendable {
+        case switching, inputSources, accessibility, globe, retry
+    }
+
+    public static func settingsControl(for health: EngineHealth) -> SettingsControl {
+        switch health {
+        case .active, .disabled, .secureInput: .switching
+        case .needsLayouts: .inputSources
+        case .noAccessibility, .noInputMonitoring: .accessibility
+        case .globeNotFree: .globe
+        case .tapDisabled: .retry
+        }
+    }
+
     /// Problem states that need onboarding actions.
     /// .active and .disabled are NOT problems (turned off by the user is normal).
     public static func isProblem(_ health: EngineHealth) -> Bool {

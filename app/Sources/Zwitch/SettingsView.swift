@@ -2,17 +2,21 @@ import SwiftUI
 import AppKit
 import ZwitchCore
 
+/// A plain Escape closes Settings even when no SwiftUI control has keyboard focus.
+final class SettingsWindow: NSWindow {
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.charactersIgnoringModifiers == "\u{1b}",
+           event.modifierFlags.isDisjoint(with: [.command, .control, .option, .shift]) {
+            performClose(nil)
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+}
+
 struct SettingsView: View {
     @ObservedObject var controller: AppController
     let onClose: () -> Void
-
-    // staged: applied on "Done", rolled back on "Cancel"
-    @State private var trigger: TriggerKind = .fn
-    @State private var lang: AppLanguage = .en
-    @State private var launch: Bool = false
-    @State private var showIcon: Bool = true
-    @State private var showLayout: Bool = false
-    @State private var autoUpdates: Bool = true
 
     private var s: Strings { controller.strings }
     private var appVersion: String {
@@ -22,13 +26,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(s.settingsTitle).font(.title2).bold()
-                    Spacer()
-                    Text("v\(appVersion)").font(.caption).foregroundColor(.secondary)
-                }
-
-                statusSection
+                header
                 Divider()
                 triggerSection
                 layoutsInfo
@@ -43,70 +41,77 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Divider()
-            // footer with buttons - always visible
-            HStack {
-                Button(s.cancel) { onClose() }.keyboardShortcut(.cancelAction)
-                Spacer()
-                Button(s.done) {
-                    controller.apply(trigger: trigger, language: lang, launchAtLogin: launch,
-                                     showMenuBarIcon: showIcon, showCurrentLayout: showLayout,
-                                     autoCheckUpdates: autoUpdates)
-                    onClose()
-                }
+            Button(s.done, action: onClose)
                 .keyboardShortcut(.defaultAction)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
         }
         .frame(width: 460)                     // height follows the content (no empty bottom)
         .fixedSize(horizontal: false, vertical: true)
         .focusEffectDisabled()                 // remove the focus ring
-        .onAppear {
-            controller.reconcile()
-            trigger = controller.config.trigger
-            lang = controller.config.language
-            launch = controller.launchAtLoginEnabled
-            showIcon = controller.config.showMenuBarIcon
-            showLayout = controller.config.showCurrentLayout
-            autoUpdates = controller.autoCheckUpdates
-        }
+        .onAppear { controller.reconcile() }
         .onDisappear {
             controller.stopKeyTest()
         }
     }
 
-    // MARK: - actions block (as in the menu)
-
-    private var statusSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(s.status).font(.headline)
-                Spacer()
-                Text(statusLine)
+    private var header: some View {
+        HStack(spacing: 11) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 46, height: 46)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Zwitch").font(.title2).bold()
+                    Text("v\(appVersion)").font(.caption).foregroundStyle(.secondary)
+                }
+                HStack(spacing: 7) {
+                    Circle().fill(statusColor).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Text(s.statusText(controller.health, trigger: controller.triggerKind))
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            HStack {
-                Button(controller.isRunning ? s.disable : s.enable) { controller.toggle() }
-                Button(s.refreshStatus) { controller.reconcile() }
-            }
-            if controller.actions.requestAccessibility {
-                Button(s.requestAccessibility) { controller.requestAccessibility() }
-                Button("Open settings…") { controller.openPrivacyAccessibility() }
-            }
-            if controller.actions.needsLayoutsHint {
-                Text(s.needLayoutsHint).font(.caption).foregroundColor(.secondary)
-            }
-            if controller.actions.freeGlobe {
-                Button(s.freeGlobe) { controller.freeGlobe() }
-            }
+            Spacer(minLength: 0)
+            headerControl.fixedSize()
         }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
+    }
+
+    private var statusColor: Color {
+        switch controller.health {
+        case .active: .green
+        case .disabled: .secondary
+        default: .orange
+        }
+    }
+
+    @ViewBuilder private var headerControl: some View {
+        switch Presentation.settingsControl(for: controller.health) {
+        case .switching:
+            Toggle(s.switching, isOn: Binding(
+                get: { controller.isRunning },
+                set: { if $0 != controller.isRunning { controller.toggle() } }
+            ))
+            .toggleStyle(.switch)
+            .labelsHidden()
+        case .inputSources:
+            Button(s.configure) { controller.openInputSources() }
+        case .accessibility:
+            Button(s.configure) { controller.openPrivacyAccessibility() }
+        case .globe:
+            Button(s.configure) { controller.freeGlobe() }
+        case .retry:
+            Button(s.retry) { controller.startEngine() }
+        }
     }
 
     private var triggerSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(s.triggerKey).font(.headline)
-            Picker("", selection: $trigger) {
+            Picker("", selection: $controller.config.trigger) {
                 Text("Fn / 🌐").tag(TriggerKind.fn)
                 Text("Caps Lock").tag(TriggerKind.capsLock)
                 Text("Right ⌘").tag(TriggerKind.rightCommand)
@@ -128,7 +133,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(s.language).font(.headline)
-                Picker("", selection: $lang) {
+                Picker("", selection: $controller.config.language) {
                     Text(s.langEnglish).tag(AppLanguage.en)
                     Text(s.langRussian).tag(AppLanguage.ru)
                     Text(s.langSystem).tag(AppLanguage.system)
@@ -136,10 +141,12 @@ struct SettingsView: View {
                 .labelsHidden()
                 .frame(width: 160)
             }
-            Toggle(s.launchAtLogin, isOn: $launch)
-            Toggle(s.showMenuBarIcon, isOn: $showIcon)
-            if showIcon {
-                Toggle(s.showCurrentLayout, isOn: $showLayout)
+            Toggle(s.launchAtLogin, isOn: $controller.launchAtLoginEnabled)
+            Toggle(s.showMenuBarIcon, isOn: $controller.config.showMenuBarIcon)
+            if controller.config.showMenuBarIcon {
+                Toggle(s.showCurrentLayout, isOn: $controller.config.showCurrentLayout)
+                    .padding(.leading, 20)
+                Toggle(s.showInputMenu, isOn: $controller.config.showInputMenu)
                     .padding(.leading, 20)
             } else {
                 Text(s.showMenuBarIconHint).font(.caption).foregroundColor(.secondary)
@@ -150,12 +157,12 @@ struct SettingsView: View {
     private var updatesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(s.updatesHeader).font(.headline)
-            Toggle(s.checkAutomatically, isOn: $autoUpdates)
+            Toggle(s.checkAutomatically, isOn: $controller.autoCheckUpdates)
             if let pending = controller.updatePending {
                 Text(s.updateReady(pending, installed: appVersion)).font(.caption).foregroundColor(.secondary)
             }
             Button(controller.updatePending == nil ? s.checkNow : s.installUpdateEllipsis) {
-                controller.checkForUpdates()   // immediately, not staged; when an update is found it brings up the Sparkle window
+                controller.checkForUpdates()
             }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -178,19 +185,6 @@ struct SettingsView: View {
                         .foregroundColor(.secondary)
                 }
             }
-        }
-    }
-
-    private var statusLine: String {
-        switch controller.health {
-        case .active:             return s.statusActive
-        case .disabled:           return s.statusDisabled
-        case .needsLayouts:       return s.statusNeedsLayouts
-        case .noInputMonitoring:  return s.statusNoInputMonitoring
-        case .noAccessibility:    return s.statusNoAccessibility
-        case .tapDisabled:        return s.statusTapDisabled
-        case .globeNotFree:       return s.statusGlobeNotFree
-        case .secureInput:        return s.statusSecureInput
         }
     }
 }

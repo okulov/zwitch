@@ -47,7 +47,17 @@ and all UI state. It never decides on its own whether the engine should run; it 
   if the system disabled the tap for good, and syncs the Caps Lock remap. The menu-bar menu is
   native and doesn't redraw while open, so state is kept fresh in the background.
 - **Reconcile.** Opening the menu, Settings or the setup window calls `reconcile()` for an
-  immediate refresh.
+  immediate refresh. The controller also listens for `kTISNotifyEnabledKeyboardInputSourcesChanged`
+  even when the icon is hidden. On the main thread it refreshes the picker if visible and
+  runs `reconcile()` to update the layout list, status and interception.
+- **Settings.** The controls edit the live configuration. Each change is saved immediately.
+  Only a trigger change rebuilds the event tap, and switching stays off if the user disabled it.
+  Login items use `SMAppService` and automatic update checks use Sparkle's own preferences.
+  Closing Settings has no effect on saved values.
+- **Settings header.** `Presentation.settingsControl(for:)` chooses the switch, a link to
+  the relevant macOS settings or a retry button for a failed event tap. Secure Input
+  leaves the switch available. The header draws a separate status dot while the menu
+  includes its marker in the status text.
 - **Wake.** On `NSWorkspace.didWakeNotification` the engine is recreated, because event taps
   often die across sleep.
 - **Blockers.** With no Accessibility, fewer than two layouts, or the Fn trigger while the
@@ -60,8 +70,8 @@ and all UI state. It never decides on its own whether the engine should run; it 
 - **Hidden icon.** `ZwitchConfig.showMenuBarIcon` hides the menu-bar icon. A problem state or a
   pending update shows it anyway (`Presentation.isMenuBarIconVisible`), and launching Zwitch
   again (`applicationShouldHandleReopen`) opens Settings.
-- **Layout indicator.** When the icon is visible by choice and `showCurrentLayout` is on,
-  `AppController` observes the distributed `kTISNotifySelectedKeyboardInputSourceChanged`
+- **Current input source.** Whenever the menu bar icon is visible, including for a problem
+  or update, `AppController` observes the distributed `kTISNotifySelectedKeyboardInputSourceChanged`
   notification independently of the engine. AppKit suspends ordinary distributed notifications
   when Zwitch loses focus. Registering this observer with `.deliverImmediately` keeps the
   indicator current even when another app restores a layout after activation. Zwitch leaves
@@ -70,6 +80,17 @@ and all UI state. It never decides on its own whether the engine should run; it 
   layouts is needed for the indicator. `LayoutIndicator` derives a compact label from the ID
   and primary language. ASCII-capable sources use an outline, others a solid background.
   The menu shows the full localized name because variants can share a language code.
+- **Disabled state.** Both icon styles use a half-opacity template for `.disabled`.
+  `MenuBarExtra` extracts the underlying image, so the template itself carries the alpha.
+  The button stays interactive and the source list retains full contrast.
+- **Input menu.** The source picker always appears first, with either icon style.
+  `AppController` lists enabled, selectable keyboard sources when the icon appears and refreshes them
+  on `kTISNotifyEnabledKeyboardInputSourcesChanged`. Selection changes alone do not rebuild
+  the list. The checkmark and selection use the source ID, so variants remain distinct.
+  The menu includes input modes while the trigger still cycles through keyboard layouts.
+  Hiding the icon removes only the selection observer. The optional `showInputMenu` setting defaults
+  to off and adds two commands. One toggles the full name beside the icon
+  (`showInputSourceName`), and the other opens the Input Sources editor directly.
 
 ## EngineState: single source of truth
 

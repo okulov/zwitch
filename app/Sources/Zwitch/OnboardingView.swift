@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import ZwitchCore
 
@@ -33,7 +34,7 @@ struct OnboardingView: View {
             }
 
             if needsLayouts {
-                step(done: false, title: s.statusNeedsLayouts, hint: s.stepLayoutsHint,
+                step(done: false, title: s.statusLine(.needsLayouts), hint: s.stepLayoutsHint,
                      button: s.openSettingsBtn) { controller.openKeyboardSettings() }
             }
 

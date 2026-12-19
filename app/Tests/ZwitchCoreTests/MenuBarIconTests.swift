@@ -4,6 +4,27 @@ import AppKit
 
 @Suite("MenuBarIcon - status symbols and layout indicator")
 struct MenuBarIconTests {
+    @Test("only manual disablement dims the menu bar icon; warnings stay legible")
+    func disabledIconOpacity() {
+        for health in EngineHealth.allCases {
+            let opacity = MenuBarIcon.opacity(for: health)
+            if health == .disabled {
+                #expect(opacity > 0 && opacity <= 0.6)
+            } else {
+                #expect(opacity == 1)
+            }
+        }
+    }
+
+    @Test("input source selection distinguishes matching language codes and localized names")
+    func distinctSourceIDs() {
+        let first = LayoutIndicator(sourceID: "custom.a", language: "en", asciiCapable: true, localizedName: "English")
+        let second = LayoutIndicator(sourceID: "custom.b", language: "en", asciiCapable: true, localizedName: "English")
+        #expect(first.text == second.text)
+        #expect(first.name == second.name)
+        #expect(first.id == "custom.a")
+        #expect(first != second)
+    }
 
     @Test("every health case maps to an existing SF Symbol")
     func everyHealthMapsToValidSymbol() {

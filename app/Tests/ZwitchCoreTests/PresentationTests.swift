@@ -3,6 +3,18 @@ import Testing
 
 @Suite("Presentation - which actions to show")
 struct PresentationTests {
+    @Test("settings keeps the switch for normal states and offers recovery for blockers")
+    func headerControl() {
+        for h in [EngineHealth.active, .disabled, .secureInput] {
+            #expect(Presentation.settingsControl(for: h) == .switching)
+        }
+        #expect(Presentation.settingsControl(for: .needsLayouts) == .inputSources)
+        #expect(Presentation.settingsControl(for: .globeNotFree) == .globe)
+        #expect(Presentation.settingsControl(for: .noAccessibility) == .accessibility)
+        #expect(Presentation.settingsControl(for: .noInputMonitoring) == .accessibility)
+        #expect(Presentation.settingsControl(for: .tapDisabled) == .retry)
+    }
+
 
     @Test("active: no onboarding actions")
     func activeShowsNothing() {

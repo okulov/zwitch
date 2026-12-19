@@ -15,12 +15,27 @@ public final class InputSourceSwitcher: @unchecked Sendable {
     public init() {}
 
     public static let selectedSourceChanged = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
+    public static let enabledSourcesChanged = Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String)
 
     /// Read the selected source directly, including sources outside the switching cycle.
     @MainActor
     public static func currentLayoutIndicator() -> LayoutIndicator? {
         guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else { return nil }
         return indicator(for: source)
+    }
+
+    /// Include selectable input modes in the menu without changing the trigger's layout cycle.
+    @MainActor
+    public static func menuSources() -> [LayoutIndicator] {
+        sources(layoutsOnly: false).compactMap { indicator(for: $0.ref) }
+    }
+
+    @MainActor
+    public static func selectMenuSource(id: String) -> Bool {
+        // Resolve again in case the user edited the list while the menu was open.
+        guard let source = sources(layoutsOnly: false).first(where: { $0.id == id }) else { return false }
+        TISSelectInputSource(source.ref)
+        return currentSourceID() == id
     }
 
     @MainActor
@@ -84,14 +99,13 @@ public final class InputSourceSwitcher: @unchecked Sendable {
 
     private struct Source { let id: String; let ref: TISInputSource }
 
-    private static func sources() -> [Source] {
-        // Only keyboard LAYOUTS, not IMEs/input modes (CJK) - otherwise the cycle
-        // would include input modes and currentSourceID() might not match requested.
-        let props: [CFString: Any] = [
-            kTISPropertyInputSourceType: kTISTypeKeyboardLayout as Any,
+    private static func sources(layoutsOnly: Bool = true) -> [Source] {
+        var props: [CFString: Any] = [
+            kTISPropertyInputSourceCategory: kTISCategoryKeyboardInputSource as Any,
             kTISPropertyInputSourceIsSelectCapable: true,
             kTISPropertyInputSourceIsEnabled: true,
         ]
+        if layoutsOnly { props[kTISPropertyInputSourceType] = kTISTypeKeyboardLayout }
         guard let list = TISCreateInputSourceList(props as CFDictionary, false)?
             .takeRetainedValue() as? [TISInputSource] else { return [] }
         return list.compactMap { src in

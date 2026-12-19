@@ -18,7 +18,7 @@ body{
     radial-gradient(700px 460px at 8% 8%, rgba(0,216,166,.12), transparent 55%),
     var(--bg);
   color:var(--ink); font-family:var(--sans); line-height:1.65;
-  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
 }
 a{color:inherit}
 .mono{font-family:var(--mono)}
@@ -96,7 +96,22 @@ footer.wrap a{color:var(--muted);text-decoration:none}
 footer.wrap a:hover{color:var(--teal)}
 
 @media(max-width:560px){
-  .nav-gh span{display:none}.nav-gh{padding:7px 9px}
+  nav{padding:16px 20px;gap:8px;flex-wrap:wrap}
+  .brand{gap:6px;font-size:15px}
+  .nav-right{gap:8px;margin-left:auto}
+  .langbtn{padding-inline:8px}
+  .nav-gh span{display:none}
+  .nav-gh{padding:7px 9px}
+  .nav-dl{padding-inline:10px}
+  main.article,footer.wrap{padding-inline:20px}
   main.article{padding-top:32px}
+  p code{overflow-wrap:anywhere}
   footer.wrap{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:359px){
+  nav{padding-inline:12px}
+  .brand{gap:4px;font-size:14px}
+  .nav-right{gap:6px}
+  .langbtn{padding-inline:6px}
+  .nav-dl{padding-inline:8px}
 }

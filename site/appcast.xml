@@ -4,6 +4,30 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Zwitch</title>
     <item>
+      <title>Version 0.4.0</title>
+      <pubDate>Sat, 19 Dec 2026 14:35:22 GMT</pubDate>
+      <sparkle:version>0.4.0</sparkle:version>
+      <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[
+<ul>
+<li>Switch input sources directly from the top of the Zwitch menu. A checkmark shows the active source.</li>
+<li>Turn on “Show extra Input menu commands” in Settings to display the full source name or open the macOS Input Sources editor, even when the system Input menu is hidden.</li>
+<li>Use the switch at the top of Settings to turn switching on or off. The status shows the trigger, and the menu bar icon dims when switching is off.</li>
+<li>Settings take effect immediately. Adding or removing a keyboard layout in macOS now updates the status automatically.</li>
+</ul>
+]]></description>
+      <description xml:lang="ru"><![CDATA[
+<ul>
+<li>Выбирайте раскладку вверху меню Zwitch. Текущая раскладка отмечена галочкой.</li>
+<li>Включите «Дополнительные команды меню ввода» в настройках, чтобы показывать полное имя источника рядом с иконкой и открывать настройки раскладок, даже если штатное меню macOS скрыто.</li>
+<li>Вверху окна настроек появился тумблер. Рядом со статусом указана клавиша-триггер. Если выключить переключение, иконка в строке меню станет полупрозрачной.</li>
+<li>Настройки применяются сразу. При добавлении и удалении раскладок в macOS статус обновляется автоматически.</li>
+</ul>
+]]></description>
+      <enclosure url="https://getzwitch.app/Zwitch-0.4.0.dmg" type="application/octet-stream" sparkle:edSignature="lISd6TYn7ulseaSFT+FkQeje2ERxDgPfs6yGATC1bzJ1tqB6rKkVXVcEaQYDpDirA1CJU7lBYYczqew1V6jMCg==" length="1896779"/>
+    </item>
+    <item>
       <title>Version 0.3.1</title>
       <pubDate>Fri, 18 Dec 2026 09:47:08 GMT</pubDate>
       <sparkle:version>0.3.1</sparkle:version>
@@ -71,6 +95,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: ra1gUjVi92EKCw3Tbb3H8IQL0y7pOdqvK6k4Led7f4XBvPMKcIIuRqsVj8HGJFbLzoQYWlQ+y5tt7m5bMkkqAA==
-length: 5214
+edSignature: RUbqLbSMt5oBxyUgF/VMS3FtmQUCpsEk7R0fOKaE7TLo4MJym+8sdKl1mSEILHJHOvhMBHzJOzyPruVSYihyAA==
+length: 7442
 -->
