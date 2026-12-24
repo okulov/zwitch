@@ -217,12 +217,14 @@ final class AppController: ObservableObject {
         guard config.correctWithDoubleShift, isRunning, !isTesting, correctionTask == nil,
               !Permissions.isSecureInputActive,
               DispatchTime.now().uptimeNanoseconds &- time < 250_000_000,
-              let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
-              pid != ProcessInfo.processInfo.processIdentifier,
+              let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier,
               let pair = InputSourceSwitcher.correctionPair(previous: previousLayoutID) else { return }
+        let pid = app.processIdentifier
         correctionTask = Task {
             defer { correctionTask = nil }
-            guard let target = await correction.apply(pair: pair, pid: pid, triggeredAt: time),
+            guard let target = await correction.apply(pair: pair, pid: pid, bundleID: app.bundleIdentifier,
+                                                      triggeredAt: time),
                   !Task.isCancelled, isRunning, config.correctWithDoubleShift,
                   NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
                   InputSourceSwitcher.currentSourceID() == pair.current, target != pair.current else { return }

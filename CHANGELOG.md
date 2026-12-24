@@ -5,6 +5,11 @@ All notable changes to Zwitch. The version has a single source, the `VERSION` fi
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-24
+### Fixed
+- Double Shift now corrects the last word or selected text in Discord's native
+  message composer. Zwitch checks the selection before replacing any text.
+
 ## [0.5.0] - 2026-12-20
 ### Added
 - Turn on **Double-tap Shift to fix the layout** in Settings to correct the selected

@@ -4,6 +4,44 @@ import Testing
 
 @Suite("Manual layout correction")
 struct ManualCorrectionTests {
+    @Test("Only the Discord native composer needs keyboard word selection")
+    func discordSelection() {
+        let discord = "com.hnc.Discord"
+        #expect(CorrectionEditor.native.replacement(
+            canSetSelectedText: false, canSetValue: true, canSetRange: true,
+            bundleID: discord, role: "AXTextArea") == .unicodeWithWordSelection)
+        #expect(CorrectionEditor.native.replacement(
+            canSetSelectedText: false, canSetValue: false, canSetRange: true,
+            bundleID: discord, role: "AXTextArea") == nil)
+        #expect(CorrectionEditor.native.replacement(
+            canSetSelectedText: true, canSetValue: true, canSetRange: true,
+            bundleID: discord, role: "AXTextArea") == .selectedText)
+        #expect(CorrectionEditor.web.replacement(
+            canSetSelectedText: false, canSetValue: true, canSetRange: true,
+            bundleID: discord, role: "AXTextArea") == .unicode)
+        #expect(CorrectionEditor.native.replacement(
+            canSetSelectedText: false, canSetValue: true, canSetRange: true,
+            bundleID: discord, role: "AXTextField") == .unicode)
+    }
+
+    @Test("A composer with writable text and range can receive a verified Unicode replacement")
+    func writableComposer() {
+        for editor in [CorrectionEditor.native, .web] {
+            #expect(editor.replacement(canSetSelectedText: false, canSetValue: true, canSetRange: true) == .unicode)
+            #expect(editor.replacement(canSetSelectedText: false, canSetValue: false, canSetRange: true) == nil)
+            #expect(editor.replacement(canSetSelectedText: false, canSetValue: true, canSetRange: false) == nil)
+            #expect(editor.replacement(canSetSelectedText: false, canSetValue: false, canSetRange: false) == nil)
+        }
+    }
+
+    @Test("Directly writable controls preserve the native and web editing paths")
+    func writableSelection() {
+        #expect(CorrectionEditor.native.replacement(
+            canSetSelectedText: true, canSetValue: false, canSetRange: false) == .selectedText)
+        #expect(CorrectionEditor.web.replacement(
+            canSetSelectedText: true, canSetValue: false, canSetRange: false) == .unicode)
+    }
+
     @Test("A web composer can be dozens of groups away from its web area")
     func nestedEditor() {
         let roles = ["AXTextArea"] + Array(repeating: "AXGroup", count: 23) + ["AXWebArea", "AXWindow"]

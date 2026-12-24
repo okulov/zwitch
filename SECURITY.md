@@ -25,7 +25,7 @@ mapping (`UserKeyMapping`), so these areas matter most:
   unintended events is in scope.
 - **Manual correction.** Only an explicit double Shift gesture with correction enabled
   should access text. Reading protected input, editing the wrong field, leaking text, or
-  directing the web editor's Unicode replacement to another process is in scope.
+  directing a selection shortcut or Unicode replacement to another process is in scope.
 - **HID remap.** With the Caps Lock trigger, Zwitch writes the `UserKeyMapping` property
   (Caps Lock → F18). Ways to make it drop mappings for other keys, fail to put back a Caps
   Lock mapping it replaced when the documented conditions hold (same boot session, its own

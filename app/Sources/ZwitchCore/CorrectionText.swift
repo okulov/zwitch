@@ -3,6 +3,23 @@ import Foundation
 public enum CorrectionEditor: Sendable {
     case native, web
 
+    public enum Replacement: Sendable {
+        case selectedText, unicode, unicodeWithWordSelection
+    }
+
+    /// Some composers allow selecting and editing text but lack an AXSelectedText setter.
+    /// A selectable range alone is also common in read-only documents.
+    public func replacement(canSetSelectedText: Bool, canSetValue: Bool, canSetRange: Bool,
+                            bundleID: String? = nil, role: String? = nil) -> Replacement? {
+        if canSetSelectedText { return self == .web ? .unicode : .selectedText }
+        guard canSetValue && canSetRange else { return nil }
+        // Discord's native composer acknowledges AX range writes without moving the caret.
+        if self == .native, bundleID == "com.hnc.Discord", role == "AXTextArea" {
+            return .unicodeWithWordSelection
+        }
+        return .unicode
+    }
+
     /// A nested web editor can have many intermediate groups. Stop at the window,
     /// and fail closed if the accessibility hierarchy is incomplete or cyclic.
     public static func identify<Node: Hashable>(

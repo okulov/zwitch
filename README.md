@@ -49,7 +49,9 @@ animation and no Caps Lock hold delay.
   Tap the same Shift key twice to convert the selection or the last word before the
   cursor (e.g. `ghbdtn` → `привет`). Zwitch selects the matching layout. With three or
   more layouts it pairs the active one with the previous layout or, on first use, the next one.
-  This requires a supported editable field and is off by default.
+  This requires a supported editable field and is off by default. Last-word correction
+  doesn't work directly at the terminal prompt in Orca or cmux. In cmux, choose
+  **View → Focus TextBox Input** before typing to use double Shift there.
 - **Key tester** in Settings: shows whether macOS sees a key at all (useful for the Fn key on
   external keyboards).
 - Launch at login, a menu-bar icon you can hide, English or Russian interface, update checks

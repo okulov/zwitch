@@ -154,11 +154,27 @@ layout is the fallback. Input methods without a keyboard layout are skipped.
 
 `ManualCorrection` performs bounded Accessibility calls on a separate actor. It reads
 the selection (up to 16,384 UTF-16 units) or a suffix of up to 256 units before the
-caret. It checks focus, range and text before writing. Native controls use
+caret. It checks focus, range and text before writing. Native controls normally use
 `AXSelectedText`. Web editors can acknowledge writes without editing, so Zwitch sends
 one Unicode replacement to the verified process after confirming its selection.
+For controls without an `AXSelectedText` setter, this path requires both a writable
+value and a writable selection range. Zwitch never writes the whole field value.
+
+The native Discord composer reports success for range writes while leaving the caret
+in place. When that composer lacks the selected-text setter and the selection is empty,
+Zwitch directs Option-Shift-Left to Discord. It checks the selected text and range
+against the expected word before sending any replacement. A different word boundary
+cancels the edit. An existing selection skips the shortcut.
+
 Only a verified replacement can change the input source. Secure Input and protected
 fields are excluded. There is no typing buffer, clipboard fallback or text history.
+
+Terminal views can expose a text role without an editable command line. With `ghbdtn`
+typed at the prompt, Orca 1.4.315 exposed an empty xterm input field. In cmux 0.65.2
+the terminal exposed the displayed text, but `AXSelectedTextRange` stayed at `{0, 0}`
+and was read-only. Both cases leave the last-word lookup with an empty prefix.
+The separate cmux TextBox exposes a writable range and supports correction in both
+directions. Never infer the editable command from the last line of terminal output.
 
 ## Trigger state machine
 

@@ -1,4 +1,5 @@
 import ApplicationServices
+import Carbon.HIToolbox
 import Foundation
 import ZwitchCore
 
@@ -7,13 +8,15 @@ public actor ManualCorrection {
     public init() {}
 
     /// Only the target layout leaves this operation. No input history or pasteboard.
-    public func apply(pair: LayoutPair, pid: pid_t, triggeredAt: UInt64) async -> String? {
+    public func apply(pair: LayoutPair, pid: pid_t, bundleID: String? = nil, triggeredAt: UInt64) async -> String? {
         let system = AXUIElementCreateSystemWide()
         guard AXUIElementSetMessagingTimeout(system, 0.15) == .success,
               !Permissions.isSecureInputActive, !Task.isCancelled,
               let field = await resolveField(system, pid: pid),
               AXUIElementSetMessagingTimeout(field, 0.15) == .success,
-              !Permissions.isSecureInputActive, isEditable(field), let original = selection(field),
+              !Permissions.isSecureInputActive,
+              let method = replacementMethod(field, bundleID: bundleID, triggeredAt: triggeredAt),
+              let original = selection(field),
               original.location >= 0, original.location <= Int.max - 16_384,
               original.length >= 0, original.length <= 16_384 else { return nil }
 
@@ -24,6 +27,7 @@ public actor ManualCorrection {
             return true
         }
 
+        let useWordShortcut = method == .unicodeWithWordSelection && original.length == 0
         let range: NSRange
         let text: String
         if original.length > 0 {
@@ -37,31 +41,44 @@ public actor ManualCorrection {
             guard count > 0, let prefix = substring(field, NSRange(location: offset, length: count)),
                   prefix.utf16.count == count,
                   let word = CorrectionText.word(before: prefix, offset: offset) else { return nil }
-            range = word
-            text = (prefix as NSString).substring(with: NSRange(location: word.location - offset, length: word.length))
+            // Keyboard selection is anchored at the caret, including any trailing spaces.
+            range = useWordShortcut ? NSRange(location: word.location, length: original.location - word.location) : word
+            text = (prefix as NSString).substring(with: NSRange(location: range.location - offset, length: range.length))
         }
 
-        guard let edit = pair.convert(text), edit.text.utf16.count == range.length else { return nil }
-        guard let editor = editorKind(field, triggeredAt: triggeredAt),
+        guard let edit = pair.convert(text), edit.text.utf16.count == range.length,
               stillFocused(), selection(field) == original, noNewInput(since: triggeredAt) else { return nil }
         if original != range {
             // Re-read before selecting so a changed field cannot lose an unrelated word.
-            guard substring(field, range) == text, setSelection(field, range) else { return nil }
+            guard substring(field, range) == text else { return nil }
+            if useWordShortcut {
+                guard stillFocused(), noNewInput(since: triggeredAt), selection(field) == original,
+                      postArrow(kVK_LeftArrow, flags: [.maskAlternate, .maskShift], pid: pid) else { return nil }
+            } else if !setSelection(field, range) { return nil }
         }
         // Chromium publishes range changes asynchronously. Never type over an unverified selection.
         let selected = await waitFor {
             selection(field) == range && attribute(field, kAXSelectedTextAttribute) as? String == text
         }
         guard selected, stillFocused(), noNewInput(since: triggeredAt) else {
-            if original != range, stillFocused(), selection(field) == range { setSelection(field, original) }
+            if original != range, stillFocused(), noNewInput(since: triggeredAt), let current = selection(field) {
+                // A platform word boundary may disagree with ours. Collapse only our own
+                // backwards selection and never type over a partial match.
+                if useWordShortcut, current.length > 0, NSMaxRange(current) == original.location {
+                    _ = postArrow(kVK_RightArrow, flags: [], pid: pid)
+                } else if current == range {
+                    setSelection(field, original)
+                }
+            }
             return nil
         }
         let sent: Bool
-        if editor == .web {
-            // Chromium acknowledges AXSelectedText writes without editing. Send one Unicode
-            // string to this process only. No global keystrokes, pasteboard or delete sequence.
-            sent = replaceWebSelection(edit.text, pid: pid)
-        } else {
+        switch method {
+        case .unicode, .unicodeWithWordSelection:
+            // Chromium can acknowledge AX writes without editing. Other composers lack
+            // the setter altogether. Only send to this process after verifying selection.
+            sent = replaceSelectionWithUnicode(edit.text, pid: pid)
+        case .selectedText:
             sent = AXUIElementSetAttributeValue(field, kAXSelectedTextAttribute as CFString,
                                                 edit.text as CFString) == .success
         }
@@ -111,7 +128,17 @@ public actor ManualCorrection {
         }, role: { attribute($0, kAXRoleAttribute) as? String })
     }
 
-    private func replaceWebSelection(_ text: String, pid: pid_t) -> Bool {
+    private func postArrow(_ key: Int, flags: CGEventFlags, pid: pid_t) -> Bool {
+        guard let down = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(key), keyDown: true),
+              let up = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(key), keyDown: false) else { return false }
+        for event in [down, up] {
+            event.flags = flags
+            event.postToPid(pid)
+        }
+        return true
+    }
+
+    private func replaceSelectionWithUnicode(_ text: String, pid: pid_t) -> Bool {
         let units = Array(text.utf16)
         guard let down = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true),
               let up = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: false) else { return false }
@@ -143,14 +170,26 @@ public actor ManualCorrection {
         return element
     }
 
-    private func isEditable(_ field: AXUIElement) -> Bool {
+    private func replacementMethod(_ field: AXUIElement, bundleID: String?,
+                                   triggeredAt: UInt64) -> CorrectionEditor.Replacement? {
         guard let role = attribute(field, kAXRoleAttribute) as? String,
               [kAXTextAreaRole, kAXTextFieldRole, kAXComboBoxRole].contains(role),
               attribute(field, kAXSubroleAttribute) as? String != kAXSecureTextFieldSubrole,
-              attribute(field, "AXProtectedContent") as? Bool != true else { return false }
-        var writable = DarwinBoolean(false)
-        return AXUIElementIsAttributeSettable(field, kAXSelectedTextAttribute as CFString, &writable) == .success
-            && writable.boolValue
+              attribute(field, "AXProtectedContent") as? Bool != true,
+              attribute(field, kAXEnabledAttribute) as? Bool != false,
+              let editor = editorKind(field, triggeredAt: triggeredAt) else { return nil }
+
+        func canSet(_ key: String) -> Bool {
+            var writable = DarwinBoolean(false)
+            return AXUIElementIsAttributeSettable(field, key as CFString, &writable) == .success
+                && writable.boolValue
+        }
+        let direct = canSet(kAXSelectedTextAttribute)
+        // AXValue is only a capability check. Never overwrite an entire draft.
+        return editor.replacement(canSetSelectedText: direct,
+                                  canSetValue: !direct && canSet(kAXValueAttribute),
+                                  canSetRange: !direct && canSet(kAXSelectedTextRangeAttribute),
+                                  bundleID: bundleID, role: role)
     }
 
     private func attribute(_ field: AXUIElement, _ key: String) -> CFTypeRef? {

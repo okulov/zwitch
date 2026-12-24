@@ -4,6 +4,24 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Zwitch</title>
     <item>
+      <title>Version 0.5.1</title>
+      <pubDate>Thu, 24 Dec 2026 13:16:39 GMT</pubDate>
+      <sparkle:version>0.5.1</sparkle:version>
+      <sparkle:shortVersionString>0.5.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[
+<ul>
+<li>Double Shift now works in the Discord desktop app. Tap the same Shift key twice to correct the last word or selected text and switch to the matching keyboard layout.</li>
+</ul>
+]]></description>
+      <description xml:lang="ru"><![CDATA[
+<ul>
+<li>Двойной Shift теперь работает в приложении Discord для Mac. Дважды нажмите один и тот же Shift, чтобы исправить последнее слово или выделенный текст и переключиться на нужную раскладку.</li>
+</ul>
+]]></description>
+      <enclosure url="https://getzwitch.app/Zwitch-0.5.1.dmg" type="application/octet-stream" sparkle:edSignature="fpzJXWyUHYEs6BpGmDxll7Qz/dpNB7UXHtHVsoEEZ5Yx1CfhHTDJ5WbzImV8LfA2IS5e6dSSB+41q+WikkyqAg==" length="1976243"/>
+    </item>
+    <item>
       <title>Version 0.5.0</title>
       <pubDate>Sat, 19 Dec 2026 16:22:44 GMT</pubDate>
       <sparkle:version>0.5.0</sparkle:version>
@@ -119,6 +137,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: ioUsx+aeuAg83LancWWAODQU5NedVL2Qt/W22s4ESUQtG/XhHUrURs0E2lNPKJfrimPwJPAOqauAsxLuQwv7DQ==
-length: 9682
+edSignature: hcfFK6cL1nfU0Ctvq076BAFBrOhpF38ZGBlglEv8JfnPwngoxG46xybUan/7UbZPCUELPX/LG6S1gEkXJFegBw==
+length: 10856
 -->
