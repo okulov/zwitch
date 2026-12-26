@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     dependencies: [
         // Automatic updates. Linked into the Zwitch UI target only.
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.11.1"),
     ],
     targets: [
         // Pure, testable core: state machine, layout selection, Globe key mapping,

@@ -4,6 +4,24 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Zwitch</title>
     <item>
+      <title>Version 0.5.2</title>
+      <pubDate>Sat, 26 Dec 2026 07:59:59 GMT</pubDate>
+      <sparkle:version>0.5.2</sparkle:version>
+      <sparkle:shortVersionString>0.5.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[
+<ul>
+<li>Zwitch now uses Sparkle 2.11.1 for security improvements when checking and installing updates.</li>
+</ul>
+]]></description>
+      <description xml:lang="ru"><![CDATA[
+<ul>
+<li>Обновили Sparkle до версии 2.11.1, чтобы сделать проверку и установку обновлений Zwitch безопаснее.</li>
+</ul>
+]]></description>
+      <enclosure url="https://getzwitch.app/Zwitch-0.5.2.dmg" type="application/octet-stream" sparkle:edSignature="C+ZpPnZsNhW/ZR54MqAgaMfKTFdojgktKxkdm8vts828leNCf+3HLTRfWaw9NsATTmhxSevpVxU8rWx4mArCDA==" length="1983886"/>
+    </item>
+    <item>
       <title>Version 0.5.1</title>
       <pubDate>Thu, 24 Dec 2026 13:16:39 GMT</pubDate>
       <sparkle:version>0.5.1</sparkle:version>
@@ -137,6 +155,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: hcfFK6cL1nfU0Ctvq076BAFBrOhpF38ZGBlglEv8JfnPwngoxG46xybUan/7UbZPCUELPX/LG6S1gEkXJFegBw==
-length: 10856
+edSignature: 53j87ZStEOo2HdyNRbYLXH6qi2lfXR2K1XlsjT28APE8WA/3t/XkDoQfAuhPTOqSxqr3tNgTV04HKArlXRPBAQ==
+length: 11804
 -->

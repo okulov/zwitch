@@ -5,6 +5,10 @@ All notable changes to Zwitch. The version has a single source, the `VERSION` fi
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-26
+### Changed
+- Updated the Sparkle updater from 2.10.1 to 2.11.1.
+
 ## [0.5.1] - 2026-12-24
 ### Fixed
 - Double Shift now corrects the last word or selected text in Discord's native
